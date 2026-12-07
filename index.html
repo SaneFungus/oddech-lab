@@ -881,6 +881,88 @@
     }
     .samples-details summary::-webkit-details-marker { display: none; }
     .samples-details[open] summary { color: var(--text); margin-bottom: 8px; }
+
+    /* Settings drill-down menu & subviews (Progressive Disclosure) */
+    .settings-pane { display: none; }
+    .settings-pane.active { display: block; }
+    .settings-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .settings-menu-item {
+      width: 100%;
+      min-height: 64px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font-sans);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .settings-menu-item:active {
+      background: var(--surface-2);
+    }
+    .settings-menu-item:focus-visible,
+    .settings-back-btn:focus-visible {
+      outline: 2px solid var(--slate);
+      outline-offset: 2px;
+    }
+    .settings-menu-copy {
+      min-width: 0;
+      flex: 1;
+    }
+    .settings-menu-title {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .settings-menu-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .settings-menu-chevron {
+      font-size: 1.35rem;
+      line-height: 1;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .settings-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 14px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .settings-back-btn:active {
+      background: var(--surface-2);
+    }
+    .settings-sub-title {
+      font-weight: 600;
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .settings-menu-item { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -995,126 +1077,222 @@
 
     <!-- ================= VIEW 3: USTAWIENIA ================= -->
     <section id="view-settings" class="view">
-      <div style="font-weight: 600; font-size: 1.15rem; margin-bottom: 14px;">Ustawienia i Dane</div>
+      <!-- Główne menu kategorii (Progressive Disclosure) -->
+      <div id="settings-menu" class="settings-pane active">
+        <div class="settings-sub-title">Ustawienia i Dane</div>
+        <div class="settings-menu-list" role="list">
+          <button type="button" class="settings-menu-item" role="listitem" onclick="openSettingsSub('appearance')">
+            <div class="settings-menu-copy">
+              <div class="settings-menu-title">Wygląd i obsługa</div>
+              <div id="settings-sub-appearance" class="settings-menu-sub">Grafit · Normalny</div>
+            </div>
+            <span class="settings-menu-chevron" aria-hidden="true">›</span>
+          </button>
 
-      <div class="card">
-        <div class="section-title" style="margin-top:0;">Wygląd i czytelność</div>
-        <div class="tabs" style="margin-bottom: 10px;">
-          <button id="theme-btn-graphite" class="tab-btn" onclick="setTheme('graphite')">Grafit (Noc)</button>
-          <button id="theme-btn-paper" class="tab-btn" onclick="setTheme('paper')">Ciepły papier (Dzień)</button>
+          <button type="button" class="settings-menu-item" role="listitem" onclick="openSettingsSub('params')">
+            <div class="settings-menu-copy">
+              <div class="settings-menu-title">Tryb pracy i parametry</div>
+              <div id="settings-sub-params" class="settings-menu-sub">Obserwacja · 1,00 zł/szt.</div>
+            </div>
+            <span class="settings-menu-chevron" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="settings-menu-item" role="listitem" onclick="openSettingsSub('triggers')">
+            <div class="settings-menu-copy">
+              <div class="settings-menu-title">Wyzwalacze (powody)</div>
+              <div id="settings-sub-triggers" class="settings-menu-sub">0 pozycji</div>
+            </div>
+            <span class="settings-menu-chevron" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="settings-menu-item" role="listitem" onclick="openSettingsSub('substitutes')">
+            <div class="settings-menu-copy">
+              <div class="settings-menu-title">Zamienniki SOS</div>
+              <div id="settings-sub-substitutes" class="settings-menu-sub">0 pozycji</div>
+            </div>
+            <span class="settings-menu-chevron" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="settings-menu-item" role="listitem" onclick="openSettingsSub('data')">
+            <div class="settings-menu-copy">
+              <div class="settings-menu-title">Kopia zapasowa i dane</div>
+              <div id="settings-sub-data" class="settings-menu-sub">JSON / CSV · import i czyszczenie</div>
+            </div>
+            <span class="settings-menu-chevron" aria-hidden="true">›</span>
+          </button>
         </div>
-        <div class="muted" style="font-size: 0.86rem; margin-bottom: 14px;">
-          Ciepły papier zapewnia wysoką czytelność na zewnątrz w słońcu bez oślepiającej bieli.
+      </div>
+
+      <!-- Podwidok 1: Wygląd i obsługa -->
+      <div id="settings-pane-appearance" class="settings-pane">
+        <button type="button" class="settings-back-btn" onclick="openSettingsSub(null)" aria-label="Wróć do menu Ustawienia i Dane">
+          <span aria-hidden="true">←</span>
+          <span>Ustawienia</span>
+        </button>
+        <div class="settings-sub-title">Wygląd i obsługa</div>
+
+        <div class="card">
+          <div class="section-title" style="margin-top:0;">Wygląd i czytelność</div>
+          <div class="tabs" style="margin-bottom: 10px;">
+            <button id="theme-btn-graphite" class="tab-btn" onclick="setTheme('graphite')">Grafit (Noc)</button>
+            <button id="theme-btn-paper" class="tab-btn" onclick="setTheme('paper')">Ciepły papier (Dzień)</button>
+          </div>
+          <div class="muted" style="font-size: 0.86rem; margin-bottom: 14px;">
+            Ciepły papier zapewnia wysoką czytelność na zewnątrz w słońcu bez oślepiającej bieli.
+          </div>
+
+          <div class="field" style="margin-bottom: 0;">
+            <label>Rozmiar tekstu</label>
+            <div class="tabs tabs-3" style="margin-bottom: 0;">
+              <button id="font-btn-normal" class="tab-btn" onclick="setFontSize('normal')">Normalny</button>
+              <button id="font-btn-large" class="tab-btn" onclick="setFontSize('large')">Duży</button>
+              <button id="font-btn-xlarge" class="tab-btn" onclick="setFontSize('xlarge')">Bardzo duży</button>
+            </div>
+          </div>
         </div>
 
-        <div class="field" style="margin-bottom: 0;">
-          <label>Rozmiar tekstu</label>
-          <div class="tabs tabs-3" style="margin-bottom: 0;">
-            <button id="font-btn-normal" class="tab-btn" onclick="setFontSize('normal')">Normalny</button>
-            <button id="font-btn-large" class="tab-btn" onclick="setFontSize('large')">Duży</button>
-            <button id="font-btn-xlarge" class="tab-btn" onclick="setFontSize('xlarge')">Bardzo duży</button>
+        <div class="card">
+          <div class="section-title" style="margin-top:0;">Uproszczenie obsługi</div>
+          <div class="toggle-row">
+            <div>
+              <div style="font-size:0.96rem; font-weight:500;">Auto-zamykanie po wyborze powodu</div>
+              <div class="muted" style="font-size:0.84rem;">1 kliknięcie wyzwalacza podświetla wybór i zamyka szufladę po chwili</div>
+            </div>
+            <label class="switch">
+              <input id="set-autoclose" type="checkbox" onchange="saveUxSettings()" aria-label="Auto-zamykanie po wyborze powodu" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row" style="margin-top:8px; border-top:1px solid var(--border); padding-top:10px;">
+            <div>
+              <div style="font-size:0.96rem; font-weight:500;">Pytaj o siłę głodu (1–3)</div>
+              <div class="muted" style="font-size:0.84rem;">Wyłącz, jeśli wolisz tylko kafelki wyzwalaczy</div>
+            </div>
+            <label class="switch">
+              <input id="set-show-craving" type="checkbox" onchange="saveUxSettings()" aria-label="Pytaj o siłę głodu" />
+              <span class="slider"></span>
+            </label>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="section-title" style="margin-top:0;">Aktywny tryb pracy</div>
-        <div class="tabs" style="margin-bottom: 8px;">
-          <button id="phase-btn-obs" class="tab-btn" onclick="setPhase('observation')">Faza 0: Obserwacja</button>
-          <button id="phase-btn-quit" class="tab-btn" onclick="setPhase('quitting')">Faza 1: Rzucanie</button>
+      <!-- Podwidok 2: Tryb pracy i parametry -->
+      <div id="settings-pane-params" class="settings-pane">
+        <button type="button" class="settings-back-btn" onclick="openSettingsSub(null)" aria-label="Wróć do menu Ustawienia i Dane">
+          <span aria-hidden="true">←</span>
+          <span>Ustawienia</span>
+        </button>
+        <div class="settings-sub-title">Tryb pracy i parametry</div>
+
+        <div class="card">
+          <div class="section-title" style="margin-top:0;">Aktywny tryb pracy</div>
+          <div class="tabs" style="margin-bottom: 8px;">
+            <button id="phase-btn-obs" class="tab-btn" onclick="setPhase('observation')">Faza 0: Obserwacja</button>
+            <button id="phase-btn-quit" class="tab-btn" onclick="setPhase('quitting')">Faza 1: Rzucanie</button>
+          </div>
+          <div id="phase-desc" class="muted" style="font-size: 0.86rem;"></div>
         </div>
-        <div id="phase-desc" class="muted" style="font-size: 0.86rem;"></div>
+
+        <div class="card">
+          <div class="section-title" style="margin-top:0;">Parametry bazowe</div>
+          <div class="field">
+            <label for="set-price">Cena paczki (zł)</label>
+            <input id="set-price" type="number" inputmode="decimal" step="0.1" min="1" class="input mono" onchange="saveNumericSettings()" />
+          </div>
+          <div class="field">
+            <label for="set-per-pack">Sztuk w paczce</label>
+            <input id="set-per-pack" type="number" inputmode="numeric" step="1" min="1" class="input mono" onchange="saveNumericSettings()" />
+          </div>
+          <div class="field">
+            <label for="set-default-min">Domyślny czas palenia (min)</label>
+            <input id="set-default-min" type="number" inputmode="decimal" step="0.5" min="1" class="input mono" onchange="saveNumericSettings()" />
+          </div>
+          <div id="settings-calc-hint" class="calc-hint"></div>
+          <button class="btn btn-amber btn-full" style="margin-top: 12px;" onclick="openMeasureModal()">
+            Zmierz czas palenia papierosa (stoper)
+          </button>
+          <details id="settings-samples-details" class="samples-details">
+            <summary>
+              <span id="settings-samples-summary">Zapisane pomiary ze stopera (0)</span>
+              <span aria-hidden="true">▾</span>
+            </summary>
+            <div id="settings-samples-list"></div>
+          </details>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="section-title" style="margin-top:0;">Uproszczenie obsługi</div>
-        <div class="toggle-row">
-          <div>
-            <div style="font-size:0.96rem; font-weight:500;">Auto-zamykanie po wyborze powodu</div>
-            <div class="muted" style="font-size:0.84rem;">1 kliknięcie wyzwalacza podświetla wybór i zamyka szufladę po chwili</div>
+      <!-- Podwidok 3: Wyzwalacze (powody) -->
+      <div id="settings-pane-triggers" class="settings-pane">
+        <button type="button" class="settings-back-btn" onclick="openSettingsSub(null)" aria-label="Wróć do menu Ustawienia i Dane">
+          <span aria-hidden="true">←</span>
+          <span>Ustawienia</span>
+        </button>
+        <div class="settings-sub-title">Wyzwalacze (powody)</div>
+
+        <div class="card">
+          <div class="section-title" style="margin-top:0;">Lista wyzwalaczy</div>
+          <div id="settings-triggers-list"></div>
+          <div class="row" style="margin-top:10px;">
+            <input id="new-trigger-input" type="text" class="input" placeholder="Nowy wyzwalacz..." aria-label="Nowy wyzwalacz" />
+            <button class="btn btn-slate" onclick="addTrigger()">Dodaj</button>
           </div>
-          <label class="switch">
-            <input id="set-autoclose" type="checkbox" onchange="saveUxSettings()" aria-label="Auto-zamykanie po wyborze powodu" />
-            <span class="slider"></span>
+        </div>
+      </div>
+
+      <!-- Podwidok 4: Zamienniki SOS -->
+      <div id="settings-pane-substitutes" class="settings-pane">
+        <button type="button" class="settings-back-btn" onclick="openSettingsSub(null)" aria-label="Wróć do menu Ustawienia i Dane">
+          <span aria-hidden="true">←</span>
+          <span>Ustawienia</span>
+        </button>
+        <div class="settings-sub-title">Zamienniki SOS</div>
+
+        <div class="card">
+          <div class="section-title" style="margin-top:0;">Gotowe zestawy</div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom: 12px;">
+            <button class="btn btn-sm" onclick="applySubstitutePreset('audhd')">Zestaw: Standardowy</button>
+            <button class="btn btn-sm btn-sage" onclick="applySubstitutePreset('gentle')">Zestaw: Łagodny (70+)</button>
+          </div>
+          <div id="settings-subs-list"></div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+            <select id="new-sub-trigger" aria-label="Wybierz wyzwalacz dla zamiennika"></select>
+            <div class="row">
+              <input id="new-sub-input" type="text" class="input" placeholder="Nowa czynność zastępcza..." aria-label="Nowa czynność zastępcza" />
+              <button class="btn btn-sage" onclick="addSubstitute()">Dodaj</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Podwidok 5: Kopia zapasowa i dane -->
+      <div id="settings-pane-data" class="settings-pane">
+        <button type="button" class="settings-back-btn" onclick="openSettingsSub(null)" aria-label="Wróć do menu Ustawienia i Dane">
+          <span aria-hidden="true">←</span>
+          <span>Ustawienia</span>
+        </button>
+        <div class="settings-sub-title">Kopia zapasowa i dane</div>
+
+        <div class="card">
+          <div class="section-title" style="margin-top:0;">Eksport i import</div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;">
+            <button class="btn" onclick="exportJSON()">Eksport JSON</button>
+            <button class="btn" onclick="exportCSV()">Eksport CSV</button>
+          </div>
+          <label class="btn btn-full">
+            Importuj / scal kopię JSON
+            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
           </label>
         </div>
-        <div class="toggle-row" style="margin-top:8px; border-top:1px solid var(--border); padding-top:10px;">
-          <div>
-            <div style="font-size:0.96rem; font-weight:500;">Pytaj o siłę głodu (1–3)</div>
-            <div class="muted" style="font-size:0.84rem;">Wyłącz, jeśli wolisz tylko kafelki wyzwalaczy</div>
+
+        <div class="card">
+          <div class="section-title" style="margin-top:0;">Czyszczenie pamięci</div>
+          <div class="muted" style="font-size: 0.86rem; margin-bottom: 12px;">
+            Usunięcie danych jest nieodwracalne. Przed wyczyszczeniem warto zapisać kopię JSON powyżej.
           </div>
-          <label class="switch">
-            <input id="set-show-craving" type="checkbox" onchange="saveUxSettings()" aria-label="Pytaj o siłę głodu" />
-            <span class="slider"></span>
-          </label>
+          <button class="btn btn-full" style="color: var(--amber); border-color: var(--amber-border);" onclick="resetAllData()">
+            Wyczyść wszystkie dane
+          </button>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title" style="margin-top:0;">Parametry bazowe</div>
-        <div class="field">
-          <label for="set-price">Cena paczki (zł)</label>
-          <input id="set-price" type="number" inputmode="decimal" step="0.1" min="1" class="input mono" onchange="saveNumericSettings()" />
-        </div>
-        <div class="field">
-          <label for="set-per-pack">Sztuk w paczce</label>
-          <input id="set-per-pack" type="number" inputmode="numeric" step="1" min="1" class="input mono" onchange="saveNumericSettings()" />
-        </div>
-        <div class="field">
-          <label for="set-default-min">Domyślny czas palenia (min)</label>
-          <input id="set-default-min" type="number" inputmode="decimal" step="0.5" min="1" class="input mono" onchange="saveNumericSettings()" />
-        </div>
-        <div id="settings-calc-hint" class="calc-hint"></div>
-        <button class="btn btn-amber btn-full" style="margin-top: 12px;" onclick="openMeasureModal()">
-          Zmierz czas palenia papierosa (stoper)
-        </button>
-        <details id="settings-samples-details" class="samples-details">
-          <summary>
-            <span id="settings-samples-summary">Zapisane pomiary ze stopera (0)</span>
-            <span aria-hidden="true">▾</span>
-          </summary>
-          <div id="settings-samples-list"></div>
-        </details>
-      </div>
-
-      <div class="card">
-        <div class="section-title" style="margin-top:0;">Wyzwalacze (powody)</div>
-        <div id="settings-triggers-list"></div>
-        <div class="row" style="margin-top:10px;">
-          <input id="new-trigger-input" type="text" class="input" placeholder="Nowy wyzwalacz..." aria-label="Nowy wyzwalacz" />
-          <button class="btn btn-slate" onclick="addTrigger()">Dodaj</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title" style="margin-top:0;">Zamienniki SOS</div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom: 12px;">
-          <button class="btn btn-sm" onclick="applySubstitutePreset('audhd')">Zestaw: Standardowy</button>
-          <button class="btn btn-sm btn-sage" onclick="applySubstitutePreset('gentle')">Zestaw: Łagodny (70+)</button>
-        </div>
-        <div id="settings-subs-list"></div>
-        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-          <select id="new-sub-trigger" aria-label="Wybierz wyzwalacz dla zamiennika"></select>
-          <div class="row">
-            <input id="new-sub-input" type="text" class="input" placeholder="Nowa czynność zastępcza..." aria-label="Nowa czynność zastępcza" />
-            <button class="btn btn-sage" onclick="addSubstitute()">Dodaj</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title" style="margin-top:0;">Kopia zapasowa i eksport</div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;">
-          <button class="btn" onclick="exportJSON()">Eksport JSON</button>
-          <button class="btn" onclick="exportCSV()">Eksport CSV</button>
-        </div>
-        <label class="btn btn-full" style="margin-bottom:10px;">
-          Importuj / scal kopię JSON
-          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
-        </label>
-        <button class="btn btn-full" style="color: var(--amber); border-color: var(--amber-border);" onclick="resetAllData()">
-          Wyczyść wszystkie dane
-        </button>
       </div>
     </section>
   </div>
@@ -1653,6 +1831,17 @@
     }
 
     /* ================= NAVIGATION ================= */
+    let activeSettingsSub = null;
+
+    function openSettingsSub(subName) {
+      activeSettingsSub = subName || null;
+      document.querySelectorAll('#view-settings .settings-pane').forEach(p => p.classList.remove('active'));
+      const targetId = activeSettingsSub ? `settings-pane-${activeSettingsSub}` : 'settings-menu';
+      const targetEl = document.getElementById(targetId) || document.getElementById('settings-menu');
+      if (targetEl) targetEl.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
     function switchView(viewName) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(`view-${viewName}`).classList.add('active');
@@ -1664,7 +1853,11 @@
       });
       if (viewName === 'start') renderStart();
       if (viewName === 'lab') renderLab();
-      if (viewName === 'settings') renderSettings();
+      if (viewName === 'settings') {
+        openSettingsSub(null);
+        renderSettings();
+      }
+      window.scrollTo(0, 0);
     }
 
     /* ================= START ACTIONS ================= */
@@ -3008,6 +3201,15 @@
     }
 
     /* ================= SETTINGS ================= */
+    function formatPolishCount(n, one, few, many) {
+      const abs = Math.abs(n);
+      const mod10 = abs % 10;
+      const mod100 = abs % 100;
+      if (abs === 1) return `${n} ${one}`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} ${few}`;
+      return `${n} ${many}`;
+    }
+
     function renderSettings() {
       const isPaper = state.settings.theme === 'paper';
       document.getElementById('theme-btn-graphite').classList.toggle('active', !isPaper);
@@ -3035,6 +3237,31 @@
       const avgCost = getAvgCostPerCig();
       const realAvgSec = getRealAvgSmokeSeconds();
       const timedCount = getTimedMeasurements().length;
+
+      // Podglądy aktualnego stanu na głównym menu Ustawień
+      const fsLabels = { normal: 'Normalny', large: 'Duży', xlarge: 'Bardzo duży' };
+      const subApp = document.getElementById('settings-sub-appearance');
+      if (subApp) {
+        subApp.textContent = `${isPaper ? 'Ciepły papier' : 'Grafit'} · ${fsLabels[fs] || 'Normalny'}${state.settings.autoCloseSheet ? ' · Auto-zamykanie' : ''}`;
+      }
+      const subParams = document.getElementById('settings-sub-params');
+      if (subParams) {
+        const timeText = realAvgSec ? formatMMSS(realAvgSec) : `${state.settings.minutesPerCig} min`;
+        subParams.textContent = `${isObs ? 'Obserwacja' : 'Rzucanie'} · ${formatPLN(avgCost)}/szt. · ${timeText}`;
+      }
+      const subTrig = document.getElementById('settings-sub-triggers');
+      if (subTrig) {
+        subTrig.textContent = formatPolishCount(state.settings.triggers.length, 'pozycja', 'pozycje', 'pozycji');
+      }
+      const subSubs = document.getElementById('settings-sub-substitutes');
+      if (subSubs) {
+        subSubs.textContent = formatPolishCount(state.settings.substitutes.length, 'pozycja', 'pozycje', 'pozycji');
+      }
+      const subData = document.getElementById('settings-sub-data');
+      if (subData) {
+        subData.textContent = `${formatPolishCount(state.events.length, 'wpis', 'wpisy', 'wpisów')} · JSON / CSV`;
+      }
+
       const calcHint = document.getElementById('settings-calc-hint');
       if (calcHint) {
         calcHint.innerHTML = `
@@ -3107,6 +3334,7 @@
       state.settings.autoCloseSheet = document.getElementById('set-autoclose').checked;
       state.settings.showCravingLevel = document.getElementById('set-show-craving').checked;
       saveState();
+      renderSettings();
       renderStart();
     }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oddech-lab-cache-v6';
+const CACHE_NAME = 'oddech-lab-cache-v7';
 const ASSETS = [
   './',
   './index.html',
