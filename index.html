@@ -808,6 +808,30 @@
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
     }
     .toast.show { display: block; }
+
+    /* Standalone Smoke Measure Banner & Clock */
+    .measure-banner {
+      display: none;
+      background: var(--amber-active-bg);
+      border: 1px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .measure-banner.visible { display: block; }
+    .measure-clock {
+      font-family: var(--font-mono);
+      font-size: 2.6rem;
+      font-weight: 600;
+      color: var(--amber);
+      text-align: center;
+      padding: 18px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin: 12px 0 14px;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
@@ -855,12 +879,24 @@
         </div>
       </div>
 
+      <!-- Active Standalone Measure Banner (only visible while calibration timer runs) -->
+      <div id="measure-banner" class="measure-banner" role="region" aria-label="Aktywny pomiar czasu palenia">
+        <div class="row">
+          <span style="font-size: 0.94rem; color: var(--amber); font-weight: 600;">Trwa pomiar czasu palenia</span>
+          <span id="measure-banner-clock" class="mono" style="font-size: 1.15rem; font-weight: 600; color: var(--amber);">00:00</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+          <button class="btn btn-amber" onclick="stopMeasureTimer()">Zgaś pomiar</button>
+          <button class="btn" onclick="openMeasureModal()">Otwórz stoper</button>
+        </div>
+      </div>
+
       <!-- Main Action Buttons -->
       <div class="action-stack">
         <button id="btn-smoked" class="big-btn btn-smoked" onclick="handleSmokedTap()">
           <div>
             <span id="btn-smoked-title" class="btn-title">Zapaliłem</span>
-            <span id="btn-smoked-sub" class="btn-sub">Zapisuje od razu i włącza stoper</span>
+            <span id="btn-smoked-sub" class="btn-sub">Zapisuje od razu (średni czas)</span>
           </div>
           <span id="btn-smoked-right" class="btn-count">0</span>
         </button>
@@ -945,16 +981,6 @@
         <div class="section-title" style="margin-top:0;">Uproszczenie obsługi</div>
         <div class="toggle-row">
           <div>
-            <div style="font-size:0.96rem; font-weight:500;">Mierz czas palenia stoperem</div>
-            <div class="muted" style="font-size:0.84rem;">Wyłącz, aby zapisywać 1 kliknięciem (dotychczasowa średnia ze stopera pozostaje zachowana)</div>
-          </div>
-          <label class="switch">
-            <input id="set-use-timer" type="checkbox" onchange="saveUxSettings()" aria-label="Mierz czas palenia stoperem" />
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="toggle-row" style="margin-top:8px; border-top:1px solid var(--border); padding-top:10px;">
-          <div>
             <div style="font-size:0.96rem; font-weight:500;">Auto-zamykanie po wyborze powodu</div>
             <div class="muted" style="font-size:0.84rem;">1 kliknięcie wyzwalacza podświetla wybór i zamyka szufladę po chwili</div>
           </div>
@@ -990,6 +1016,9 @@
           <input id="set-default-min" type="number" inputmode="decimal" step="0.5" min="1" class="input mono" onchange="saveNumericSettings()" />
         </div>
         <div id="settings-calc-hint" class="calc-hint"></div>
+        <button class="btn btn-amber btn-full" style="margin-top: 12px;" onclick="openMeasureModal()">
+          Zmierz czas palenia papierosa (stoper)
+        </button>
       </div>
 
       <div class="card">
@@ -1139,6 +1168,57 @@
     </div>
   </div>
 
+  <!-- ================= MODAL: OSOBNY POMIAR CZASU PALENIA ================= -->
+  <div id="measure-modal" class="backdrop center" role="dialog" aria-modal="true" aria-labelledby="measure-modal-title" onclick="if(event.target===this) closeMeasureModal()">
+    <div class="modal-box">
+      <div class="row" style="margin-bottom: 10px;">
+        <div id="measure-modal-title" style="font-weight: 600; font-size: 1.08rem;">Pomiar czasu palenia</div>
+        <button class="del-btn" aria-label="Zamknij okno pomiaru" onclick="closeMeasureModal()">✕</button>
+      </div>
+
+      <div id="measure-avg-info" class="muted" style="font-size: 0.88rem; margin-bottom: 12px;"></div>
+
+      <!-- Panel 1: Gotowy do startu -->
+      <div id="measure-idle-panel">
+        <div class="muted" style="font-size: 0.9rem; margin-bottom: 14px;">
+          Zmierz realną długość palenia jednego papierosa. Wynik uśredni czas używany przy kliknięciu „Zapaliłem” na ekranie Start. Po zakończeniu zdecydujesz, czy dodać tego papierosa do dzisiejszych wypalonych.
+        </div>
+        <button class="btn btn-amber btn-full" onclick="startMeasureTimer()">Start — zapalam papierosa</button>
+      </div>
+
+      <!-- Panel 2: Trwa pomiar -->
+      <div id="measure-running-panel" style="display:none;">
+        <div id="measure-live-clock" class="measure-clock">00:00</div>
+        <div class="muted" style="font-size: 0.86rem; text-align: center; margin-bottom: 14px;">
+          Stoper liczy czas również po zablokowaniu ekranu.
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn btn-amber btn-full" onclick="stopMeasureTimer()">Zgaś papierosa (Stop)</button>
+          <button class="btn btn-full muted" onclick="cancelMeasureTimer()">Anuluj pomiar</button>
+        </div>
+      </div>
+
+      <!-- Panel 3: Zakończono pomiar — wybór akcji -->
+      <div id="measure-done-panel" style="display:none;">
+        <div id="measure-result-clock" class="measure-clock">00:00</div>
+        <div id="measure-done-desc" class="muted" style="font-size: 0.9rem; text-align: center; margin-bottom: 14px;">
+          Wybierz, jak zapisać ten pomiar:
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn btn-amber btn-full" onclick="saveMeasureResult(true)">
+            Dodaj do wypalonych i zapisz do średniej
+          </button>
+          <button class="btn btn-sage btn-full" onclick="saveMeasureResult(false)">
+            Zapisz tylko do średniej (bez dodawania sztuki)
+          </button>
+          <button class="btn btn-full muted" onclick="discardMeasureResult()">
+            Odrzuć pomiar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= MODAL: BEZPIECZNIK STOPERA (>15 MIN) ================= -->
   <div id="safeguard-modal" class="backdrop center" role="dialog" aria-modal="true" aria-labelledby="safeguard-title">
     <div class="modal-box">
@@ -1165,6 +1245,8 @@
 
   <script>
     const STORAGE_KEY = 'oddech_lab_v1';
+    const SCHEMA_NAME = 'oddech-lab';
+    const SCHEMA_VERSION = 2;
     const SAFEGUARD_LIMIT_SEC = 15 * 60;
     const SOS_DURATION_SEC = 180;
     const LAST_EVENT_VISIBILITY_MS = 2 * 60 * 1000; // 2 minutes
@@ -1196,10 +1278,17 @@
     };
 
     const DEFAULT_STATE = {
+      schema: SCHEMA_NAME,
+      schemaVersion: SCHEMA_VERSION,
+      app: {
+        name: 'Oddech Lab',
+        mode: 'single-substance',
+        substanceId: 'nicotine',
+        defaultVariantId: 'cigarette'
+      },
       settings: {
         theme: 'graphite', // 'graphite' | 'paper'
         fontSize: 'normal', // 'normal' | 'large' | 'xlarge'
-        useTimer: true,
         autoCloseSheet: true,
         showCravingLevel: true,
         phase: 'observation',
@@ -1218,7 +1307,9 @@
         substitutes: structuredClone(SUBSTITUTE_PRESETS.audhd)
       },
       activeSmoke: null,
+      activeMeasure: null,
       activeDelay: null,
+      smokeDurationSamples: [],
       events: []
     };
 
@@ -1234,6 +1325,9 @@
     let sosWakeLock = null;
     let autoCloseTimeout = null;
 
+    let pendingMeasureSec = null;
+    let pendingMeasureStartedAt = null;
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1242,6 +1336,10 @@
         return {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
+          schema: SCHEMA_NAME,
+          schemaVersion: SCHEMA_VERSION,
+          app: { ...DEFAULT_STATE.app },
+          smokeDurationSamples: Array.isArray(parsed.smokeDurationSamples) ? parsed.smokeDurationSamples : [],
           settings: {
             ...structuredClone(DEFAULT_STATE.settings),
             ...(parsed.settings || {})
@@ -1253,7 +1351,29 @@
     }
 
     function saveState() {
+      state.schema = SCHEMA_NAME;
+      state.schemaVersion = SCHEMA_VERSION;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function createEvent(fields) {
+      return {
+        id: genId('evt'),
+        timestamp: fields.timestamp || new Date().toISOString(),
+        endedAt: fields.endedAt ?? null,
+        durationSeconds: fields.durationSeconds ?? null,
+        durationSource: fields.durationSource ?? null,
+        substanceId: 'nicotine',
+        variantId: 'cigarette',
+        unitCostSnapshot: getAvgCostPerCig(),
+        phase: state.settings.phase,
+        type: fields.type,
+        triggerId: fields.triggerId || null,
+        cravingLevel: fields.cravingLevel ?? null,
+        sosUsed: !!fields.sosUsed,
+        substituteId: fields.substituteId || null,
+        delayMinutes: fields.delayMinutes || 0
+      };
     }
 
     function applyTheme() {
@@ -1355,10 +1475,25 @@
       return `${Number(val).toFixed(2).replace('.', ',')} zł`;
     }
 
+    function getTimedMeasurements() {
+      const samples = Array.isArray(state.smokeDurationSamples) ? state.smokeDurationSamples : [];
+      const linkedIds = new Set(samples.map(s => s.linkedEventId).filter(Boolean));
+      const durations = samples
+        .map(s => s.durationSeconds)
+        .filter(d => typeof d === 'number' && d > 0);
+
+      state.events.forEach(e => {
+        if (e.type === 'smoked' && e.durationSource === 'timer' && typeof e.durationSeconds === 'number' && e.durationSeconds > 0 && !linkedIds.has(e.id)) {
+          durations.push(e.durationSeconds);
+        }
+      });
+      return durations;
+    }
+
     function getRealAvgSmokeSeconds() {
-      const timed = state.events.filter(e => e.type === 'smoked' && e.durationSource === 'timer' && typeof e.durationSeconds === 'number' && e.durationSeconds > 0);
-      if (timed.length === 0) return null;
-      return timed.reduce((acc, e) => acc + e.durationSeconds, 0) / timed.length;
+      const durations = getTimedMeasurements();
+      if (durations.length === 0) return null;
+      return durations.reduce((acc, d) => acc + d, 0) / durations.length;
     }
 
     function getEffectiveAvgSmokeSeconds() {
@@ -1384,111 +1519,208 @@
     /* ================= START ACTIONS ================= */
     function handleSmokedTap() {
       haptic(25);
-      if (state.activeSmoke) {
-        const elapsedMs = Date.now() - new Date(state.activeSmoke.startedAt).getTime();
-        if (elapsedMs < SMOKE_DEBOUNCE_MS) return;
-        stopActiveSmoke();
-        return;
-      }
-
       const nowIso = new Date().toISOString();
-      const useTimer = state.settings.useTimer !== false;
-      const evt = {
-        id: genId('evt'),
-        timestamp: nowIso,
-        endedAt: useTimer ? null : nowIso,
-        durationSeconds: null,
-        durationSource: null,
-        phase: state.settings.phase,
+      const avgSec = Math.round(getEffectiveAvgSmokeSeconds());
+      const evt = createEvent({
         type: 'smoked',
-        triggerId: null,
-        cravingLevel: null,
-        sosUsed: false,
-        substituteId: null,
-        delayMinutes: 0
-      };
+        timestamp: nowIso,
+        endedAt: nowIso,
+        durationSeconds: avgSec,
+        durationSource: 'estimated'
+      });
       state.events.push(evt);
-      if (useTimer) {
-        state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
-      }
       saveState();
       renderStart();
-      if (!useTimer) {
-        showToast('Zapisano (bez stopera)');
-      }
       openContextSheet(evt.id);
     }
 
-    function stopActiveSmoke() {
-      if (!state.activeSmoke) return;
-      const startedMs = new Date(state.activeSmoke.startedAt).getTime();
-      const elapsedSec = Math.max(1, Math.round((Date.now() - startedMs) / 1000));
+    /* ================= STANDALONE MEASURE TIMER ================= */
+    function openMeasureModal() {
+      renderMeasureModal();
+      document.getElementById('measure-modal').classList.add('open');
+    }
 
+    function closeMeasureModal() {
+      document.getElementById('measure-modal').classList.remove('open');
+    }
+
+    function renderMeasureModal() {
+      const realAvg = getRealAvgSmokeSeconds();
+      const count = getTimedMeasurements().length;
+      const infoEl = document.getElementById('measure-avg-info');
+      if (infoEl) {
+        infoEl.textContent = realAvg
+          ? `Aktualna realna średnia: ${formatMMSS(realAvg)} (${count} pomiarów)`
+          : `Brak pomiarów — obecnie używany czas domyślny: ${formatMMSS(state.settings.minutesPerCig * 60)}`;
+      }
+
+      const idlePanel = document.getElementById('measure-idle-panel');
+      const runPanel = document.getElementById('measure-running-panel');
+      const donePanel = document.getElementById('measure-done-panel');
+
+      if (state.activeMeasure) {
+        idlePanel.style.display = 'none';
+        runPanel.style.display = 'block';
+        donePanel.style.display = 'none';
+        updateMeasureClockDisplay();
+      } else if (pendingMeasureSec !== null) {
+        idlePanel.style.display = 'none';
+        runPanel.style.display = 'none';
+        donePanel.style.display = 'block';
+        document.getElementById('measure-result-clock').textContent = formatMMSS(pendingMeasureSec);
+        document.getElementById('measure-done-desc').textContent =
+          `Zmierzony czas: ${formatDurationHuman(pendingMeasureSec)}. Wybierz, co chcesz zrobić:`;
+      } else {
+        idlePanel.style.display = 'block';
+        runPanel.style.display = 'none';
+        donePanel.style.display = 'none';
+      }
+    }
+
+    function updateMeasureClockDisplay() {
+      if (!state.activeMeasure) return;
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(state.activeMeasure.startedAt).getTime()) / 1000));
+      const formatted = formatMMSS(elapsedSec);
+      const modalClock = document.getElementById('measure-live-clock');
+      const bannerClock = document.getElementById('measure-banner-clock');
+      if (modalClock) modalClock.textContent = formatted;
+      if (bannerClock) bannerClock.textContent = formatted;
+    }
+
+    function startMeasureTimer() {
+      haptic(25);
+      pendingMeasureSec = null;
+      pendingMeasureStartedAt = null;
+      state.activeMeasure = { startedAt: new Date().toISOString() };
+      saveState();
+      renderMeasureModal();
+      renderStart();
+    }
+
+    function stopMeasureTimer() {
+      if (!state.activeMeasure) return;
+      const startedMs = new Date(state.activeMeasure.startedAt).getTime();
+      const elapsedMs = Date.now() - startedMs;
+      if (elapsedMs < SMOKE_DEBOUNCE_MS) return;
+
+      haptic(25);
+      const elapsedSec = Math.max(1, Math.round(elapsedMs / 1000));
       if (elapsedSec > SAFEGUARD_LIMIT_SEC) {
         openSafeguardModal(elapsedSec);
         return;
       }
 
-      const evt = state.events.find(e => e.id === state.activeSmoke.eventId);
-      if (evt) {
-        evt.endedAt = new Date().toISOString();
-        evt.durationSeconds = elapsedSec;
-        evt.durationSource = 'timer';
-      }
-      state.activeSmoke = null;
+      pendingMeasureSec = elapsedSec;
+      pendingMeasureStartedAt = state.activeMeasure.startedAt;
+      state.activeMeasure = null;
       saveState();
       renderStart();
-      showToast(`Zgaszono · czas: ${formatDurationHuman(elapsedSec)}`);
+      openMeasureModal();
+    }
+
+    function cancelMeasureTimer() {
+      state.activeMeasure = null;
+      pendingMeasureSec = null;
+      pendingMeasureStartedAt = null;
+      saveState();
+      renderMeasureModal();
+      renderStart();
+      showToast('Pomiar anulowany');
+    }
+
+    function saveMeasureResult(addToSmoked) {
+      if (pendingMeasureSec === null) return;
+      const nowIso = new Date().toISOString();
+      const startedAt = pendingMeasureStartedAt || nowIso;
+      const measuredSec = pendingMeasureSec;
+
+      let linkedEventId = null;
+      if (addToSmoked) {
+        const evt = createEvent({
+          type: 'smoked',
+          timestamp: startedAt,
+          endedAt: nowIso,
+          durationSeconds: measuredSec,
+          durationSource: 'timer'
+        });
+        state.events.push(evt);
+        linkedEventId = evt.id;
+      }
+
+      state.smokeDurationSamples.push({
+        id: genId('smp'),
+        timestamp: startedAt,
+        durationSeconds: measuredSec,
+        linkedEventId,
+        substanceId: 'nicotine',
+        variantId: 'cigarette'
+      });
+
+      pendingMeasureSec = null;
+      pendingMeasureStartedAt = null;
+      saveState();
+      closeMeasureModal();
+      renderStart();
+      if (document.getElementById('view-lab').classList.contains('active')) renderLab();
+      if (document.getElementById('view-settings').classList.contains('active')) renderSettings();
+
+      const newAvg = getRealAvgSmokeSeconds();
+      if (addToSmoked) {
+        showToast(`Dodano papierosa (${formatMMSS(measuredSec)}) · średnia: ${formatMMSS(newAvg)}`);
+        openContextSheet(linkedEventId);
+      } else {
+        showToast(`Zapisano pomiar · nowa średnia: ${formatMMSS(newAvg)}`);
+      }
+    }
+
+    function discardMeasureResult() {
+      pendingMeasureSec = null;
+      pendingMeasureStartedAt = null;
+      closeMeasureModal();
+      showToast('Odrzucono pomiar');
     }
 
     function openSafeguardModal(elapsedSec) {
       const avgSec = getEffectiveAvgSmokeSeconds();
       document.getElementById('safeguard-desc').textContent =
-        `Stoper wskazał ${formatDurationHuman(elapsedSec)}. Wybierz, jak zapisać czas tego papierosa, żeby nie zaburzyć średniej:`;
+        `Stoper wskazał ${formatDurationHuman(elapsedSec)}. Wybierz bezpieczny czas, żeby nie zaburzyć średniej:`;
       document.getElementById('sg-avg-btn').textContent =
         `Użyj mojej średniej (${formatMMSS(avgSec)})`;
       document.getElementById('safeguard-modal').classList.add('open');
     }
 
     function resolveSafeguard(choice) {
-      if (!state.activeSmoke) return;
-      const evt = state.events.find(e => e.id === state.activeSmoke.eventId);
-      if (evt) {
-        evt.endedAt = new Date().toISOString();
-        if (choice === 'avg') {
-          evt.durationSeconds = Math.round(getEffectiveAvgSmokeSeconds());
-          evt.durationSource = 'estimated';
-        } else if (typeof choice === 'number') {
-          evt.durationSeconds = choice;
-          evt.durationSource = 'estimated';
-        } else {
-          evt.durationSeconds = null;
-          evt.durationSource = null;
-        }
-      }
+      const startedAt = state.activeMeasure ? state.activeMeasure.startedAt : new Date().toISOString();
+      state.activeMeasure = null;
       state.activeSmoke = null;
       saveState();
       document.getElementById('safeguard-modal').classList.remove('open');
-      renderStart();
-      showToast('Zapisano czas bezpiecznie');
+
+      if (choice === 'avg') {
+        pendingMeasureSec = Math.round(getEffectiveAvgSmokeSeconds());
+        pendingMeasureStartedAt = startedAt;
+        openMeasureModal();
+      } else if (typeof choice === 'number') {
+        pendingMeasureSec = choice;
+        pendingMeasureStartedAt = startedAt;
+        openMeasureModal();
+      } else {
+        pendingMeasureSec = null;
+        pendingMeasureStartedAt = null;
+        renderStart();
+        showToast('Anulowano przekroczony pomiar');
+      }
     }
 
     function handleSkippedTap(extra = {}) {
       haptic(20);
-      const evt = {
-        id: genId('evt'),
-        timestamp: new Date().toISOString(),
-        endedAt: null,
-        durationSeconds: null,
-        durationSource: null,
-        phase: state.settings.phase,
+      const evt = createEvent({
         type: 'skipped',
         triggerId: extra.triggerId || null,
-        cravingLevel: null,
         sosUsed: !!extra.sosUsed,
         substituteId: extra.substituteId || null,
         delayMinutes: extra.delayMinutes || 0
-      };
+      });
       state.events.push(evt);
       saveState();
       renderStart();
@@ -1768,28 +2000,21 @@
         showToast('Ominięto po SOS');
       } else {
         const nowIso = new Date().toISOString();
-        const useTimer = state.settings.useTimer !== false;
-        const evt = {
-          id: genId('evt'),
-          timestamp: nowIso,
-          endedAt: useTimer ? null : nowIso,
-          durationSeconds: null,
-          durationSource: null,
-          phase: state.settings.phase,
+        const avgSec = Math.round(getEffectiveAvgSmokeSeconds());
+        const evt = createEvent({
           type: 'smoked',
+          timestamp: nowIso,
+          endedAt: nowIso,
+          durationSeconds: avgSec,
+          durationSource: 'estimated',
           triggerId: sosSelectedTrigger,
-          cravingLevel: null,
           sosUsed: true,
-          substituteId: currentSub ? currentSub.id : null,
-          delayMinutes: 0
-        };
+          substituteId: currentSub ? currentSub.id : null
+        });
         state.events.push(evt);
-        if (useTimer) {
-          state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
-        }
         saveState();
         renderStart();
-        showToast(useTimer ? 'Zapisano · stoper uruchomiony' : 'Zapisano (bez stopera)');
+        showToast(`Zapisano (średni czas: ${formatMMSS(avgSec)})`);
       }
     }
 
@@ -1816,25 +2041,16 @@
         handleSkippedTap({ delayMinutes: elapsedMin });
       } else {
         const nowIso = new Date().toISOString();
-        const useTimer = state.settings.useTimer !== false;
-        const evt = {
-          id: genId('evt'),
-          timestamp: nowIso,
-          endedAt: useTimer ? null : nowIso,
-          durationSeconds: null,
-          durationSource: null,
-          phase: state.settings.phase,
+        const avgSec = Math.round(getEffectiveAvgSmokeSeconds());
+        const evt = createEvent({
           type: 'smoked',
-          triggerId: null,
-          cravingLevel: null,
-          sosUsed: false,
-          substituteId: null,
+          timestamp: nowIso,
+          endedAt: nowIso,
+          durationSeconds: avgSec,
+          durationSource: 'estimated',
           delayMinutes: elapsedMin
-        };
+        });
         state.events.push(evt);
-        if (useTimer) {
-          state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
-        }
         saveState();
         renderStart();
         openContextSheet(evt.id);
@@ -1862,34 +2078,25 @@
       document.getElementById('today-skipped-mini').textContent = todaySkipped;
       document.getElementById('btn-skipped-right').textContent = todaySkipped;
 
-      // Active smoke button + Focus Mode dimming
+      // Main smoked button: always logs immediately with averaged duration (no inline timer)
+      const avgSec = getEffectiveAvgSmokeSeconds();
       const btnSmoked = document.getElementById('btn-smoked');
       const btnSkipped = document.getElementById('btn-skipped');
       const btnSos = document.getElementById('btn-sos');
-      const titleEl = document.getElementById('btn-smoked-title');
-      const subEl = document.getElementById('btn-smoked-sub');
-      const rightEl = document.getElementById('btn-smoked-right');
+      btnSmoked.classList.remove('active-timer');
+      btnSkipped.classList.remove('focus-dimmed');
+      btnSos.classList.remove('focus-dimmed');
+      document.getElementById('btn-smoked-title').textContent = 'Zapaliłem';
+      document.getElementById('btn-smoked-sub').textContent = `Zapisuje od razu (średni czas: ${formatMMSS(avgSec)})`;
+      document.getElementById('btn-smoked-right').textContent = todaySmoked;
 
-      if (state.activeSmoke) {
-        const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(state.activeSmoke.startedAt).getTime()) / 1000));
-        btnSmoked.classList.add('active-timer');
-        btnSkipped.classList.add('focus-dimmed');
-        btnSos.classList.add('focus-dimmed');
-        titleEl.textContent = 'Palę teraz · Zgaś';
-        subEl.textContent = elapsedSec > SAFEGUARD_LIMIT_SEC
-          ? 'Ponad 15 min — kliknij, aby bezpiecznie zamknąć'
-          : 'Kliknij ponownie, gdy zgasisz papierosa';
-        rightEl.textContent = formatMMSS(elapsedSec);
+      // Active standalone measurement banner (only when calibration timer runs)
+      const measureBanner = document.getElementById('measure-banner');
+      if (state.activeMeasure) {
+        measureBanner.classList.add('visible');
+        updateMeasureClockDisplay();
       } else {
-        const useTimer = state.settings.useTimer !== false;
-        btnSmoked.classList.remove('active-timer');
-        btnSkipped.classList.remove('focus-dimmed');
-        btnSos.classList.remove('focus-dimmed');
-        titleEl.textContent = 'Zapaliłem';
-        subEl.textContent = useTimer
-          ? 'Zapisuje od razu i włącza stoper'
-          : 'Zapisuje od razu jednym kliknięciem';
-        rightEl.textContent = todaySmoked;
+        measureBanner.classList.remove('visible');
       }
 
       // Time since last smoked
@@ -2039,7 +2246,7 @@
 
       const realAvgSec = getRealAvgSmokeSeconds();
       const effAvgSec = getEffectiveAvgSmokeSeconds();
-      const timedCount = state.events.filter(e => e.type === 'smoked' && e.durationSource === 'timer').length;
+      const timedCount = getTimedMeasurements().length;
       const pricePerCig = getAvgCostPerCig();
 
       const todaySmokedDur = state.events
@@ -2126,6 +2333,9 @@
             <div class="sub">${smoked.length} szt.</div>
           </div>
         </div>
+        <button class="btn btn-amber btn-full" style="margin-bottom: 14px;" onclick="openMeasureModal()">
+          Zmierz czas papierosa (stoper)
+        </button>
       `;
 
       if (!isObs) {
@@ -2444,7 +2654,6 @@
         ? 'Tryb Badacza (7–14 dni): zbierasz punkt odniesienia bez presji na wynik.'
         : 'Tryb Rzucania: widzisz bilans ominiętych sztuk, oszczędności i krzywą wydłużania odstępu.';
 
-      document.getElementById('set-use-timer').checked = state.settings.useTimer !== false;
       document.getElementById('set-autoclose').checked = !!state.settings.autoCloseSheet;
       document.getElementById('set-show-craving').checked = !!state.settings.showCravingLevel;
 
@@ -2454,7 +2663,7 @@
 
       const avgCost = getAvgCostPerCig();
       const realAvgSec = getRealAvgSmokeSeconds();
-      const timedCount = state.events.filter(e => e.type === 'smoked' && e.durationSource === 'timer').length;
+      const timedCount = getTimedMeasurements().length;
       const calcHint = document.getElementById('settings-calc-hint');
       if (calcHint) {
         calcHint.innerHTML = `
@@ -2498,7 +2707,6 @@
     }
 
     function saveUxSettings() {
-      state.settings.useTimer = document.getElementById('set-use-timer').checked;
       state.settings.autoCloseSheet = document.getElementById('set-autoclose').checked;
       state.settings.showCravingLevel = document.getElementById('set-show-craving').checked;
       saveState();
@@ -2583,16 +2791,28 @@
 
     function exportJSON() {
       const dateStr = new Date().toISOString().slice(0, 10);
-      downloadFile(JSON.stringify(state, null, 2), `oddech-lab-backup-${dateStr}.json`, 'application/json');
-      showToast('Pobrano kopię JSON');
+      const payload = {
+        schema: SCHEMA_NAME,
+        schemaVersion: SCHEMA_VERSION,
+        exportedAt: new Date().toISOString(),
+        app: { ...DEFAULT_STATE.app },
+        settings: state.settings,
+        smokeDurationSamples: state.smokeDurationSamples || [],
+        events: state.events
+      };
+      downloadFile(JSON.stringify(payload, null, 2), `oddech-lab-backup-${dateStr}.json`, 'application/json');
+      showToast('Pobrano kopię JSON (schemat v2)');
     }
 
     function exportCSV() {
-      const headers = ['id', 'timestamp', 'endedAt', 'durationSeconds', 'durationSource', 'phase', 'type', 'trigger', 'cravingLevel', 'sosUsed', 'delayMinutes'];
+      const headers = ['id', 'timestamp', 'endedAt', 'durationSeconds', 'durationSource', 'substanceId', 'variantId', 'unitCostSnapshot', 'phase', 'type', 'trigger', 'cravingLevel', 'sosUsed', 'delayMinutes'];
+      const fallbackCost = getAvgCostPerCig();
       const rows = state.events.map(e => {
         const trig = state.settings.triggers.find(t => t.id === e.triggerId);
+        const unitCost = typeof e.unitCostSnapshot === 'number' ? e.unitCostSnapshot.toFixed(2) : fallbackCost.toFixed(2);
         const vals = [
           e.id, e.timestamp, e.endedAt || '', e.durationSeconds ?? '', e.durationSource || '',
+          e.substanceId || 'nicotine', e.variantId || 'cigarette', unitCost,
           e.phase, e.type, trig ? trig.label : (e.triggerId || ''), e.cravingLevel ?? '', e.sosUsed ? '1' : '0', e.delayMinutes || 0
         ];
         return vals.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
@@ -2614,6 +2834,10 @@
           state = {
             ...structuredClone(DEFAULT_STATE),
             ...parsed,
+            schema: SCHEMA_NAME,
+            schemaVersion: SCHEMA_VERSION,
+            app: { ...DEFAULT_STATE.app },
+            smokeDurationSamples: Array.isArray(parsed.smokeDurationSamples) ? parsed.smokeDurationSamples : [],
             settings: { ...structuredClone(DEFAULT_STATE.settings), ...(parsed.settings || {}) }
           };
           saveState();
@@ -2662,6 +2886,9 @@
     setInterval(() => {
       if (document.getElementById('view-start').classList.contains('active')) {
         renderStart();
+      }
+      if (state.activeMeasure && document.getElementById('measure-modal').classList.contains('open')) {
+        updateMeasureClockDisplay();
       }
     }, 1000);
   </script>
