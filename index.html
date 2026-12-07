@@ -1109,7 +1109,7 @@
           <button class="btn" onclick="exportCSV()">Eksport CSV</button>
         </div>
         <label class="btn btn-full" style="margin-bottom:10px;">
-          Importuj kopię JSON
+          Importuj / scal kopię JSON
           <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
         </label>
         <button class="btn btn-full" style="color: var(--amber); border-color: var(--amber-border);" onclick="resetAllData()">
@@ -1358,6 +1358,34 @@
         </button>
         <button class="btn btn-full muted" onclick="resolveSafeguard('cancel')">
           Odrzuć pomiar (nie zapisuj)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: IMPORT / MERGE JSON ================= -->
+  <div id="import-modal" class="backdrop center" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" onclick="if(event.target===this) closeImportModal()">
+    <div class="modal-box">
+      <div class="row" style="margin-bottom: 10px;">
+        <div id="import-modal-title" style="font-weight: 600; font-size: 1.08rem;">Import kopii JSON</div>
+        <button class="del-btn" aria-label="Zamknij okno importu" onclick="closeImportModal()">✕</button>
+      </div>
+
+      <div id="import-modal-summary" style="background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; font-size: 0.92rem; line-height: 1.5;">
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="import-merge-btn" class="btn btn-sage btn-full" onclick="confirmImportMerge()">
+          Połącz z obecnymi danymi (Merge)
+        </button>
+        <div class="muted" style="font-size: 0.82rem; margin: -4px 2px 4px;">
+          Dodaje tylko nowe wpisy, pomiary czasu i własne wyzwalacze. Zachowuje obecne ustawienia tego urządzenia.
+        </div>
+        <button class="btn btn-full" style="color: var(--amber); border-color: var(--amber-border);" onclick="confirmImportReplace()">
+          Zastąp wszystkie dane z pliku
+        </button>
+        <button class="btn btn-full muted" onclick="closeImportModal()">
+          Anuluj
         </button>
       </div>
     </div>
@@ -3211,6 +3239,199 @@
       showToast('Pobrano plik CSV');
     }
 
+    let pendingImportData = null;
+
+    function getImportedUnitCost(parsed) {
+      const s = parsed && parsed.settings;
+      if (s && Number(s.packPrice) > 0 && Number(s.cigsPerPack) > 0) {
+        return Number((Number(s.packPrice) / Number(s.cigsPerPack)).toFixed(2));
+      }
+      return getAvgCostPerCig();
+    }
+
+    function normalizeImportedEvent(evt, fallbackUnitCost) {
+      return {
+        ...evt,
+        id: evt.id || genId('evt'),
+        substanceId: evt.substanceId || 'nicotine',
+        variantId: evt.variantId || 'cigarette',
+        unitCostSnapshot: typeof evt.unitCostSnapshot === 'number'
+          ? Number(evt.unitCostSnapshot.toFixed(2))
+          : fallbackUnitCost
+      };
+    }
+
+    function analyzeImportPlan(parsed) {
+      const fallbackCost = getImportedUnitCost(parsed);
+      const validEvents = parsed.events.filter(e => e && typeof e === 'object' && e.timestamp && e.type);
+
+      const existingEventIds = new Set(state.events.map(e => e.id).filter(Boolean));
+      const existingEventKeys = new Set(state.events.map(e => `${e.timestamp}|${e.type}`));
+
+      const newEvents = [];
+      let duplicateEvents = 0;
+      const seenIncomingIds = new Set();
+
+      validEvents.forEach(raw => {
+        const key = `${raw.timestamp}|${raw.type}`;
+        const isDup = (raw.id && (existingEventIds.has(raw.id) || seenIncomingIds.has(raw.id))) || existingEventKeys.has(key);
+        if (isDup) {
+          duplicateEvents++;
+        } else {
+          if (raw.id) seenIncomingIds.add(raw.id);
+          newEvents.push(normalizeImportedEvent(raw, fallbackCost));
+        }
+      });
+
+      const localSamples = Array.isArray(state.smokeDurationSamples) ? state.smokeDurationSamples : [];
+      const existingSampleIds = new Set(localSamples.map(s => s.id).filter(Boolean));
+      const existingLinkedIds = new Set(localSamples.map(s => s.linkedEventId).filter(Boolean));
+      const incomingSamples = Array.isArray(parsed.smokeDurationSamples) ? parsed.smokeDurationSamples : [];
+      const newSamples = [];
+      incomingSamples.forEach(s => {
+        if (!s || typeof s !== 'object' || !(s.durationSeconds > 0)) return;
+        const isDup = (s.id && existingSampleIds.has(s.id)) || (s.linkedEventId && existingLinkedIds.has(s.linkedEventId));
+        if (!isDup) {
+          newSamples.push({
+            ...s,
+            id: s.id || genId('smp'),
+            timestamp: s.timestamp || new Date().toISOString()
+          });
+        }
+      });
+
+      const existingTriggerIds = new Set((state.settings.triggers || []).map(t => t.id));
+      const incomingTriggers = Array.isArray(parsed.settings && parsed.settings.triggers) ? parsed.settings.triggers : [];
+      const newTriggers = incomingTriggers.filter(t => t && t.id && t.label && !existingTriggerIds.has(t.id));
+
+      const presetSubIds = new Set([
+        ...SUBSTITUTE_PRESETS.audhd.map(s => s.id),
+        ...SUBSTITUTE_PRESETS.gentle.map(s => s.id)
+      ]);
+      const referencedSubIds = new Set(newEvents.map(e => e.substituteId).filter(Boolean));
+      const existingSubIds = new Set((state.settings.substitutes || []).map(s => s.id));
+      const incomingSubs = Array.isArray(parsed.settings && parsed.settings.substitutes) ? parsed.settings.substitutes : [];
+      const newSubs = incomingSubs.filter(s =>
+        s && s.id && s.label && !existingSubIds.has(s.id) &&
+        (!presetSubIds.has(s.id) || referencedSubIds.has(s.id))
+      );
+
+      return {
+        schemaVersion: parsed.schemaVersion || 1,
+        totalEvents: validEvents.length,
+        newEvents,
+        duplicateEvents,
+        newSamples,
+        newTriggers,
+        newSubs,
+        fallbackCost
+      };
+    }
+
+    function openImportModal(fileName, parsed) {
+      const plan = analyzeImportPlan(parsed);
+      pendingImportData = { fileName, parsed, plan };
+
+      const schemaLabel = plan.schemaVersion >= 2 ? `schemat v${plan.schemaVersion}` : 'schemat v1 → aktualizacja do v2';
+      const extras = [];
+      if (plan.newTriggers.length > 0) extras.push(`+${plan.newTriggers.length} własny wyzwalacz`);
+      if (plan.newSubs.length > 0) extras.push(`+${plan.newSubs.length} własny zamiennik`);
+      if (plan.newSamples.length > 0) extras.push(`+${plan.newSamples.length} pomiar czasu`);
+
+      document.getElementById('import-modal-summary').innerHTML = `
+        <div style="font-weight:600; margin-bottom:4px; word-break:break-word;">${escapeHtml(fileName)}</div>
+        <div class="muted" style="font-size:0.84rem; margin-bottom:8px;">Format: ${escapeHtml(schemaLabel)}</div>
+        <div>Wpisy w pliku: <strong>${plan.totalEvents}</strong></div>
+        <div>Nowe do dodania: <strong style="color:var(--sage);">${plan.newEvents.length}</strong>${plan.duplicateEvents > 0 ? ` <span class="muted">(pominięte duplikaty: ${plan.duplicateEvents})</span>` : ''}</div>
+        ${extras.length > 0 ? `<div class="muted" style="margin-top:4px; font-size:0.86rem;">Dodatkowo przy scalaniu: ${escapeHtml(extras.join(', '))}</div>` : ''}
+      `;
+
+      const mergeBtn = document.getElementById('import-merge-btn');
+      if (plan.newEvents.length === 0 && plan.newSamples.length === 0 && plan.newTriggers.length === 0 && plan.newSubs.length === 0) {
+        mergeBtn.textContent = 'Wszystkie wpisy są już zapisane (0 nowych)';
+      } else {
+        mergeBtn.textContent = `Połącz z obecnymi danymi (+${plan.newEvents.length} nowych)`;
+      }
+
+      document.getElementById('import-modal').classList.add('open');
+    }
+
+    function closeImportModal() {
+      pendingImportData = null;
+      document.getElementById('import-modal').classList.remove('open');
+    }
+
+    function confirmImportMerge() {
+      if (!pendingImportData) return;
+      const { plan } = pendingImportData;
+
+      if (plan.newEvents.length > 0) {
+        state.events = [...state.events, ...plan.newEvents]
+          .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      }
+
+      if (plan.newSamples.length > 0) {
+        const curSamples = Array.isArray(state.smokeDurationSamples) ? state.smokeDurationSamples : [];
+        state.smokeDurationSamples = [...curSamples, ...plan.newSamples]
+          .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      }
+
+      if (plan.newTriggers.length > 0) {
+        state.settings.triggers = [...state.settings.triggers, ...plan.newTriggers];
+      }
+
+      if (plan.newSubs.length > 0) {
+        state.settings.substitutes = [...state.settings.substitutes, ...plan.newSubs];
+      }
+
+      saveState();
+      renderStart();
+      renderSettings();
+      if (typeof renderLab === 'function') renderLab();
+
+      const added = plan.newEvents.length;
+      const skipped = plan.duplicateEvents;
+      closeImportModal();
+
+      if (added === 0 && plan.newTriggers.length === 0 && plan.newSubs.length === 0 && plan.newSamples.length === 0) {
+        showToast(`Brak nowych wpisów (pominięto ${skipped} duplikatów)`);
+      } else {
+        showToast(`Scalono: +${added} wpisów${skipped > 0 ? `, pominięto ${skipped} duplikatów` : ''}`);
+      }
+    }
+
+    function confirmImportReplace() {
+      if (!pendingImportData) return;
+      if (state.events.length > 0) {
+        if (!confirm('Zastąpić całą obecną historię i ustawienia danymi z tego pliku?')) return;
+      }
+      const { parsed, plan } = pendingImportData;
+      const normalizedEvents = parsed.events
+        .filter(e => e && typeof e === 'object' && e.timestamp && e.type)
+        .map(e => normalizeImportedEvent(e, plan.fallbackCost))
+        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+      state = {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        events: normalizedEvents,
+        schema: SCHEMA_NAME,
+        schemaVersion: SCHEMA_VERSION,
+        app: { ...DEFAULT_STATE.app },
+        smokeDurationSamples: Array.isArray(parsed.smokeDurationSamples) ? parsed.smokeDurationSamples : [],
+        settings: { ...structuredClone(DEFAULT_STATE.settings), ...(parsed.settings || {}) }
+      };
+
+      saveState();
+      applyTheme();
+      applyFontSize();
+      renderStart();
+      renderSettings();
+      if (typeof renderLab === 'function') renderLab();
+      closeImportModal();
+      showToast(`Zastąpiono dane (${state.events.length} wpisów)`);
+    }
+
     function importJSON(evt) {
       const file = evt.target.files[0];
       if (!file) return;
@@ -3219,21 +3440,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed || !Array.isArray(parsed.events)) throw new Error('Invalid format');
-          state = {
-            ...structuredClone(DEFAULT_STATE),
-            ...parsed,
-            schema: SCHEMA_NAME,
-            schemaVersion: SCHEMA_VERSION,
-            app: { ...DEFAULT_STATE.app },
-            smokeDurationSamples: Array.isArray(parsed.smokeDurationSamples) ? parsed.smokeDurationSamples : [],
-            settings: { ...structuredClone(DEFAULT_STATE.settings), ...(parsed.settings || {}) }
-          };
-          saveState();
-          applyTheme();
-          applyFontSize();
-          renderStart();
-          renderSettings();
-          showToast(`Zaimportowano ${state.events.length} wpisów`);
+          openImportModal(file.name, parsed);
         } catch (err) {
           showToast('Błąd pliku JSON');
         }
