@@ -23,7 +23,7 @@ export function applyTheme() {
   const theme = store.state.settings.theme === 'paper' ? 'paper' : 'graphite';
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.getElementById('meta-theme-color');
-  if (meta) meta.setAttribute('content', theme === 'paper' ? '#f2efe9' : '#121315');
+  if (meta) meta.setAttribute('content', theme === 'paper' ? '#e6e0d3' : '#121315');
 
   const btn = document.getElementById('theme-quick-btn');
   if (btn) {

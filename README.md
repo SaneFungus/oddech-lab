@@ -61,7 +61,7 @@ Aplikacja jest w pełni statycznym **PWA (Progressive Web App)** napisanym w czy
 .
 ├── index.html       # Szkielet interfejsu (widoki, szuflada kontekstu, modale)
 ├── styles.css       # Style aplikacji, motywy (Grafit / Ciepły papier) i klasy pomocnicze (.c-*, .fs-*, .mt-* …)
-├── fonts/           # Atkinson Hyperlegible (WOFF2, licencja SIL OFL — fonts/OFL.txt), bez Google Fonts
+├── fonts/           # Atkinson Hyperlegible Next (zmienna WOFF2, licencja SIL OFL — fonts/OFL.txt), bez Google Fonts
 ├── js/              # Natywne moduły ES (Zero-Build, bez bundlera)
 │   ├── constants.js # Stałe domenowe, DEFAULT_STATE, presety i przewodnik 14 dni
 │   ├── utils.js     # Formatowanie, mediana i obliczenia doby nawykowej (04:00)

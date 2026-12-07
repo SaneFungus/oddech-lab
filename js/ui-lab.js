@@ -508,6 +508,21 @@ function renderTodayHistorySection(now) {
   return renderLabDetails('today', 'Dzisiejsze wpisy (edycja)', metaText, rows);
 }
 
+// Minimum spacing (SVG units) between hatch lines; below it single strokes would merge into a blur.
+const HATCH_MIN_GAP = 3.4;
+
+/** Column of short horizontal strokes from bottomY upwards, height `height`. Empty when height is 0. */
+function hatchColumn(x, width, bottomY, height, gap, color) {
+  if (height <= 0) return '';
+  let lines = '';
+  // At least one stroke, so a single event never disappears
+  for (let off = Math.min(gap / 2, height / 2); off < height; off += gap) {
+    const y = (bottomY - off).toFixed(2);
+    lines += `<line x1="${x.toFixed(2)}" y1="${y}" x2="${(x + width).toFixed(2)}" y2="${y}" />`;
+  }
+  return `<g stroke="${color}" stroke-width="1.7" stroke-linecap="round">${lines}</g>`;
+}
+
 function renderDailyAgencySection(events, now) {
   const { labRange } = store.ui;
   const daysCount = labRange === 'all' ? 14 : Math.min(Number(labRange), 14);
@@ -528,25 +543,33 @@ function renderDailyAgencySection(events, now) {
   const step = w / days.length;
   const barW = Math.max(6, step * 0.55);
 
+  // Plotter-style hatching (in the spirit of Vera Molnár): a column made of short lines.
+  // When it fits, one line = one event; otherwise lines keep a minimum spacing and only the height counts.
+  const unit = barAreaH / maxVal;
+  const exactStrokes = unit >= HATCH_MIN_GAP;
+  const gap = exactStrokes ? unit : HATCH_MIN_GAP;
+  const baseY = h - padB;
+
   const barsSvg = days.map((d, idx) => {
     const x = idx * step + (step - barW) / 2;
-    const smokedH = (d.smoked / maxVal) * barAreaH;
-    const skippedH = (d.skipped / maxVal) * barAreaH;
-    const ySmoked = h - padB - smokedH;
-    const ySkipped = ySmoked - skippedH;
+    const smokedH = d.smoked * unit;
+    const skippedH = d.skipped * unit;
     const showLabel = days.length <= 7 || idx % 2 === 0 || idx === days.length - 1;
     return `
-      <rect x="${x}" y="${ySmoked}" width="${barW}" height="${smokedH}" rx="2" fill="var(--amber)" />
-      <rect x="${x}" y="${ySkipped}" width="${barW}" height="${skippedH}" rx="2" fill="var(--sage)" />
+      ${hatchColumn(x, barW, baseY, smokedH, gap, 'var(--amber)')}
+      ${hatchColumn(x, barW, baseY - smokedH, skippedH, gap, 'var(--sage)')}
       ${showLabel ? `<text x="${x + barW / 2}" y="${h - 6}" text-anchor="middle" fill="var(--text-muted)" font-size="11">${d.label}</text>` : ''}
     `;
   }).join('');
 
   const bodyHtml = `
     <div class="muted fs-sm mb-10">
-      Legenda: <span class="c-sage fw-600">■ Ominięte</span> · <span class="c-amber fw-600">■ Zapalone</span>
+      Legenda: <span class="c-sage fw-600">≡ Ominięte</span> · <span class="c-amber fw-600">≡ Zapalone</span>${exactStrokes ? ' · jedna kreska = jedno zdarzenie' : ''}
     </div>
-    <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres ominiętych i zapalonych dzień po dniu">${barsSvg}</svg>
+    <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres ominiętych i zapalonych dzień po dniu">
+      <line x1="0" y1="${baseY + 0.5}" x2="${w}" y2="${baseY + 0.5}" stroke="var(--border)" stroke-width="1" />
+      ${barsSvg}
+    </svg>
   `;
 
   return renderLabDetails(
@@ -595,7 +618,7 @@ function renderIntervalTrendSection(events, currentGap, baselineGap, now) {
     const x = padL + idx * stepX;
     const y = h - padB - (p.val / maxVal) * areaH;
     pathD += (pathD === '' ? `M ${x} ${y}` : ` L ${x} ${y}`);
-    dotsSvg += `<circle cx="${x}" cy="${y}" r="3.8" fill="var(--slate)" />`;
+    dotsSvg += `<circle cx="${x}" cy="${y}" r="3.6" fill="var(--surface)" stroke="var(--slate)" stroke-width="1.6" />`;
   });
 
   let baseSvg = '';
@@ -611,8 +634,9 @@ function renderIntervalTrendSection(events, currentGap, baselineGap, now) {
     <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres mediany odstępu między papierosami w ciągu dnia">
       <text x="2" y="16" fill="var(--text-muted)" font-size="11">${Math.round(maxVal)}m</text>
       <text x="2" y="${h - padB}" fill="var(--text-muted)" font-size="11">0m</text>
+      <line x1="${padL}" y1="${h - padB + 0.5}" x2="${w - 8}" y2="${h - padB + 0.5}" stroke="var(--border)" stroke-width="1" />
       ${baseSvg}
-      <path d="${pathD}" fill="none" stroke="var(--slate)" stroke-width="2.2" />
+      <path d="${pathD}" fill="none" stroke="var(--slate)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
       ${dotsSvg}
     </svg>
   `;
@@ -681,21 +705,26 @@ function renderHourlyChartSection(smoked, peakHour, hours) {
   const maxH = Math.max(1, ...hours);
   const w = 320, h = 118, padB = 24, areaH = h - padB - 8;
   const step = w / 24;
-  const barW = step * 0.68;
 
+  const baseY = h - padB;
   const bars = hours.map((cnt, hr) => {
     const bh = (cnt / maxH) * areaH;
-    const x = hr * step + (step - barW) / 2;
-    const y = h - padB - bh;
+    const cx = hr * step + step / 2;
+    const y = baseY - bh;
+    const color = cnt === maxH && cnt > 0 ? 'var(--amber)' : 'var(--chart-bar-muted)';
     const showLbl = hr % 4 === 0;
     return `
-      <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="1.5" fill="${cnt === maxH && cnt > 0 ? 'var(--amber)' : 'var(--chart-bar-muted)'}" />
-      ${showLbl ? `<text x="${x + barW / 2}" y="${h - 5}" text-anchor="middle" fill="var(--text-muted)" font-size="11">${hr}h</text>` : ''}
+      ${cnt > 0 ? `<line x1="${cx}" y1="${baseY}" x2="${cx}" y2="${y}" stroke="${color}" stroke-width="2.4" stroke-linecap="round" />
+      <circle cx="${cx}" cy="${y}" r="3" fill="${color}" />` : ''}
+      ${showLbl ? `<text x="${cx}" y="${h - 5}" text-anchor="middle" fill="var(--text-muted)" font-size="11">${hr}h</text>` : ''}
     `;
   }).join('');
 
   const bodyHtml = `
-    <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres rozkładu godzinowego palenia">${bars}</svg>
+    <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres rozkładu godzinowego palenia">
+      <line x1="0" y1="${baseY + 0.5}" x2="${w}" y2="${baseY + 0.5}" stroke="var(--border)" stroke-width="1" />
+      ${bars}
+    </svg>
   `;
 
   return renderLabDetails('hourly', 'Pory palenia (godziny 00–23)', metaText, bodyHtml);

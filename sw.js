@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oddech-lab-cache-v15';
+const CACHE_NAME = 'oddech-lab-cache-v16';
 const ASSETS = [
   './',
   './index.html',
@@ -17,8 +17,8 @@ const ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './fonts/AtkinsonHyperlegible-Regular.woff2',
-  './fonts/AtkinsonHyperlegible-Bold.woff2'
+  './fonts/AtkinsonHyperlegibleNext-Latin.woff2',
+  './fonts/AtkinsonHyperlegibleNext-LatinExt.woff2'
 ];
 
 self.addEventListener('install', (event) => {
