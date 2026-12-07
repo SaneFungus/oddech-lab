@@ -10,13 +10,6 @@ export function escapeHtml(str) {
   })[m]);
 }
 
-export function isSameLocalDay(isoA, dateB = new Date()) {
-  const a = new Date(isoA);
-  return a.getFullYear() === dateB.getFullYear() &&
-         a.getMonth() === dateB.getMonth() &&
-         a.getDate() === dateB.getDate();
-}
-
 export function formatMMSS(totalSec) {
   const s = Math.max(0, Math.floor(totalSec));
   const m = Math.floor(s / 60);
@@ -86,6 +79,14 @@ export function getHabitDayKey(tsOrDate) {
   const m = String(hd.getMonth() + 1).padStart(2, '0');
   const day = String(hd.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+
+/**
+ * Czy znacznik czasu należy do tej samej „doby nawyku” (zmiana dnia o 04:00), co data odniesienia.
+ * Jedyna funkcja „czy dziś?” w aplikacji — papieros o 01:00 liczy się jeszcze do poprzedniego dnia.
+ */
+export function isSameHabitDay(tsOrDate, refDate = new Date()) {
+  return getHabitDayKey(tsOrDate) === getHabitDayKey(refDate);
 }
 
 export function getHabitDayBoundsMs(hdDate) {

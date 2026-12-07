@@ -86,18 +86,56 @@ export function normalizeQuittingPeriods(st, now = new Date()) {
   return st;
 }
 
-export function loadState() {
-  const base = createDefaultState();
+export const CORRUPT_BACKUP_KEY = `${STORAGE_KEY}_corrupt_backup`;
+
+// Komunikaty o problemach z pamięcią (brak DOM w tej warstwie — UI rejestruje odbiorcę).
+const storageNotices = [];
+let storageNoticeHandler = null;
+
+function notifyStorageIssue(kind) {
+  if (typeof storageNoticeHandler === 'function') storageNoticeHandler(kind);
+  else if (!storageNotices.includes(kind)) storageNotices.push(kind);
+}
+
+export function registerStorageNoticeHandler(fn) {
+  storageNoticeHandler = fn;
+  while (storageNotices.length) fn(storageNotices.shift());
+}
+
+function getStorage() {
   try {
-    if (typeof localStorage === 'undefined') {
-      return normalizeQuittingPeriods(base);
-    }
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return normalizeQuittingPeriods(base);
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch (_) {
+    return null;
+  }
+}
+
+/**
+ * Wczytuje stan. Jeśli zapis jest uszkodzony, NIE pozwala go nadpisać bez śladu:
+ * surowa treść trafia pod osobny klucz (CORRUPT_BACKUP_KEY), a UI dostaje komunikat.
+ */
+export function loadState(storage = getStorage()) {
+  const base = createDefaultState();
+  if (!storage) return normalizeQuittingPeriods(base);
+
+  let raw = null;
+  try {
+    raw = storage.getItem(STORAGE_KEY);
+  } catch (_) {
+    notifyStorageIssue('read-failed');
+    return normalizeQuittingPeriods(base);
+  }
+  if (!raw) return normalizeQuittingPeriods(base);
+
+  try {
     const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Nieprawidłowa struktura zapisu');
+    }
     return normalizeQuittingPeriods({
       ...base,
       ...parsed,
+      events: Array.isArray(parsed.events) ? parsed.events : [],
       schema: SCHEMA_NAME,
       schemaVersion: SCHEMA_VERSION,
       app: { ...DEFAULT_STATE.app },
@@ -108,6 +146,15 @@ export function loadState() {
       }
     });
   } catch (_) {
+    try {
+      // Nie nadpisujemy wcześniejszej kopii awaryjnej — pierwsza jest zwykle najcenniejsza.
+      if (!storage.getItem(CORRUPT_BACKUP_KEY)) {
+        storage.setItem(CORRUPT_BACKUP_KEY, raw);
+      }
+      notifyStorageIssue('corrupt-backed-up');
+    } catch (_) {
+      notifyStorageIssue('corrupt-not-backed-up');
+    }
     return normalizeQuittingPeriods(base);
   }
 }
@@ -148,14 +195,25 @@ export const store = {
   }
 };
 
-export function saveState(st = store.state) {
+let lastSaveFailed = false;
+
+/** Zapisuje stan. Zwraca true/false zamiast rzucać wyjątkiem (pełna pamięć, tryb prywatny). */
+export function saveState(st = store.state, storage = getStorage()) {
   st.schema = SCHEMA_NAME;
   st.schemaVersion = SCHEMA_VERSION;
   if ('activeSmoke' in st) {
     delete st.activeSmoke;
   }
-  if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+  if (!storage) return true;
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(st));
+    lastSaveFailed = false;
+    return true;
+  } catch (_) {
+    // Komunikat tylko przy pierwszym niepowodzeniu z serii, żeby nie zasypywać użytkownika.
+    if (!lastSaveFailed) notifyStorageIssue('save-failed');
+    lastSaveFailed = true;
+    return false;
   }
 }
 

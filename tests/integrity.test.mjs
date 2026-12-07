@@ -87,3 +87,19 @@ test('każde statyczne wywołanie document.getElementById(...) ma odpowiadający
     }
   }
 });
+
+test('karty Laboratorium escapują tytuł i opis w jednym miejscu (renderLabDetails), bez podwójnego escapowania', () => {
+  // Opis karty bywa zbudowany z nazw wyzwalaczy/zamienników, które mogą pochodzić z importu JSON.
+  const src = readRepoFile('js/ui-lab.js');
+  const fn = src.match(/function renderLabDetails\([\s\S]*?\n\}/);
+  assert.ok(fn, 'Brak funkcji renderLabDetails w js/ui-lab.js');
+  assert.match(fn[0], /\$\{escapeHtml\(title\)\}/, 'renderLabDetails musi escapować title');
+  assert.match(fn[0], /\$\{escapeHtml\(metaText\)\}/, 'renderLabDetails musi escapować metaText');
+
+  const calls = [...src.matchAll(/renderLabDetails\(([^;]*?)\);/g)].map(m => m[1]);
+  assert.ok(calls.length > 5, 'Nie znaleziono wywołań renderLabDetails');
+  for (const args of calls) {
+    const [, , meta] = args.split(/,(?![^(]*\))/).map(a => a.trim());
+    assert.doesNotMatch(meta || '', /escapeHtml\(/, `Podwójne escapowanie w renderLabDetails(${args.slice(0, 60)}…)`);
+  }
+});

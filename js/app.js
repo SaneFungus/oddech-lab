@@ -1,5 +1,5 @@
 import { MEASURE_SAFEGUARD_SIGNAL_SEC } from './constants.js';
-import { store, saveState, registerViewRefresher } from './state.js';
+import { store, saveState, registerViewRefresher, registerStorageNoticeHandler } from './state.js';
 import {
   haptic,
   initAudioUnlock,
@@ -304,6 +304,21 @@ function registerServiceWorker() {
   }
 }
 
+const STORAGE_NOTICE_TEXT = {
+  'corrupt-backed-up': 'Nie udało się odczytać zapisanych danych. Ich kopia została zachowana w pamięci przeglądarki — aplikacja zaczyna od czystej karty.',
+  'corrupt-not-backed-up': 'Nie udało się odczytać zapisanych danych ani zrobić ich kopii. Jeśli masz plik eksportu JSON, możesz go zaimportować w Ustawieniach.',
+  'read-failed': 'Przeglądarka nie pozwala odczytać danych. Wpisy mogą nie zostać zapamiętane.',
+  'save-failed': 'Nie udało się zapisać danych w telefonie (brak miejsca lub tryb prywatny). Warto zrobić eksport JSON w Ustawieniach.'
+};
+
+function setupStorageNotices() {
+  registerStorageNoticeHandler((kind) => {
+    const msg = STORAGE_NOTICE_TEXT[kind];
+    // Odroczone, aby komunikat o zapisie nie został zasłonięty zwykłym toastem „Zapisano”.
+    if (msg) setTimeout(() => showToast(msg), 0);
+  });
+}
+
 /* ================= BOOTSTRAP ================= */
 initAudioUnlock();
 setupPwaInstallListeners();
@@ -314,5 +329,6 @@ applyTheme();
 applyFontSize();
 syncBreathSoundControls();
 renderStart();
+setupStorageNotices();
 initStoragePersistence();
 setInterval(checkBackgroundTimers, 1000);

@@ -10,7 +10,7 @@ import {
 import {
   genId,
   escapeHtml,
-  isSameLocalDay,
+  isSameHabitDay,
   formatMMSS,
   formatDurationHuman
 } from './utils.js';
@@ -46,7 +46,7 @@ export function renderStart() {
     pill.className = `pill ${isObs ? 'obs' : 'quit'}`;
   }
 
-  const todayEvents = state.events.filter(e => isSameLocalDay(e.timestamp));
+  const todayEvents = state.events.filter(e => isSameHabitDay(e.timestamp));
   const todaySmoked = todayEvents.filter(e => e.type === 'smoked').length;
   const todaySkipped = todayEvents.filter(e => e.type === 'skipped').length;
 

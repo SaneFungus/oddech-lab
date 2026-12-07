@@ -64,7 +64,7 @@ Aplikacja jest w pełni statycznym **PWA (Progressive Web App)** napisanym w czy
 ├── js/              # Natywne moduły ES (Zero-Build, bez bundlera)
 │   ├── constants.js # Stałe domenowe, DEFAULT_STATE, presety i przewodnik 14 dni
 │   ├── utils.js     # Formatowanie, mediana i obliczenia doby nawykowej (04:00)
-│   ├── state.js     # Stan aplikacji/UI, localStorage i przełączanie faz
+│   ├── state.js     # Stan aplikacji/UI, bezpieczny zapis localStorage (kopia awaryjna) i przełączanie faz
 │   ├── analytics.js # Analityka: baseline Fazy 0, okno czuwania i oszczędności
 │   ├── backup.js    # Eksport i import JSON (v1/v2, scalanie) oraz CSV (UTF-8 BOM)
 │   ├── audio.js     # Web Audio API, wibracje i Screen Wake Lock API
@@ -73,11 +73,20 @@ Aplikacja jest w pełni statycznym **PWA (Progressive Web App)** napisanym w czy
 │   ├── ui-lab.js    # Widok Wykresy (Laboratorium), kalkulator i Skarbonka
 │   ├── ui-settings.js # Widok Ustawienia, kopie danych i instalacja PWA
 │   └── app.js       # Punkt wejścia, nawigacja, timery w tle i delegacja zdarzeń
-├── tests/           # Testy jednostkowe warstwy domenowej (`node --test`, zero zależności)
+├── tests/           # Testy jednostkowe warstwy domenowej (`npm test`, zero zależności)
+├── package.json     # Tylko skrypt `npm test` (Node ≥ 21) — brak zależności i bundlera
 ├── manifest.json    # Konfiguracja PWA (tryb pełnoekranowy, ikony)
 ├── sw.js            # Service Worker (tryb offline i aktualizacje w tle)
 ├── icon-192.png     # Ikona aplikacji (192x192)
 ├── icon-512.png     # Ikona aplikacji (512x512)
 ├── README.md        # Dokumentacja projektu
 └── AGENTS.md        # Zasady projektowe i techniczne dla pracy w tym repozytorium
+```
+
+## Testy
+
+Wymagany Node.js ≥ 21 (bez instalowania pakietów):
+
+```bash
+npm test
 ```

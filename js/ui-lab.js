@@ -4,7 +4,7 @@ import {
 } from './constants.js';
 import {
   escapeHtml,
-  isSameLocalDay,
+  isSameHabitDay,
   formatMMSS,
   formatDurationHuman,
   formatPLN,
@@ -52,14 +52,15 @@ export function handleLabSectionToggle(secKey, isOpen) {
   else store.ui.labOpenSections.delete(secKey);
 }
 
+// title i metaText to zwykły tekst — escapowany tutaj, w jednym miejscu (nazwy wyzwalaczy/zamienników mogą pochodzić z importu).
 function renderLabDetails(secKey, title, metaText, bodyHtml) {
   const openAttr = store.ui.labOpenSections.has(secKey) ? ' open' : '';
   return `
     <details class="lab-details" data-lab-section="${escapeHtml(secKey)}"${openAttr}>
       <summary class="lab-details-summary">
         <div class="lab-details-copy">
-          <div class="lab-details-title">${title}</div>
-          <div class="lab-details-meta">${metaText}</div>
+          <div class="lab-details-title">${escapeHtml(title)}</div>
+          <div class="lab-details-meta">${escapeHtml(metaText)}</div>
         </div>
         <span class="disclosure-badge" aria-hidden="true">
           <span class="disclosure-closed-lbl">Pokaż</span>
@@ -158,7 +159,7 @@ function renderSmokedCostOverviewCard(pricePerCig, nowMs) {
   const nowDate = new Date(nowMs);
 
   const allSmoked = store.state.events.filter(e => e.type === 'smoked');
-  const todayList = allSmoked.filter(e => isSameLocalDay(e.timestamp, nowDate));
+  const todayList = allSmoked.filter(e => isSameHabitDay(e.timestamp, nowDate));
   const d7List = allSmoked.filter(e => new Date(e.timestamp).getTime() >= cutoff7);
   const d30List = allSmoked.filter(e => new Date(e.timestamp).getTime() >= cutoff30);
 
@@ -465,7 +466,7 @@ function renderBaselineMethodologySection(baseline, allSavings) {
 
 function renderTodayHistorySection(now) {
   const todayEvts = store.state.events
-    .filter(e => isSameLocalDay(e.timestamp, now))
+    .filter(e => isSameHabitDay(e.timestamp, now))
     .slice()
     .reverse();
 
@@ -511,11 +512,13 @@ function renderDailyAgencySection(events, now) {
   const { labRange } = store.ui;
   const daysCount = labRange === 'all' ? 14 : Math.min(Number(labRange), 14);
   const days = [];
+  const todayHd = getHabitDayDate(now);
   for (let i = daysCount - 1; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-    const dayEvts = events.filter(e => isSameLocalDay(e.timestamp, d));
+    const hd = addHabitDays(todayHd, -i);
+    const hdKey = getHabitDayKey(new Date(hd.getFullYear(), hd.getMonth(), hd.getDate(), 12, 0, 0));
+    const dayEvts = events.filter(e => getHabitDayKey(e.timestamp) === hdKey);
     days.push({
-      label: `${d.getDate()}.${d.getMonth() + 1}`,
+      label: `${hd.getDate()}.${hd.getMonth() + 1}`,
       smoked: dayEvts.filter(e => e.type === 'smoked').length,
       skipped: dayEvts.filter(e => e.type === 'skipped').length
     });
@@ -661,7 +664,7 @@ function renderSubstitutesTableSection(events) {
     </table>
   `;
 
-  return renderLabDetails('sos_subs', 'Skuteczność zamienników SOS', escapeHtml(metaText), bodyHtml);
+  return renderLabDetails('sos_subs', 'Skuteczność zamienników SOS', metaText, bodyHtml);
 }
 
 function renderHourlyChartSection(smoked, peakHour, hours) {
@@ -727,7 +730,7 @@ function renderTriggerMapSection(smoked, topTrigLabel, topTrigPct, sortedTrigs) 
     `;
   }).join('');
 
-  return renderLabDetails('triggers', 'Główne powody (wyzwalacze)', escapeHtml(metaText), rows);
+  return renderLabDetails('triggers', 'Główne powody (wyzwalacze)', metaText, rows);
 }
 
 function renderDurationAndTimerSection(smoked, realAvgSec, effAvgSec, timedCount) {
@@ -882,7 +885,7 @@ export function renderLab() {
       topTrigPct = Math.round((topCnt / smoked.length) * 100);
     }
 
-    const todaySmokedList = state.events.filter(e => e.type === 'smoked' && isSameLocalDay(e.timestamp, now));
+    const todaySmokedList = state.events.filter(e => e.type === 'smoked' && isSameHabitDay(e.timestamp, now));
     const todaySmokedDur = todaySmokedList.reduce(
       (acc, e) => acc + (e.durationSource === 'none' ? 0 : (e.durationSeconds || effAvgSec)), 0
     );
