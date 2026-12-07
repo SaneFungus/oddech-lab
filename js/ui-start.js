@@ -72,16 +72,21 @@ export function renderStart() {
   // Time since last smoked
   const smokedEvents = state.events.filter(e => e.type === 'smoked');
   const sinceEl = document.getElementById('since-last');
-  if (smokedEvents.length === 0) {
-    sinceEl.textContent = '--:--';
-  } else {
+  let sinceHtml = '<span class="since-unit">brak zapisów</span>';
+  if (smokedEvents.length > 0) {
     const last = smokedEvents[smokedEvents.length - 1];
     const refTime = new Date(last.endedAt || last.timestamp).getTime();
     const diffSec = Math.max(0, Math.floor((Date.now() - refTime) / 1000));
     const h = Math.floor(diffSec / 3600);
     const m = Math.floor((diffSec % 3600) / 60);
-    sinceEl.textContent = h > 0 ? `${h} godz. ${m} min temu` : `${m} min temu`;
+    // Numbers large, units small — scale carries the hierarchy (values are integers, safe for HTML)
+    const minPart = `<span class="since-num">${m}</span><span class="since-unit"> min</span>`;
+    sinceHtml = h > 0
+      ? `<span class="since-num">${h}</span><span class="since-unit"> godz. </span>${minPart}`
+      : minPart;
   }
+  // Rewrite only on change: avoids re-announcing the same text every second
+  if (sinceEl.innerHTML !== sinceHtml) sinceEl.innerHTML = sinceHtml;
 
   // Active delay banner
   const delayBanner = document.getElementById('delay-banner');
