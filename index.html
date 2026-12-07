@@ -791,23 +791,35 @@
 
     .toast {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 12px) + 12px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 86px);
       left: 50%;
       transform: translateX(-50%);
-      max-width: calc(100vw - 32px);
+      max-width: calc(100vw - 28px);
+      min-height: 44px;
       background: var(--surface-2);
       border: 1px solid var(--slate-border);
       color: var(--text);
-      padding: 12px 20px;
-      border-radius: 999px;
-      font-size: 0.95rem;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
       font-weight: 500;
       z-index: 200;
       display: none;
-      text-align: center;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
     }
-    .toast.show { display: block; }
+    .toast.show { display: inline-flex; }
+    .toast-close {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1;
+      flex-shrink: 0;
+      padding-left: 2px;
+    }
 
     /* Standalone Smoke Measure Banner & Clock */
     .measure-banner {
@@ -866,21 +878,174 @@
     .samples-details {
       margin-top: 12px;
       border-top: 1px solid var(--border);
-      padding-top: 10px;
+      padding-top: 12px;
     }
     .samples-details summary {
       cursor: pointer;
-      min-height: 44px;
+      min-height: 50px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.9rem;
+      gap: 10px;
+      font-size: 0.92rem;
       font-weight: 500;
-      color: var(--text-muted);
+      color: var(--text);
       list-style: none;
     }
     .samples-details summary::-webkit-details-marker { display: none; }
-    .samples-details[open] summary { color: var(--text); margin-bottom: 8px; }
+    .samples-details[open] summary { margin-bottom: 10px; border-color: var(--slate-border); }
+
+    .disclosure-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .disclosure-badge svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.15s ease;
+    }
+    .disclosure-open-lbl { display: none; }
+    details[open] > summary .disclosure-closed-lbl { display: none; }
+    details[open] > summary .disclosure-open-lbl { display: inline; }
+    details[open] > summary .disclosure-badge svg { transform: rotate(180deg); }
+
+    /* Lab 2-mode tabs, bullet summary, collapsible chart cards & cost calculator */
+    .lab-mode-tabs {
+      background: var(--surface);
+      padding: 5px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .lab-mode-tabs .tab-btn {
+      min-height: 48px;
+      font-size: 0.95rem;
+    }
+    .lab-mode-tabs .tab-btn.active {
+      border-color: var(--slate-border);
+    }
+    .range-caption {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    .summary-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.94rem;
+      line-height: 1.45;
+    }
+    .lab-details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+    .lab-details[open] {
+      border-color: var(--slate-border);
+    }
+    .lab-details-summary {
+      min-height: 60px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      list-style: none;
+    }
+    .lab-details-summary::-webkit-details-marker { display: none; }
+    .lab-details-summary:focus-visible,
+    .samples-details summary:focus-visible {
+      outline: 2px solid var(--slate);
+      outline-offset: 2px;
+    }
+    .lab-details-copy {
+      min-width: 0;
+      flex: 1;
+    }
+    .lab-details-title {
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .lab-details-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .lab-details-body {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .calc-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin: 10px 0;
+    }
+    .calc-step-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .calc-step-btn:active { background: var(--surface); }
+    .calc-quick-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .calc-result-box {
+      background: var(--sage-bg);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .disclosure-badge svg { transition: none; }
+    }
 
     /* Settings drill-down menu & subviews (Progressive Disclosure) */
     .settings-pane { display: none; }
@@ -966,7 +1131,10 @@
   </style>
 </head>
 <body>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" title="Dotknij, aby zamknąć" onclick="hideToast()">
+    <span id="toast-text"></span>
+    <span class="toast-close" aria-hidden="true">✕</span>
+  </div>
 
   <div class="app-container">
     <!-- ================= VIEW 1: START ================= -->
@@ -974,7 +1142,7 @@
       <div class="top-header row">
         <div style="font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em;">Oddech Lab</div>
         <div style="display:flex; align-items:center; gap:8px;">
-          <span id="phase-pill" class="pill obs">Faza 0: Obserwacja</span>
+          <span id="phase-pill" class="pill obs">Obserwacja</span>
           <button id="theme-quick-btn" class="theme-btn" aria-label="Przełącz motyw Dzień lub Noc" onclick="toggleTheme()"></button>
         </div>
       </div>
@@ -1059,17 +1227,23 @@
       </div>
     </section>
 
-    <!-- ================= VIEW 2: LABORATORIUM ================= -->
+    <!-- ================= VIEW 2: WYKRESY ================= -->
     <section id="view-lab" class="view">
       <div class="row" style="margin-bottom: 12px;">
-        <div style="font-weight: 600; font-size: 1.15rem;">Laboratorium</div>
-        <span id="lab-phase-pill" class="pill obs">Faza 0</span>
+        <div style="font-weight: 600; font-size: 1.15rem;">Wykresy</div>
+        <span id="lab-phase-pill" class="pill obs">Tryb: Obserwacja</span>
       </div>
 
+      <div class="tabs lab-mode-tabs" role="tablist" aria-label="Karty wykresów">
+        <button id="lab-tab-habits" type="button" role="tab" aria-selected="true" class="tab-btn active" onclick="setLabTab('habits')">Moje nawyki</button>
+        <button id="lab-tab-progress" type="button" role="tab" aria-selected="false" class="tab-btn" onclick="setLabTab('progress')">Moje postępy</button>
+      </div>
+
+      <div class="range-caption">Zakres dla statystyk i wykresów:</div>
       <div class="range-tabs">
         <button class="tab-btn active" data-range="7" onclick="setLabRange(7)">7 dni</button>
         <button class="tab-btn" data-range="30" onclick="setLabRange(30)">30 dni</button>
-        <button class="tab-btn" data-range="all" onclick="setLabRange('all')">Wszystko</button>
+        <button class="tab-btn" data-range="all" onclick="setLabRange('all')">Od początku</button>
       </div>
 
       <div id="lab-content"></div>
@@ -1133,12 +1307,9 @@
 
         <div class="card">
           <div class="section-title" style="margin-top:0;">Wygląd i czytelność</div>
-          <div class="tabs" style="margin-bottom: 10px;">
+          <div class="tabs" style="margin-bottom: 14px;">
             <button id="theme-btn-graphite" class="tab-btn" onclick="setTheme('graphite')">Grafit (Noc)</button>
             <button id="theme-btn-paper" class="tab-btn" onclick="setTheme('paper')">Ciepły papier (Dzień)</button>
-          </div>
-          <div class="muted" style="font-size: 0.86rem; margin-bottom: 14px;">
-            Ciepły papier zapewnia wysoką czytelność na zewnątrz w słońcu bez oślepiającej bieli.
           </div>
 
           <div class="field" style="margin-bottom: 0;">
@@ -1187,8 +1358,8 @@
         <div class="card">
           <div class="section-title" style="margin-top:0;">Aktywny tryb pracy</div>
           <div class="tabs" style="margin-bottom: 8px;">
-            <button id="phase-btn-obs" class="tab-btn" onclick="setPhase('observation')">Faza 0: Obserwacja</button>
-            <button id="phase-btn-quit" class="tab-btn" onclick="setPhase('quitting')">Faza 1: Rzucanie</button>
+            <button id="phase-btn-obs" class="tab-btn" onclick="setPhase('observation')">Obserwacja</button>
+            <button id="phase-btn-quit" class="tab-btn" onclick="setPhase('quitting')">Rzucanie</button>
           </div>
           <div id="phase-desc" class="muted" style="font-size: 0.86rem;"></div>
         </div>
@@ -1214,7 +1385,11 @@
           <details id="settings-samples-details" class="samples-details">
             <summary>
               <span id="settings-samples-summary">Zapisane pomiary ze stopera (0)</span>
-              <span aria-hidden="true">▾</span>
+              <span class="disclosure-badge" aria-hidden="true">
+                <span class="disclosure-closed-lbl">Pokaż</span>
+                <span class="disclosure-open-lbl">Ukryj</span>
+                <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </span>
             </summary>
             <div id="settings-samples-list"></div>
           </details>
@@ -1643,6 +1818,9 @@
     let currentEditingEventId = null;
     let currentEditingIsEdit = false;
     let labRange = 7;
+    let labTab = state.settings.phase === 'quitting' ? 'progress' : 'habits';
+    let calcReduceBy = null;
+    const labOpenSections = new Set();
 
     let sosStartedAt = null;
     let sosSelectedTrigger = 'overstim';
@@ -1735,8 +1913,6 @@
       saveState();
       applyFontSize();
       renderSettings();
-      const labels = { normal: 'Normalny', large: 'Duży', xlarge: 'Bardzo duży' };
-      showToast(`Rozmiar tekstu: ${labels[size] || 'Normalny'}`);
     }
 
     function setTheme(theme) {
@@ -1744,7 +1920,6 @@
       saveState();
       applyTheme();
       renderSettings();
-      showToast(theme === 'paper' ? 'Motyw: Ciepły papier (Dzień)' : 'Motyw: Grafit (Noc)');
     }
 
     function toggleTheme() {
@@ -1758,9 +1933,19 @@
       }
     }
 
+    function hideToast() {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      clearTimeout(el._t);
+      el.classList.remove('show');
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      const txt = document.getElementById('toast-text');
+      if (!el) return;
+      if (txt) txt.textContent = msg;
+      else el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.remove('show'), TOAST_DURATION_MS);
@@ -2062,7 +2247,6 @@
       saveState();
       renderMeasureModal();
       renderStart();
-      showToast('Pomiar anulowany');
     }
 
     function saveMeasureResult(addToSmoked) {
@@ -2130,7 +2314,6 @@
       pendingMeasureEdited = false;
       pendingMeasureWarning = '';
       closeMeasureModal();
-      showToast('Odrzucono pomiar');
     }
 
     function openSafeguardModal(elapsedSec) {
@@ -2631,7 +2814,7 @@
     function renderStart() {
       const isObs = state.settings.phase === 'observation';
       const pill = document.getElementById('phase-pill');
-      pill.textContent = isObs ? 'Faza 0: Obserwacja' : 'Faza 1: Rzucanie';
+      pill.textContent = isObs ? 'Obserwacja' : 'Rzucanie';
       pill.className = `pill ${isObs ? 'obs' : 'quit'}`;
 
       const todayEvents = state.events.filter(e => isSameLocalDay(e.timestamp));
@@ -2720,7 +2903,12 @@
       }
     }
 
-    /* ================= LABORATORIUM (CHARTS) ================= */
+    /* ================= WYKRESY (LAB) ================= */
+    function setLabTab(tab) {
+      labTab = tab === 'progress' ? 'progress' : 'habits';
+      renderLab();
+    }
+
     function setLabRange(r) {
       labRange = r;
       document.querySelectorAll('.range-tabs .tab-btn').forEach(b => {
@@ -2729,10 +2917,53 @@
       renderLab();
     }
 
+    function handleLabSectionToggle(secKey, isOpen) {
+      if (isOpen) labOpenSections.add(secKey);
+      else labOpenSections.delete(secKey);
+    }
+
+    function renderLabDetails(secKey, title, metaText, bodyHtml) {
+      const openAttr = labOpenSections.has(secKey) ? ' open' : '';
+      return `
+        <details class="lab-details"${openAttr} ontoggle="handleLabSectionToggle('${secKey}', this.open)">
+          <summary class="lab-details-summary">
+            <div class="lab-details-copy">
+              <div class="lab-details-title">${title}</div>
+              <div class="lab-details-meta">${metaText}</div>
+            </div>
+            <span class="disclosure-badge" aria-hidden="true">
+              <span class="disclosure-closed-lbl">Pokaż</span>
+              <span class="disclosure-open-lbl">Ukryj</span>
+              <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </span>
+          </summary>
+          <div class="lab-details-body">
+            ${bodyHtml}
+          </div>
+        </details>
+      `;
+    }
+
     function getFilteredEvents() {
       if (labRange === 'all') return state.events;
       const cutoff = Date.now() - labRange * 24 * 3600 * 1000;
       return state.events.filter(e => new Date(e.timestamp).getTime() >= cutoff);
+    }
+
+    function getRangeShortLabel() {
+      if (labRange === 7) return '7 dni';
+      if (labRange === 30) return '30 dni';
+      return 'od początku';
+    }
+
+    function calcEventCost(evt, fallbackPrice) {
+      return (typeof evt.unitCostSnapshot === 'number' && evt.unitCostSnapshot > 0)
+        ? evt.unitCostSnapshot
+        : fallbackPrice;
+    }
+
+    function sumEventsCost(list, fallbackPrice) {
+      return list.reduce((acc, e) => acc + calcEventCost(e, fallbackPrice), 0);
     }
 
     function calcAverageIntervalMinutes(smokedList) {
@@ -2747,52 +2978,235 @@
       return gaps.reduce((a, b) => a + b, 0) / gaps.length;
     }
 
-    function renderVerbalSummaryCard(events, smoked, skipped, pricePerCig) {
-      const rangeLabel = labRange === 7 ? 'W ostatnich 7 dniach' : (labRange === 30 ? 'W ostatnich 30 dniach' : 'Od początku zapisów');
-      const parts = [];
+    function getCalendarDaySpan(eventsList) {
+      if (eventsList.length === 0) return 1;
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      let minTs = Infinity;
+      eventsList.forEach(e => {
+        const t = new Date(e.timestamp).getTime();
+        if (t < minTs) minTs = t;
+      });
+      if (!Number.isFinite(minTs)) return 1;
+      const first = new Date(minTs);
+      const firstStart = new Date(first.getFullYear(), first.getMonth(), first.getDate()).getTime();
+      const span = Math.max(1, Math.round((todayStart - firstStart) / 86400000) + 1);
+      return labRange === 'all' ? span : Math.min(Number(labRange), span);
+    }
 
-      if (skipped.length > 0 && smoked.length > 0) {
-        const savedRange = skipped.length * pricePerCig;
-        parts.push(`${rangeLabel} ominąłeś <strong>${skipped.length}</strong> i zapaliłeś <strong>${smoked.length}</strong> papierosów (oszczędność w tym okresie: <strong>${formatPLN(savedRange)}</strong>).`);
-      } else if (skipped.length > 0) {
-        const savedRange = skipped.length * pricePerCig;
-        parts.push(`${rangeLabel} ominąłeś <strong>${skipped.length}</strong> papierosów bez ani jednego zapalonego (oszczędność: <strong>${formatPLN(savedRange)}</strong>).`);
-      } else if (smoked.length > 0) {
-        parts.push(`${rangeLabel} zapisałeś <strong>${smoked.length}</strong> zapalonych papierosów.`);
+    function getDailyTempoInfo() {
+      if (state.events.length === 0) {
+        return { tempoPerDay: 0, windowDays: 1, recentSmokedCount: 0 };
+      }
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      let minTs = Infinity;
+      state.events.forEach(e => {
+        const t = new Date(e.timestamp).getTime();
+        if (t < minTs) minTs = t;
+      });
+      const first = new Date(minTs);
+      const firstStart = new Date(first.getFullYear(), first.getMonth(), first.getDate()).getTime();
+      const totalDays = Math.max(1, Math.round((todayStart - firstStart) / 86400000) + 1);
+      const windowDays = Math.min(14, totalDays);
+      const cutoffStart = todayStart - (windowDays - 1) * 86400000;
+      const recentSmokedCount = state.events.filter(
+        e => e.type === 'smoked' && new Date(e.timestamp).getTime() >= cutoffStart
+      ).length;
+      return {
+        tempoPerDay: recentSmokedCount / windowDays,
+        windowDays,
+        recentSmokedCount
+      };
+    }
+
+    function getEffectiveCalcReduction(tempoPerDay) {
+      if (tempoPerDay <= 0) return 0;
+      if (calcReduceBy === 'all') return tempoPerDay;
+      if (calcReduceBy === null) {
+        if (tempoPerDay >= 2) return 2;
+        if (tempoPerDay >= 1) return 1;
+        return Number(tempoPerDay.toFixed(1));
+      }
+      return Math.max(0, Math.min(tempoPerDay, calcReduceBy));
+    }
+
+    function adjustCalcReduction(delta) {
+      const { tempoPerDay } = getDailyTempoInfo();
+      if (tempoPerDay <= 0) return;
+      const current = getEffectiveCalcReduction(tempoPerDay);
+      let next;
+      if (delta > 0) {
+        const stepped = Math.floor(current) + delta;
+        next = stepped >= tempoPerDay ? tempoPerDay : stepped;
       } else {
-        parts.push(`${rangeLabel} brak zapisanych zdarzeń.`);
+        const stepped = Math.ceil(current) + delta;
+        next = Math.max(0, stepped);
       }
+      calcReduceBy = next >= tempoPerDay ? 'all' : next;
+      labOpenSections.add('calc');
+      renderLab();
+    }
 
-      if (smoked.length > 0) {
-        const hours = new Array(24).fill(0);
-        const trigCounts = {};
-        smoked.forEach(e => {
-          hours[new Date(e.timestamp).getHours()]++;
-          if (e.triggerId) trigCounts[e.triggerId] = (trigCounts[e.triggerId] || 0) + 1;
-        });
-        const peakHour = hours.indexOf(Math.max(...hours));
-        const topTrigEntry = Object.entries(trigCounts).sort((a, b) => b[1] - a[1])[0];
-        const topTrigObj = topTrigEntry ? state.settings.triggers.find(t => t.id === topTrigEntry[0]) : null;
-        if (topTrigObj) {
-          parts.push(`Najczęściej palisz około <strong>${peakHour}:00</strong>, główny powód to: <strong>${escapeHtml(topTrigObj.label)}</strong>.`);
-        } else {
-          parts.push(`Najczęściej palisz około <strong>${peakHour}:00</strong>.`);
-        }
+    function setCalcReduction(val) {
+      const { tempoPerDay } = getDailyTempoInfo();
+      if (val === 'all') {
+        calcReduceBy = 'all';
+      } else {
+        calcReduceBy = Math.max(0, Math.min(tempoPerDay, Number(val) || 0));
       }
+      labOpenSections.add('calc');
+      renderLab();
+    }
+
+    function renderSmokedCostOverviewCard(pricePerCig) {
+      const nowMs = Date.now();
+      const cutoff7 = nowMs - 7 * 24 * 3600 * 1000;
+      const cutoff30 = nowMs - 30 * 24 * 3600 * 1000;
+
+      const allSmoked = state.events.filter(e => e.type === 'smoked');
+      const todayList = allSmoked.filter(e => isSameLocalDay(e.timestamp));
+      const d7List = allSmoked.filter(e => new Date(e.timestamp).getTime() >= cutoff7);
+      const d30List = allSmoked.filter(e => new Date(e.timestamp).getTime() >= cutoff30);
+
+      const cToday = sumEventsCost(todayList, pricePerCig);
+      const c7 = sumEventsCost(d7List, pricePerCig);
+      const c30 = sumEventsCost(d30List, pricePerCig);
+      const cAll = sumEventsCost(allSmoked, pricePerCig);
 
       return `
-        <div class="summary-card">
-          <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--slate); font-weight:600; margin-bottom:6px;">Podsumowanie</div>
-          <div>${parts.join(' ')}</div>
+        <div class="card">
+          <div class="row" style="margin-bottom:10px; flex-wrap:wrap;">
+            <span style="font-weight:600; font-size:0.96rem;">Koszt wypalonych papierosów</span>
+            <span class="muted mono" style="font-size:0.82rem;">1 szt. = ${formatPLN(pricePerCig)}</span>
+          </div>
+          <div class="stats-grid-2" style="margin-bottom:0;">
+            <div class="stat-card" style="background:var(--bg);">
+              <div class="label">Dziś</div>
+              <div class="val" style="color:var(--amber);">${formatPLN(cToday)}</div>
+              <div class="sub">${todayList.length} szt. dzisiaj</div>
+            </div>
+            <div class="stat-card" style="background:var(--bg);">
+              <div class="label">Ostatnie 7 dni</div>
+              <div class="val">${formatPLN(c7)}</div>
+              <div class="sub">${d7List.length} szt. w 7 dni</div>
+            </div>
+            <div class="stat-card" style="background:var(--bg);">
+              <div class="label">Ostatnie 30 dni</div>
+              <div class="val">${formatPLN(c30)}</div>
+              <div class="sub">${d30List.length} szt. w 30 dni</div>
+            </div>
+            <div class="stat-card" style="background:var(--bg);">
+              <div class="label">Od początku</div>
+              <div class="val">${formatPLN(cAll)}</div>
+              <div class="sub">${allSmoked.length} szt. łącznie</div>
+            </div>
+          </div>
         </div>
       `;
+    }
+
+    function renderExpenseCalculatorSection(pricePerCig) {
+      const { tempoPerDay, windowDays } = getDailyTempoInfo();
+      const tempoStr = tempoPerDay.toFixed(1).replace('.', ',');
+      const weekCost = tempoPerDay * 7 * pricePerCig;
+      const monthCost = tempoPerDay * 30 * pricePerCig;
+      const yearCost = tempoPerDay * 365 * pricePerCig;
+
+      const metaText = tempoPerDay > 0
+        ? `Obecne tempo: ~${formatPLN(monthCost)} / mies.`
+        : 'Brak wypalonych w ostatnich dniach (0,00 zł)';
+
+      const effReduce = getEffectiveCalcReduction(tempoPerDay);
+      const remainingPerDay = Math.max(0, tempoPerDay - effReduce);
+      const savedMonth = effReduce * 30 * pricePerCig;
+      const savedYear = effReduce * 365 * pricePerCig;
+      const newMonthCost = remainingPerDay * 30 * pricePerCig;
+
+      const reduceStr = Number.isInteger(effReduce)
+        ? String(effReduce)
+        : effReduce.toFixed(1).replace('.', ',');
+      const remStr = remainingPerDay.toFixed(1).replace('.', ',');
+      const daysWord = windowDays === 1 ? '1 dnia' : `${windowDays} dni`;
+
+      const simHtml = tempoPerDay > 0 ? `
+        <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:4px;">
+          <div style="font-weight:600; font-size:0.92rem; margin-bottom:4px;">Symulator: ile zostanie w kieszeni, gdy ograniczysz?</div>
+          <div class="calc-stepper">
+            <button type="button" class="calc-step-btn" onclick="adjustCalcReduction(-1)" aria-label="Zmniejsz redukcję dzienną">−</button>
+            <div style="text-align:center;">
+              <div style="font-weight:600; font-size:0.98rem;">Mniej o <span class="mono">${reduceStr}</span> szt. / dzień</div>
+              <div class="muted" style="font-size:0.8rem; margin-top:2px;">Zostaje ok. ${remStr} szt. / dzień</div>
+            </div>
+            <button type="button" class="calc-step-btn" onclick="adjustCalcReduction(1)" aria-label="Zwiększ redukcję dzienną">+</button>
+          </div>
+          <div class="calc-quick-row">
+            <button type="button" class="btn btn-sm" onclick="setCalcReduction(2)">−2 szt.</button>
+            <button type="button" class="btn btn-sm" onclick="setCalcReduction(5)">−5 szt.</button>
+            <button type="button" class="btn btn-sm btn-sage" onclick="setCalcReduction('all')">Do zera</button>
+          </div>
+          <div class="calc-result-box">
+            <div class="row" style="margin-bottom:6px; flex-wrap:wrap;">
+              <span style="font-size:0.88rem;">Oszczędność w miesiąc (30 dni):</span>
+              <strong class="mono" style="color:var(--sage); font-size:1.05rem;">${formatPLN(savedMonth)}</strong>
+            </div>
+            <div class="row" style="flex-wrap:wrap;">
+              <span style="font-size:0.88rem;">Oszczędność w rok (365 dni):</span>
+              <strong class="mono" style="color:var(--sage); font-size:1.05rem;">${formatPLN(savedYear)}</strong>
+            </div>
+            <div class="muted" style="font-size:0.8rem; margin-top:6px;">
+              Nowy wydatek miesięczny po redukcji: <strong class="mono" style="color:var(--text);">${formatPLN(newMonthCost)}</strong>
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div class="muted" style="font-size:0.86rem;">Gdy pojawią się zapisane papierosy, kalkulator policzy symulację oszczędności przy ograniczaniu.</div>
+      `;
+
+      const bodyHtml = `
+        <div class="muted" style="font-size:0.85rem; margin-bottom:10px;">
+          Wyliczono z Twoich danych z telefonu (średnio <strong class="mono" style="color:var(--text);">${tempoStr} szt./dzień</strong> z ost. ${daysWord}, po ${formatPLN(pricePerCig)}/szt.):
+        </div>
+        <div class="stats-grid-3">
+          <div class="stat-card" style="background:var(--bg);">
+            <div class="label">Tydzień</div>
+            <div class="val">${formatPLN(weekCost)}</div>
+            <div class="sub">7 dni</div>
+          </div>
+          <div class="stat-card" style="background:var(--bg);">
+            <div class="label">Miesiąc</div>
+            <div class="val" style="color:var(--amber);">${formatPLN(monthCost)}</div>
+            <div class="sub">30 dni</div>
+          </div>
+          <div class="stat-card" style="background:var(--bg);">
+            <div class="label">Rok</div>
+            <div class="val">${formatPLN(yearCost)}</div>
+            <div class="sub">365 dni</div>
+          </div>
+        </div>
+        ${simHtml}
+      `;
+
+      return renderLabDetails('calc', 'Prognoza wydatków (kalkulator)', metaText, bodyHtml);
     }
 
     function renderLab() {
       const isObs = state.settings.phase === 'observation';
       const pill = document.getElementById('lab-phase-pill');
-      pill.textContent = isObs ? 'Faza 0: Obserwacja' : 'Faza 1: Rzucanie';
-      pill.className = `pill ${isObs ? 'obs' : 'quit'}`;
+      if (pill) {
+        pill.textContent = isObs ? 'Tryb: Obserwacja' : 'Tryb: Rzucanie';
+        pill.className = `pill ${isObs ? 'obs' : 'quit'}`;
+      }
+
+      const tabHabitsBtn = document.getElementById('lab-tab-habits');
+      const tabProgBtn = document.getElementById('lab-tab-progress');
+      if (tabHabitsBtn && tabProgBtn) {
+        const isHabits = labTab !== 'progress';
+        tabHabitsBtn.classList.toggle('active', isHabits);
+        tabHabitsBtn.setAttribute('aria-selected', isHabits ? 'true' : 'false');
+        tabProgBtn.classList.toggle('active', !isHabits);
+        tabProgBtn.setAttribute('aria-selected', !isHabits ? 'true' : 'false');
+      }
 
       const events = getFilteredEvents();
       const smoked = events.filter(e => e.type === 'smoked');
@@ -2803,125 +3217,176 @@
         container.innerHTML = `
           <div class="card" style="text-align:center; padding:28px 16px;">
             <div style="font-weight:600; margin-bottom:6px;">Brak danych do analizy</div>
-            <div class="muted" style="font-size:0.92rem;">Zarejestruj pierwsze zdarzenia na ekranie Start, aby zobaczyć wzorce, średni czas palenia i wykresy.</div>
+            <div class="muted" style="font-size:0.92rem;">Zarejestruj pierwsze zdarzenia na ekranie Start, aby zobaczyć koszty, nawyki, postępy i wykresy.</div>
           </div>`;
         return;
       }
 
+      const rangeShort = getRangeShortLabel();
       const realAvgSec = getRealAvgSmokeSeconds();
       const effAvgSec = getEffectiveAvgSmokeSeconds();
       const timedCount = getTimedMeasurements().length;
       const pricePerCig = getAvgCostPerCig();
 
-      const todaySmokedDur = state.events
-        .filter(e => e.type === 'smoked' && isSameLocalDay(e.timestamp))
-        .reduce((acc, e) => acc + (e.durationSource === 'none' ? 0 : (e.durationSeconds || effAvgSec)), 0);
+      if (labTab !== 'progress') {
+        // ==================== KARTA 1: MOJE NAWYKI ====================
+        const spanDays = getCalendarDaySpan(events);
+        const avgPerDayStr = (smoked.length / spanDays).toFixed(1).replace('.', ',');
+        const avgGap = calcAverageIntervalMinutes(smoked);
 
-      const rangeSmokedDur = smoked.reduce((acc, e) => acc + (e.durationSource === 'none' ? 0 : (e.durationSeconds || effAvgSec)), 0);
+        const hours = new Array(24).fill(0);
+        const trigCounts = {};
+        smoked.forEach(e => {
+          hours[new Date(e.timestamp).getHours()]++;
+          const k = e.triggerId || '_none';
+          trigCounts[k] = (trigCounts[k] || 0) + 1;
+        });
+        const peakHour = smoked.length > 0 ? hours.indexOf(Math.max(...hours)) : null;
+        const sortedTrigs = Object.entries(trigCounts).sort((a, b) => b[1] - a[1]);
+        let topTrigLabel = 'brak danych';
+        let topTrigPct = 0;
+        if (sortedTrigs.length > 0 && smoked.length > 0) {
+          const [topId, topCnt] = sortedTrigs[0];
+          const trigObj = state.settings.triggers.find(t => t.id === topId);
+          topTrigLabel = topId === '_none' ? 'Bez wybranego powodu' : (trigObj ? trigObj.label : topId);
+          topTrigPct = Math.round((topCnt / smoked.length) * 100);
+        }
 
-      let html = renderVerbalSummaryCard(events, smoked, skipped, pricePerCig);
+        const todaySmokedList = state.events.filter(e => e.type === 'smoked' && isSameLocalDay(e.timestamp));
+        const todaySmokedDur = todaySmokedList.reduce(
+          (acc, e) => acc + (e.durationSource === 'none' ? 0 : (e.durationSeconds || effAvgSec)), 0
+        );
+        const rangeSmokedDur = smoked.reduce(
+          (acc, e) => acc + (e.durationSource === 'none' ? 0 : (e.durationSeconds || effAvgSec)), 0
+        );
 
-      if (!isObs) {
-        const allSkipped = state.events.filter(e => e.type === 'skipped').length;
-        const winRate = (smoked.length + skipped.length) > 0
-          ? Math.round((skipped.length / (smoked.length + skipped.length)) * 100)
-          : 0;
-        const moneySaved = allSkipped * pricePerCig;
-        const timeSavedSec = allSkipped * effAvgSec;
+        let html = `
+          <div class="summary-card">
+            <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--slate); font-weight:600; margin-bottom:6px;">W skrócie · Moje nawyki (${rangeShort})</div>
+            <ul class="summary-list">
+              <li>Wypalone: <strong>${smoked.length} szt.</strong> (średnio <strong>${avgPerDayStr} szt./dzień</strong>)</li>
+              <li>Pora szczytu: <strong>${peakHour !== null ? `ok. ${peakHour}:00` : 'brak'}</strong> · Odstęp: <strong>${avgGap ? `${Math.round(avgGap)} min` : 'brak'}</strong></li>
+              <li>Główny powód: <strong>${escapeHtml(topTrigLabel)}</strong>${smoked.length > 0 ? ` (${topTrigPct}%)` : ''}</li>
+            </ul>
+          </div>
+        `;
+
+        html += renderSmokedCostOverviewCard(pricePerCig);
 
         html += `
+          <div class="section-title" style="margin-top:4px;">Rytm i czas palenia (${rangeShort})</div>
+          <div class="stats-grid-2">
+            <div class="stat-card">
+              <div class="label">Wypalone (${rangeShort})</div>
+              <div class="val" style="color:var(--amber);">${smoked.length} szt.</div>
+              <div class="sub">śr. ${avgPerDayStr} szt. / dzień</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Średni odstęp (${rangeShort})</div>
+              <div class="val">${avgGap ? `${Math.round(avgGap)} min` : '—'}</div>
+              <div class="sub">między papierosami w dzień</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Czas na paleniu · dziś</div>
+              <div class="val" style="color:var(--amber);">${formatDurationHuman(todaySmokedDur)}</div>
+              <div class="sub">${todaySmokedList.length} szt. dzisiaj</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Czas na paleniu (${rangeShort})</div>
+              <div class="val">${formatDurationHuman(rangeSmokedDur)}</div>
+              <div class="sub">1 szt. ≈ ${formatMMSS(effAvgSec)}</div>
+            </div>
+          </div>
+        `;
+
+        html += `<div class="section-title">Szczegóły i narzędzia (dotknij, aby rozwinąć)</div>`;
+        html += renderExpenseCalculatorSection(pricePerCig);
+        html += renderHourlyChartSection(smoked, peakHour);
+        html += renderTriggerMapSection(smoked, topTrigLabel, topTrigPct);
+        html += renderDurationAndTimerSection(smoked, realAvgSec, effAvgSec, timedCount);
+        html += renderTodayHistorySection();
+
+        container.innerHTML = html;
+      } else {
+        // ==================== KARTA 2: MOJE POSTĘPY ====================
+        const allSkippedList = state.events.filter(e => e.type === 'skipped');
+        const totalDecisions = smoked.length + skipped.length;
+        const winRate = totalDecisions > 0 ? Math.round((skipped.length / totalDecisions) * 100) : 0;
+
+        const savedRangeCost = sumEventsCost(skipped, pricePerCig);
+        const savedAllCost = sumEventsCost(allSkippedList, pricePerCig);
+        const timeSavedRangeSec = skipped.length * effAvgSec;
+        const timeSavedAllSec = allSkippedList.length * effAvgSec;
+
+        const currentGap = calcAverageIntervalMinutes(smoked);
+        const obsSmoked = state.events.filter(e => e.type === 'smoked' && e.phase === 'observation');
+        const baselineGap = calcAverageIntervalMinutes(obsSmoked);
+
+        let gapSummaryLine = `Średni odstęp (${rangeShort}): <strong>${currentGap ? `${Math.round(currentGap)} min` : 'za mało danych'}</strong>`;
+        if (baselineGap) {
+          gapSummaryLine += ` (baza z Obserwacji: <strong>${Math.round(baselineGap)} min</strong>)`;
+        }
+
+        let html = `
+          <div class="summary-card">
+            <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--sage); font-weight:600; margin-bottom:6px;">W skrócie · Moje postępy (${rangeShort})</div>
+            <ul class="summary-list">
+              <li>Ominięte: <strong>${skipped.length} szt.</strong> wobec <strong>${smoked.length} zapalonych</strong> (skuteczność: <strong>${winRate}%</strong>)</li>
+              <li>Zaoszczędzone: <strong>${formatPLN(savedRangeCost)}</strong> (${rangeShort}) · <strong>${formatPLN(savedAllCost)}</strong> od początku</li>
+              <li>${gapSummaryLine}</li>
+            </ul>
+          </div>
+
           <div class="section-title" style="margin-top:4px;">Bilans sprawczości (bez zerowania)</div>
           <div class="stats-grid-2">
             <div class="stat-card">
-              <div class="label">Wygrane decyzje (okres)</div>
-              <div class="val" style="color:var(--sage)">${winRate}%</div>
-              <div class="sub">${skipped.length} ominiętych / ${smoked.length} zapalonych</div>
+              <div class="label">Ominięte (${rangeShort})</div>
+              <div class="val" style="color:var(--sage);">${skipped.length} szt.</div>
+              <div class="sub">od początku: ${allSkippedList.length} szt.</div>
             </div>
             <div class="stat-card">
-              <div class="label">Łącznie ominięte</div>
-              <div class="val" style="color:var(--sage)">${allSkipped} szt.</div>
-              <div class="sub">od początku zapisów</div>
+              <div class="label">Skuteczność odmowy (${rangeShort})</div>
+              <div class="val" style="color:var(--sage);">${winRate}%</div>
+              <div class="sub">${skipped.length} ominiętych z ${totalDecisions} sytuacji</div>
             </div>
             <div class="stat-card">
-              <div class="label">Zaoszczędzone</div>
-              <div class="val">${formatPLN(moneySaved)}</div>
-              <div class="sub">${formatPLN(pricePerCig)} / szt.</div>
+              <div class="label">Zaoszczędzone (${rangeShort})</div>
+              <div class="val">${formatPLN(savedRangeCost)}</div>
+              <div class="sub">od początku: ${formatPLN(savedAllCost)}</div>
             </div>
             <div class="stat-card">
-              <div class="label">Odzyskany czas</div>
-              <div class="val">${formatDurationHuman(timeSavedSec)}</div>
-              <div class="sub">wg ${realAvgSec ? 'realnej średniej' : 'domyślnego czasu'}</div>
+              <div class="label">Odzyskany czas (${rangeShort})</div>
+              <div class="val">${formatDurationHuman(timeSavedRangeSec)}</div>
+              <div class="sub">od początku: ${formatDurationHuman(timeSavedAllSec)}</div>
             </div>
           </div>
         `;
+
+        html += `<div class="section-title">Wykresy postępów (dotknij, aby rozwinąć)</div>`;
+        html += renderDailyAgencySection(events);
+        html += renderIntervalTrendSection(events, currentGap, baselineGap);
+        html += renderSubstitutesTableSection(events);
+
+        container.innerHTML = html;
       }
-
-      if (isObs) {
-        const uniqueDays = new Set(smoked.map(e => new Date(e.timestamp).toDateString())).size || 1;
-        const avgPerDay = (smoked.length / uniqueDays).toFixed(1).replace('.', ',');
-        const avgGap = calcAverageIntervalMinutes(smoked);
-
-        html += `
-          <div class="section-title" style="margin-top:4px;">Profil bazowy (Tryb Badacza)</div>
-          <div class="stats-grid-2">
-            <div class="stat-card">
-              <div class="label">Średnia dzienna</div>
-              <div class="val" style="color:var(--amber)">${avgPerDay} szt.</div>
-              <div class="sub">w aktywnych dniach (${uniqueDays})</div>
-            </div>
-            <div class="stat-card">
-              <div class="label">Średni odstęp</div>
-              <div class="val">${avgGap ? Math.round(avgGap) + ' min' : '—'}</div>
-              <div class="sub">między papierosami w dzień</div>
-            </div>
-          </div>
-        `;
-      }
-
-      html += `
-        <div class="section-title">Czas spędzony na paleniu</div>
-        <div class="stats-grid-3">
-          <div class="stat-card">
-            <div class="label">Realna średnia</div>
-            <div class="val">${realAvgSec ? formatMMSS(realAvgSec) : '—'}</div>
-            <div class="sub">${timedCount} pomiarów</div>
-          </div>
-          <div class="stat-card">
-            <div class="label">Dziś</div>
-            <div class="val" style="color:var(--amber)">${formatDurationHuman(todaySmokedDur)}</div>
-            <div class="sub">czas palenia</div>
-          </div>
-          <div class="stat-card">
-            <div class="label">Wybrany okres</div>
-            <div class="val">${formatDurationHuman(rangeSmokedDur)}</div>
-            <div class="sub">${smoked.length} szt.</div>
-          </div>
-        </div>
-        <button class="btn btn-amber btn-full" style="margin-bottom: 14px;" onclick="openMeasureModal()">
-          Zmierz czas papierosa (stoper)
-        </button>
-      `;
-
-      if (!isObs) {
-        html += renderDailyAgencyCard(events);
-        html += renderIntervalTrendCard(events);
-        html += renderSubstitutesTableCard(events);
-      }
-
-      html += renderHourlyChartCard(smoked);
-      html += renderTriggerMapCard(smoked);
-      html += renderDurationByTriggerCard(smoked);
-      html += renderTodayHistoryCard();
-
-      container.innerHTML = html;
     }
 
-    function renderTodayHistoryCard() {
+    function renderTodayHistorySection() {
       const todayEvts = state.events
         .filter(e => isSameLocalDay(e.timestamp))
         .slice()
         .reverse();
-      if (todayEvts.length === 0) return '';
+
+      const metaText = formatPolishCount(todayEvts.length, 'zapisany wpis dzisiaj', 'zapisane wpisy dzisiaj', 'zapisanych wpisów dzisiaj');
+
+      if (todayEvts.length === 0) {
+        return renderLabDetails(
+          'today',
+          'Dzisiejsze wpisy (edycja)',
+          metaText,
+          `<div class="muted" style="font-size:0.88rem;">Brak dzisiejszych wpisów do edycji.</div>`
+        );
+      }
 
       const rows = todayEvts.map(e => {
         const t = new Date(e.timestamp);
@@ -2947,15 +3412,10 @@
         `;
       }).join('');
 
-      return `
-        <div class="card">
-          <div style="font-weight:600; font-size:0.96rem; margin-bottom:10px;">Dzisiejsze wpisy (${todayEvts.length})</div>
-          ${rows}
-        </div>
-      `;
+      return renderLabDetails('today', 'Dzisiejsze wpisy (edycja)', metaText, rows);
     }
 
-    function renderDailyAgencyCard(events) {
+    function renderDailyAgencySection(events) {
       const daysCount = labRange === 'all' ? 14 : Math.min(labRange, 14);
       const days = [];
       const now = new Date();
@@ -2987,23 +3447,22 @@
         `;
       }).join('');
 
-      return `
-        <div class="card">
-          <div class="row" style="margin-bottom:8px; flex-wrap:wrap;">
-            <span style="font-weight:600; font-size:0.95rem;">Sprawczość dzień po dniu</span>
-            <span style="font-size:0.82rem;" class="muted">
-              <span style="color:var(--sage)">■</span> Ominięte · <span style="color:var(--amber)">■</span> Zapalone
-            </span>
-          </div>
-          <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres sprawczości dzień po dniu">${barsSvg}</svg>
+      const bodyHtml = `
+        <div style="font-size:0.84rem; margin-bottom:10px;" class="muted">
+          Legenda: <span style="color:var(--sage); font-weight:600;">■ Ominięte</span> · <span style="color:var(--amber); font-weight:600;">■ Zapalone</span>
         </div>
+        <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres ominiętych i zapalonych dzień po dniu">${barsSvg}</svg>
       `;
+
+      return renderLabDetails(
+        'agency',
+        'Ominięte vs. Zapalone dzień po dniu',
+        `Porównanie z ostatnich ${daysCount} dni`,
+        bodyHtml
+      );
     }
 
-    function renderIntervalTrendCard(events) {
-      const obsSmoked = state.events.filter(e => e.type === 'smoked' && e.phase === 'observation');
-      const baselineGap = calcAverageIntervalMinutes(obsSmoked);
-
+    function renderIntervalTrendSection(events, currentGap, baselineGap) {
       const daysCount = labRange === 'all' ? 14 : Math.min(labRange, 14);
       const pts = [];
       const now = new Date();
@@ -3013,13 +3472,19 @@
         pts.push({ label: `${d.getDate()}.${d.getMonth() + 1}`, val: calcAverageIntervalMinutes(daySmoked) });
       }
 
+      const metaParts = [];
+      metaParts.push(currentGap ? `Średnio ${Math.round(currentGap)} min` : 'Potrzeba min. 2 szt. w dzień');
+      if (baselineGap) metaParts.push(`baza: ${Math.round(baselineGap)} min`);
+      const metaText = metaParts.join(' · ');
+
       const validVals = pts.map(p => p.val).filter(v => v !== null);
       if (validVals.length === 0) {
-        return `
-          <div class="card">
-            <div style="font-weight:600; font-size:0.95rem; margin-bottom:4px;">Krzywa wydłużania odstępu</div>
-            <div class="muted" style="font-size:0.86rem;">Potrzeba co najmniej 2 zapalonych papierosów w ciągu dnia, aby wyliczyć dzienny odstęp.</div>
-          </div>`;
+        return renderLabDetails(
+          'intervals',
+          'Wydłużanie przerw między papierosami',
+          metaText,
+          `<div class="muted" style="font-size:0.88rem;">Potrzeba co najmniej 2 zapalonych papierosów w ciągu jednego dnia, aby wyliczyć dzienny odstęp.</div>`
+        );
       }
 
       const maxVal = Math.max(60, ...validVals, baselineGap || 0) * 1.15;
@@ -3041,29 +3506,33 @@
         const by = h - padB - (baselineGap / maxVal) * areaH;
         baseSvg = `
           <line x1="${padL}" y1="${by}" x2="${w - 8}" y2="${by}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.9"/>
-          <text x="${w - 10}" y="${Math.max(14, by - 5)}" text-anchor="end" fill="var(--amber)" font-size="11" font-family="Azeret Mono, monospace">Punkt odn. ${Math.round(baselineGap)}m</text>
+          <text x="${w - 10}" y="${Math.max(14, by - 5)}" text-anchor="end" fill="var(--amber)" font-size="11" font-family="Azeret Mono, monospace">Baza ${Math.round(baselineGap)}m</text>
         `;
       }
 
-      return `
-        <div class="card">
-          <div class="row" style="margin-bottom:8px;">
-            <span style="font-weight:600; font-size:0.95rem;">Średni odstęp między papierosami (min)</span>
-          </div>
-          <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres średniego odstępu między papierosami">
-            <text x="2" y="16" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">${Math.round(maxVal)}m</text>
-            <text x="2" y="${h - padB}" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">0m</text>
-            ${baseSvg}
-            <path d="${pathD}" fill="none" stroke="var(--slate)" stroke-width="2.2" />
-            ${dotsSvg}
-          </svg>
-        </div>
+      const bodyHtml = `
+        <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres średniego odstępu między papierosami">
+          <text x="2" y="16" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">${Math.round(maxVal)}m</text>
+          <text x="2" y="${h - padB}" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">0m</text>
+          ${baseSvg}
+          <path d="${pathD}" fill="none" stroke="var(--slate)" stroke-width="2.2" />
+          ${dotsSvg}
+        </svg>
       `;
+
+      return renderLabDetails('intervals', 'Wydłużanie przerw między papierosami', metaText, bodyHtml);
     }
 
-    function renderSubstitutesTableCard(events) {
+    function renderSubstitutesTableSection(events) {
       const sosEvents = events.filter(e => e.sosUsed && e.substituteId);
-      if (sosEvents.length === 0) return '';
+      if (sosEvents.length === 0) {
+        return renderLabDetails(
+          'sos_subs',
+          'Skuteczność zamienników SOS',
+          'Brak użyć modułu SOS w wybranym okresie',
+          `<div class="muted" style="font-size:0.88rem;">Gdy skorzystasz z przycisku „Mam głód / SOS” na ekranie Start, tutaj zobaczysz, które zamienniki najskuteczniej pomagają Ci ominąć papierosa.</div>`
+        );
+      }
 
       const map = {};
       sosEvents.forEach(e => {
@@ -3072,36 +3541,49 @@
         if (e.type === 'skipped') map[e.substituteId].skipped++;
       });
 
-      const rows = Object.entries(map)
-        .sort((a, b) => (b[1].skipped / b[1].total) - (a[1].skipped / a[1].total))
-        .map(([id, stats]) => {
-          const sub = state.settings.substitutes.find(s => s.id === id);
-          const pct = Math.round((stats.skipped / stats.total) * 100);
-          return `
-            <tr>
-              <td>${escapeHtml(sub ? sub.label : 'Usunięty zamiennik')}</td>
-              <td class="mono">${stats.total}</td>
-              <td class="mono" style="color:var(--sage)">${pct}%</td>
-            </tr>
-          `;
-        }).join('');
+      const sorted = Object.entries(map)
+        .sort((a, b) => (b[1].skipped / b[1].total) - (a[1].skipped / a[1].total));
 
-      return `
-        <div class="card">
-          <div style="font-weight:600; font-size:0.95rem; margin-bottom:8px;">Skuteczność zamienników SOS</div>
-          <table class="simple-table">
-            <thead><tr><th>Zamiennik</th><th>Użycia</th><th>Ominięte</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
+      const bestSub = state.settings.substitutes.find(s => s.id === sorted[0][0]);
+      const bestPct = Math.round((sorted[0][1].skipped / sorted[0][1].total) * 100);
+      const metaText = `Najlepszy: ${bestSub ? bestSub.label : 'Zamiennik'} (${bestPct}% skuteczności)`;
+
+      const rows = sorted.map(([id, stats]) => {
+        const sub = state.settings.substitutes.find(s => s.id === id);
+        const pct = Math.round((stats.skipped / stats.total) * 100);
+        return `
+          <tr>
+            <td>${escapeHtml(sub ? sub.label : 'Usunięty zamiennik')}</td>
+            <td class="mono">${stats.total}</td>
+            <td class="mono" style="color:var(--sage)">${pct}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      const bodyHtml = `
+        <table class="simple-table">
+          <thead><tr><th>Zamiennik</th><th>Użycia</th><th>Ominięte</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
       `;
+
+      return renderLabDetails('sos_subs', 'Skuteczność zamienników SOS', metaText, bodyHtml);
     }
 
-    function renderHourlyChartCard(smoked) {
+    function renderHourlyChartSection(smoked, peakHour) {
+      const metaText = peakHour !== null ? `Szczyt palenia: ok. ${peakHour}:00` : 'Brak zapalonych w tym okresie';
+      if (smoked.length === 0) {
+        return renderLabDetails(
+          'hourly',
+          'Pory palenia (godziny 00–23)',
+          metaText,
+          `<div class="muted" style="font-size:0.88rem;">Brak zapalonych papierosów w wybranym okresie.</div>`
+        );
+      }
+
       const hours = new Array(24).fill(0);
       smoked.forEach(e => { hours[new Date(e.timestamp).getHours()]++; });
       const maxH = Math.max(1, ...hours);
-      const peakHour = hours.indexOf(Math.max(...hours));
       const w = 320, h = 118, padB = 24, areaH = h - padB - 8;
       const step = w / 24;
       const barW = step * 0.68;
@@ -3117,19 +3599,27 @@
         `;
       }).join('');
 
-      return `
-        <div class="card">
-          <div class="row" style="margin-bottom:8px;">
-            <span style="font-weight:600; font-size:0.95rem;">Rozkład godzinowy (00–23)</span>
-            <span class="muted mono" style="font-size:0.84rem;">Szczyt: ${smoked.length ? peakHour + ':00' : '—'}</span>
-          </div>
-          <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres rozkładu godzinowego palenia">${bars}</svg>
-        </div>
+      const bodyHtml = `
+        <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres rozkładu godzinowego palenia">${bars}</svg>
       `;
+
+      return renderLabDetails('hourly', 'Pory palenia (godziny 00–23)', metaText, bodyHtml);
     }
 
-    function renderTriggerMapCard(smoked) {
-      if (smoked.length === 0) return '';
+    function renderTriggerMapSection(smoked, topTrigLabel, topTrigPct) {
+      const metaText = smoked.length > 0
+        ? `Najczęstszy: ${topTrigLabel} (${topTrigPct}%)`
+        : 'Brak zapalonych w tym okresie';
+
+      if (smoked.length === 0) {
+        return renderLabDetails(
+          'triggers',
+          'Główne powody (wyzwalacze)',
+          metaText,
+          `<div class="muted" style="font-size:0.88rem;">Brak zapalonych papierosów w wybranym okresie.</div>`
+        );
+      }
+
       const counts = {};
       smoked.forEach(e => {
         const key = e.triggerId || '_none';
@@ -3145,59 +3635,72 @@
           <div class="hbar-row">
             <div class="hbar-head">
               <span>${escapeHtml(label)}</span>
-              <span class="mono muted">${pct}% (${cnt})</span>
+              <span class="mono muted">${pct}% (${cnt} szt.)</span>
             </div>
             <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%"></div></div>
           </div>
         `;
       }).join('');
 
-      return `
-        <div class="card">
-          <div style="font-weight:600; font-size:0.95rem; margin-bottom:10px;">Mapa funkcji papierosa (wyzwalacze)</div>
-          ${rows}
-        </div>
-      `;
+      return renderLabDetails('triggers', 'Główne powody (wyzwalacze)', escapeHtml(metaText), rows);
     }
 
-    function renderDurationByTriggerCard(smoked) {
+    function renderDurationAndTimerSection(smoked, realAvgSec, effAvgSec, timedCount) {
+      const metaText = realAvgSec
+        ? `Realna średnia: ${formatMMSS(realAvgSec)} (${timedCount} pom.)`
+        : `Czas domyślny: ${formatMMSS(effAvgSec)} (brak pomiarów)`;
+
       const timed = smoked.filter(e => e.durationSource === 'timer' && e.durationSeconds > 0);
-      if (timed.length === 0) return '';
+      let byTrigHtml = '';
+      if (timed.length > 0) {
+        const grouped = {};
+        timed.forEach(e => {
+          const key = e.triggerId || '_none';
+          if (!grouped[key]) grouped[key] = [];
+          grouped[key].push(e.durationSeconds);
+        });
 
-      const grouped = {};
-      timed.forEach(e => {
-        const key = e.triggerId || '_none';
-        if (!grouped[key]) grouped[key] = [];
-        grouped[key].push(e.durationSeconds);
-      });
+        const items = Object.entries(grouped).map(([id, arr]) => {
+          const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+          const trig = state.settings.triggers.find(t => t.id === id);
+          const label = id === '_none' ? 'Bez powodu' : (trig ? trig.label : id);
+          return { label, avg, count: arr.length };
+        }).sort((a, b) => b.avg - a.avg);
 
-      const items = Object.entries(grouped).map(([id, arr]) => {
-        const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
-        const trig = state.settings.triggers.find(t => t.id === id);
-        const label = id === '_none' ? 'Bez powodu' : (trig ? trig.label : id);
-        return { label, avg, count: arr.length };
-      }).sort((a, b) => b.avg - a.avg);
-
-      const maxAvg = Math.max(1, ...items.map(i => i.avg));
-      const rows = items.map(i => {
-        const pct = Math.round((i.avg / maxAvg) * 100);
-        return `
-          <div class="hbar-row">
-            <div class="hbar-head">
-              <span>${escapeHtml(i.label)}</span>
-              <span class="mono" style="color:var(--amber)">${formatMMSS(i.avg)} <span class="muted">(${i.count})</span></span>
+        const maxAvg = Math.max(1, ...items.map(i => i.avg));
+        const rows = items.map(i => {
+          const pct = Math.round((i.avg / maxAvg) * 100);
+          return `
+            <div class="hbar-row">
+              <div class="hbar-head">
+                <span>${escapeHtml(i.label)}</span>
+                <span class="mono" style="color:var(--amber)">${formatMMSS(i.avg)} <span class="muted">(${i.count})</span></span>
+              </div>
+              <div class="hbar-track"><div class="hbar-fill amber" style="width:${pct}%"></div></div>
             </div>
-            <div class="hbar-track"><div class="hbar-fill amber" style="width:${pct}%"></div></div>
+          `;
+        }).join('');
+
+        byTrigHtml = `
+          <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px;">
+            <div style="font-weight:600; font-size:0.9rem; margin-bottom:10px;">Średni czas palenia wg powodu</div>
+            ${rows}
           </div>
         `;
-      }).join('');
+      }
 
-      return `
-        <div class="card">
-          <div style="font-weight:600; font-size:0.95rem; margin-bottom:10px;">Średni czas palenia wg wyzwalacza</div>
-          ${rows}
+      const bodyHtml = `
+        <div class="muted" style="font-size:0.86rem; margin-bottom:10px;">
+          Aktualnie używany czas 1 papierosa: <strong class="mono" style="color:var(--text);">${formatMMSS(effAvgSec)}</strong>
+          (${realAvgSec ? `wyliczony z ${timedCount} pomiarów stopera` : 'ustawiony ręcznie — zmierz stoperem, aby urealnić'}).
         </div>
+        <button class="btn btn-amber btn-full" onclick="openMeasureModal()">
+          Zmierz czas papierosa (stoper)
+        </button>
+        ${byTrigHtml}
       `;
+
+      return renderLabDetails('duration', 'Czas palenia 1 sztuki i stoper', metaText, bodyHtml);
     }
 
     /* ================= SETTINGS ================= */
@@ -3224,8 +3727,8 @@
       document.getElementById('phase-btn-obs').classList.toggle('active', isObs);
       document.getElementById('phase-btn-quit').classList.toggle('active', !isObs);
       document.getElementById('phase-desc').textContent = isObs
-        ? 'Tryb Badacza (7–14 dni): zbierasz punkt odniesienia bez presji na wynik.'
-        : 'Tryb Rzucania: widzisz bilans ominiętych sztuk, oszczędności i krzywą wydłużania odstępu.';
+        ? 'Zbierasz bazę bez presji (określa Twój bazowy odstęp między papierosami i otwiera domyślnie kartę „Moje nawyki”).'
+        : 'Ograniczasz lub rzucasz palenie (porównuje Twoje przerwy z bazą z Obserwacji i otwiera domyślnie kartę „Moje postępy”).';
 
       document.getElementById('set-autoclose').checked = !!state.settings.autoCloseSheet;
       document.getElementById('set-show-craving').checked = !!state.settings.showCravingLevel;
@@ -3324,10 +3827,10 @@
     function setPhase(phase) {
       state.settings.phase = phase;
       state.settings.phaseChangedAt = new Date().toISOString();
+      labTab = phase === 'quitting' ? 'progress' : 'habits';
       saveState();
       renderSettings();
       renderStart();
-      showToast(phase === 'observation' ? 'Faza 0: Obserwacja' : 'Faza 1: Rzucanie');
     }
 
     function saveUxSettings() {
