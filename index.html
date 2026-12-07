@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="pl" data-theme="graphite">
+<html lang="pl" data-theme="graphite" data-font-size="normal">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta id="meta-theme-color" name="theme-color" content="#121315" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -72,8 +72,12 @@
       --radius-sm: 10px;
       --font-sans: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'Azeret Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-      --nav-height: 66px;
+      --nav-height: 74px;
     }
+
+    html { font-size: 100%; }
+    html[data-font-size="large"] { font-size: 114%; }
+    html[data-font-size="xlarge"] { font-size: 128%; }
 
     * {
       box-sizing: border-box;
@@ -86,19 +90,26 @@
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
-      font-size: 15px;
-      line-height: 1.45;
+      font-size: 1rem;
+      line-height: 1.5;
       min-height: 100%;
       overscroll-behavior-y: none;
       transition: background 0.2s ease, color 0.2s ease;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
     body {
-      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 16px);
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 20px);
     }
 
     .app-container {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       padding: calc(env(safe-area-inset-top, 12px) + 14px) 16px 16px;
     }
@@ -113,12 +124,12 @@
     .muted { color: var(--text-muted); }
 
     .section-title {
-      font-size: 12px;
+      font-size: 0.82rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       color: var(--text-muted);
       margin: 20px 0 10px;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .card {
@@ -127,6 +138,17 @@
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 14px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--slate-border);
+      border-left: 4px solid var(--slate);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      font-size: 0.96rem;
+      line-height: 1.55;
     }
 
     .row {
@@ -140,9 +162,9 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 0.82rem;
       font-weight: 500;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -151,46 +173,53 @@
     .pill.obs { color: var(--slate); background: var(--slate-bg); border-color: var(--slate-border); }
     .pill.quit { color: var(--sage); background: var(--sage-bg); border-color: var(--sage-border); }
 
-    .icon-btn {
+    .theme-btn {
       background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text-muted);
-      width: 34px;
-      height: 34px;
+      color: var(--text);
+      min-height: 44px;
+      padding: 6px 12px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
       cursor: pointer;
-      padding: 0;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 500;
     }
-    .icon-btn svg {
-      width: 16px;
-      height: 16px;
+    .theme-btn svg {
+      width: 18px;
+      height: 18px;
       stroke: currentColor;
       fill: none;
-      stroke-width: 1.8;
+      stroke-width: 1.9;
       stroke-linecap: round;
       stroke-linejoin: round;
+      flex-shrink: 0;
     }
 
     /* Slimmed-down typographic status bar (Progressive Disclosure) */
     .top-header {
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
     .status-strip {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 11px 14px;
+      gap: 8px 12px;
+      padding: 12px 14px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       margin-bottom: 20px;
-      font-size: 13px;
+      font-size: 0.9rem;
     }
     .status-strip .sep {
-      color: var(--border);
+      color: var(--text-muted);
       margin: 0 6px;
     }
 
@@ -200,11 +229,19 @@
       background: var(--slate-bg);
       border: 1px solid var(--slate-border);
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 16px;
       margin-bottom: 16px;
     }
     .delay-banner.visible { display: block; }
-    .delay-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .delay-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .delay-actions .delay-cancel {
+      grid-column: 1 / -1;
+    }
 
     /* Main Action Buttons — Monochrome with crisp 4px left accent */
     .action-stack {
@@ -217,8 +254,9 @@
       position: relative;
       overflow: hidden;
       width: 100%;
+      min-height: 76px;
       border-radius: var(--radius);
-      padding: 24px 20px 24px 24px;
+      padding: 22px 20px 22px 24px;
       text-align: left;
       cursor: pointer;
       display: flex;
@@ -236,28 +274,29 @@
       left: 0;
       top: 0;
       bottom: 0;
-      width: 4px;
+      width: 5px;
       background: var(--border);
     }
     .big-btn:active { transform: scale(0.985); }
 
     .big-btn .btn-title {
-      font-size: 20px;
+      font-size: 1.28rem;
       font-weight: 600;
       display: block;
       letter-spacing: -0.01em;
     }
     .big-btn .btn-sub {
-      font-size: 13px;
+      font-size: 0.88rem;
       color: var(--text-muted);
       display: block;
-      margin-top: 3px;
+      margin-top: 4px;
     }
     .big-btn .btn-count {
       font-family: var(--font-mono);
-      font-size: 26px;
+      font-size: 1.65rem;
       font-weight: 600;
       padding-left: 12px;
+      flex-shrink: 0;
     }
 
     .btn-smoked::before { background: var(--amber); }
@@ -272,46 +311,48 @@
       background: var(--surface);
     }
     .btn-sos::before { background: var(--slate); }
-    .btn-sos .btn-title { font-size: 16px; color: var(--text); }
+    .btn-sos .btn-title { font-size: 1.08rem; color: var(--text); }
 
-    /* Focus Mode while smoking */
+    /* Focus Mode while smoking — balanced readability for 70+ */
     .btn-smoked.active-timer {
       background: var(--amber-active-bg);
-      border-color: var(--amber);
+      border: 2px solid var(--amber);
     }
     .btn-smoked.active-timer .btn-title {
       color: var(--amber);
     }
     .focus-dimmed {
-      opacity: 0.26;
-      filter: saturate(0.4);
+      opacity: 0.52;
+      filter: saturate(0.65);
     }
     .focus-dimmed:active {
-      opacity: 0.6;
+      opacity: 0.8;
     }
 
-    /* Subtle Last Event Bar (auto-hides after 2 minutes) */
+    /* Subtle Last Event Bar (visible for 2 minutes after event) */
     .last-event-bar {
       margin-top: 18px;
-      padding: 10px 14px;
+      padding: 12px 14px;
       border-radius: var(--radius-sm);
       background: var(--surface);
       border: 1px solid var(--border);
-      font-size: 12px;
+      font-size: 0.88rem;
       color: var(--text-muted);
       display: none;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
     .last-event-bar.visible { display: flex; }
 
-    /* Generic buttons */
+    /* Generic buttons — min 48px touch target */
     .btn {
       font-family: var(--font-sans);
-      font-size: 14px;
+      font-size: 0.94rem;
       font-weight: 500;
-      padding: 10px 14px;
+      min-height: 48px;
+      padding: 11px 16px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -321,9 +362,10 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      text-align: center;
     }
     .btn:active { opacity: 0.85; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-sm { min-height: 44px; padding: 8px 14px; font-size: 0.88rem; }
     .btn-sage { background: var(--sage-bg); border-color: var(--sage-border); color: var(--sage); }
     .btn-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
     .btn-slate { background: var(--slate-bg); border-color: var(--slate-border); color: var(--slate); }
@@ -346,31 +388,51 @@
     }
     .nav-inner {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      padding: 4px 8px;
+      gap: 6px;
     }
     .nav-btn {
+      position: relative;
       background: none;
-      border: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
       color: var(--text-muted);
       font-family: var(--font-sans);
-      font-size: 12px;
+      font-size: 0.84rem;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
       cursor: pointer;
-      padding: 8px;
+      padding: 8px 6px;
+      min-height: 56px;
     }
-    .nav-btn.active { color: var(--text); font-weight: 500; }
+    .nav-btn.active {
+      color: var(--text);
+      font-weight: 600;
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+    .nav-btn.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 24%;
+      right: 24%;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--slate);
+    }
     .nav-btn svg {
       width: 22px;
       height: 22px;
       stroke: currentColor;
       fill: none;
-      stroke-width: 1.8;
+      stroke-width: 1.9;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
@@ -389,8 +451,8 @@
     .backdrop.center { align-items: center; padding: 16px; }
     .sheet {
       width: 100%;
-      max-width: 520px;
-      max-height: 88vh;
+      max-width: 540px;
+      max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
       border-top: 1px solid var(--border);
@@ -399,8 +461,8 @@
     }
     .modal-box {
       width: 100%;
-      max-width: 440px;
-      max-height: 88vh;
+      max-width: 460px;
+      max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -408,7 +470,7 @@
       padding: 20px;
     }
     .sheet-handle {
-      width: 40px;
+      width: 44px;
       height: 4px;
       background: var(--border);
       border-radius: 99px;
@@ -419,27 +481,38 @@
     .chip-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 10px 0 14px;
+      gap: 10px;
+      margin: 10px 0 16px;
     }
     .chip {
-      padding: 13px 11px;
+      min-height: 52px;
+      padding: 12px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 0.9rem;
       text-align: left;
       cursor: pointer;
-      line-height: 1.25;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
       transition: background 0.12s ease, border-color 0.12s ease;
     }
     .chip.selected {
       background: var(--slate-bg);
-      border-color: var(--slate);
+      border: 2px solid var(--slate);
       color: var(--text);
-      font-weight: 500;
+      font-weight: 600;
+    }
+    .chip.selected::after {
+      content: '✓';
+      color: var(--slate);
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
     /* Craving level */
@@ -450,20 +523,21 @@
       margin: 8px 0 14px;
     }
     .level-btn {
-      padding: 9px;
+      min-height: 48px;
+      padding: 10px 6px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text-muted);
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 0.88rem;
       cursor: pointer;
     }
     .level-btn.selected {
-      border-color: var(--amber);
+      border: 2px solid var(--amber);
       background: var(--amber-bg);
       color: var(--text);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     /* Tabs */
@@ -475,19 +549,29 @@
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       margin-bottom: 14px;
+      gap: 4px;
+    }
+    .tabs-3 {
+      grid-template-columns: repeat(3, 1fr);
     }
     .tab-btn {
-      padding: 9px;
-      border: none;
+      min-height: 44px;
+      padding: 10px 8px;
+      border: 1px solid transparent;
       background: none;
       color: var(--text-muted);
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 0.88rem;
       font-weight: 500;
       border-radius: 7px;
       cursor: pointer;
     }
-    .tab-btn.active { background: var(--surface-2); color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+      font-weight: 600;
+    }
 
     .range-tabs {
       display: grid;
@@ -497,17 +581,18 @@
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       margin-bottom: 14px;
+      gap: 4px;
     }
 
-    /* SOS Progress */
+    /* SOS Progress & Calm Breathing Counter */
     .progress-track {
       width: 100%;
-      height: 12px;
+      height: 14px;
       background: var(--bg);
       border-radius: 99px;
       overflow: hidden;
       border: 1px solid var(--border);
-      margin: 14px 0;
+      margin: 12px 0;
     }
     .progress-fill {
       height: 100%;
@@ -521,6 +606,28 @@
       border-radius: var(--radius-sm);
       padding: 16px;
       margin: 12px 0;
+    }
+    .breath-guide {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--sage-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .breath-phase {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--sage);
+    }
+    .breath-sec {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text);
     }
 
     /* Charts & Stats */
@@ -540,80 +647,116 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 12px;
+      padding: 13px;
     }
-    .stat-card .label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
-    .stat-card .val { font-family: var(--font-mono); font-size: 17px; font-weight: 600; }
-    .stat-card .sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .stat-card .label { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-card .val { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 600; }
+    .stat-card .sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
 
-    .hbar-row { margin-bottom: 10px; }
-    .hbar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-    .hbar-track { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+    .hbar-row { margin-bottom: 12px; }
+    .hbar-head { display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem; margin-bottom: 5px; }
+    .hbar-track { height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; }
     .hbar-fill { height: 100%; border-radius: 99px; background: var(--slate); }
     .hbar-fill.amber { background: var(--amber); }
     .hbar-fill.sage { background: var(--sage); }
 
     .chart-svg { width: 100%; height: auto; display: block; }
 
-    .simple-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .simple-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     .simple-table th, .simple-table td {
       text-align: left;
-      padding: 8px 6px;
+      padding: 10px 6px;
       border-bottom: 1px solid var(--border);
     }
     .simple-table th {
-      font-size: 11px;
+      font-size: 0.8rem;
       color: var(--text-muted);
-      font-weight: 500;
+      font-weight: 600;
       text-transform: uppercase;
     }
 
+    /* Today's history items in Lab */
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     /* Form inputs & toggle in Settings */
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
     .input, select {
       width: 100%;
+      min-height: 48px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       color: var(--text);
       font-family: var(--font-sans);
-      font-size: 14px;
+      font-size: 1rem;
+      padding: 11px 14px;
+    }
+    .calc-hint {
+      margin-top: 12px;
       padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text-muted);
     }
     .list-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 9px 10px;
+      gap: 10px;
+      padding: 10px 12px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      margin-bottom: 6px;
-      font-size: 13px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
     }
     .del-btn {
-      background: none;
-      border: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
       color: var(--text-muted);
-      font-size: 16px;
+      font-size: 1.1rem;
       cursor: pointer;
-      padding: 2px 6px;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 6px 0;
+      gap: 14px;
+      padding: 8px 0;
     }
     .switch {
       position: relative;
       display: inline-block;
-      width: 44px;
-      height: 24px;
+      width: 54px;
+      height: 30px;
       flex-shrink: 0;
     }
     .switch input { opacity: 0; width: 0; height: 0; }
@@ -629,8 +772,8 @@
     .slider::before {
       content: '';
       position: absolute;
-      height: 16px;
-      width: 16px;
+      height: 22px;
+      width: 22px;
       left: 3px;
       bottom: 3px;
       background: var(--text-muted);
@@ -642,69 +785,73 @@
       border-color: var(--sage);
     }
     .switch input:checked + .slider::before {
-      transform: translateX(20px);
+      transform: translateX(24px);
       background: var(--sage);
     }
 
     .toast {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 12px) + 10px);
+      top: calc(env(safe-area-inset-top, 12px) + 12px);
       left: 50%;
       transform: translateX(-50%);
+      max-width: calc(100vw - 32px);
       background: var(--surface-2);
-      border: 1px solid var(--border);
+      border: 1px solid var(--slate-border);
       color: var(--text);
-      padding: 10px 16px;
+      padding: 12px 20px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 0.95rem;
+      font-weight: 500;
       z-index: 200;
       display: none;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
     }
     .toast.show { display: block; }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <div class="app-container">
     <!-- ================= VIEW 1: START ================= -->
     <section id="view-start" class="view active">
       <div class="top-header row">
-        <div style="font-weight: 600; font-size: 17px; letter-spacing: -0.01em;">Oddech Lab</div>
+        <div style="font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em;">Oddech Lab</div>
         <div style="display:flex; align-items:center; gap:8px;">
           <span id="phase-pill" class="pill obs">Faza 0: Obserwacja</span>
-          <button id="theme-quick-btn" class="icon-btn" title="Przełącz motyw Dzień/Noc" onclick="toggleTheme()"></button>
+          <button id="theme-quick-btn" class="theme-btn" aria-label="Przełącz motyw Dzień lub Noc" onclick="toggleTheme()"></button>
         </div>
       </div>
 
-      <!-- Quiet single-line typographic status strip -->
+      <!-- Quiet typographic status strip with explicit labels -->
       <div class="status-strip">
         <div>
           <span class="muted">Ostatni:</span>
           <span id="since-last" class="mono" style="font-weight:600; margin-left:4px;">--:--</span>
         </div>
-        <div class="mono">
-          <span class="muted" style="font-family:var(--font-sans); font-size:12px; margin-right:6px;">Dziś</span>
-          <span id="today-smoked-mini" style="color:var(--amber); font-weight:600;">0</span>
-          <span class="sep">/</span>
-          <span id="today-skipped-mini" style="color:var(--sage); font-weight:600;">0</span>
+        <div>
+          <span class="muted">Zapalone:</span>
+          <span id="today-smoked-mini" class="mono" style="color:var(--amber); font-weight:600; margin-left:3px;">0</span>
+          <span class="sep">·</span>
+          <span class="muted">Ominięte:</span>
+          <span id="today-skipped-mini" class="mono" style="color:var(--sage); font-weight:600; margin-left:3px;">0</span>
         </div>
       </div>
 
       <!-- Active Delay Banner -->
-      <div id="delay-banner" class="delay-banner">
+      <div id="delay-banner" class="delay-banner" role="region" aria-label="Aktywny opóźniacz">
         <div class="row">
-          <span style="font-size: 13px; color: var(--slate); font-weight: 500;">Opóźniacz aktywny</span>
-          <span id="delay-countdown" class="mono" style="font-size: 16px; font-weight: 600;">15:00</span>
+          <span style="font-size: 0.94rem; color: var(--slate); font-weight: 600;">Opóźniacz aktywny</span>
+          <span id="delay-countdown" class="mono" style="font-size: 1.15rem; font-weight: 600;">15:00</span>
         </div>
-        <div id="delay-subtext" style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+        <div id="delay-subtext" style="font-size: 0.88rem; color: var(--text-muted); margin-top: 6px;">
           Możesz zdecydować spokojnie, gdy minie czas.
         </div>
         <div class="delay-actions">
-          <button class="btn btn-sage btn-sm" style="flex:1" onclick="resolveDelay('skipped')">Ominąłem</button>
-          <button class="btn btn-amber btn-sm" style="flex:1" onclick="resolveDelay('smoked')">Jednak zapaliłem</button>
-          <button class="btn btn-sm" onclick="cancelDelay()">Anuluj</button>
+          <button class="btn btn-sage" onclick="resolveDelay('skipped')">Ominąłem</button>
+          <button class="btn btn-amber" onclick="resolveDelay('smoked')">Jednak zapaliłem</button>
+          <button class="btn delay-cancel" onclick="cancelDelay()">Anuluj opóźniacz</button>
         </div>
       </div>
 
@@ -731,15 +878,15 @@
             <span class="btn-title">Mam głód (SOS / Opóźnij)</span>
             <span class="btn-sub">3 minuty spokoju albo odroczenie decyzji</span>
           </div>
-          <span class="mono" style="color: var(--slate); font-size: 14px;">3 min →</span>
+          <span class="mono" style="color: var(--slate); font-size: 0.95rem; font-weight: 600; flex-shrink: 0; padding-left: 8px;">3 min →</span>
         </button>
       </div>
 
-      <!-- Subtle Last Event Bar (visible only for 2 minutes after event) -->
+      <!-- Subtle Last Event Bar (visible for 2 minutes after event) -->
       <div id="last-event-bar" class="last-event-bar">
         <span id="last-event-text">Ostatni wpis...</span>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-sm" onclick="editLastEvent()">Tag</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" onclick="editLastEvent()">Powód</button>
           <button class="btn btn-sm" onclick="undoLastEvent()">Cofnij</button>
         </div>
       </div>
@@ -748,7 +895,7 @@
     <!-- ================= VIEW 2: LABORATORIUM ================= -->
     <section id="view-lab" class="view">
       <div class="row" style="margin-bottom: 12px;">
-        <div style="font-weight: 600; font-size: 17px;">Laboratorium</div>
+        <div style="font-weight: 600; font-size: 1.15rem;">Laboratorium</div>
         <span id="lab-phase-pill" class="pill obs">Faza 0</span>
       </div>
 
@@ -763,16 +910,25 @@
 
     <!-- ================= VIEW 3: USTAWIENIA ================= -->
     <section id="view-settings" class="view">
-      <div style="font-weight: 600; font-size: 17px; margin-bottom: 14px;">Ustawienia i Dane</div>
+      <div style="font-weight: 600; font-size: 1.15rem; margin-bottom: 14px;">Ustawienia i Dane</div>
 
       <div class="card">
-        <div class="section-title" style="margin-top:0;">Wygląd (Dzień / Noc)</div>
-        <div class="tabs" style="margin-bottom: 8px;">
+        <div class="section-title" style="margin-top:0;">Wygląd i czytelność</div>
+        <div class="tabs" style="margin-bottom: 10px;">
           <button id="theme-btn-graphite" class="tab-btn" onclick="setTheme('graphite')">Grafit (Noc)</button>
           <button id="theme-btn-paper" class="tab-btn" onclick="setTheme('paper')">Ciepły papier (Dzień)</button>
         </div>
-        <div class="muted" style="font-size: 12px;">
+        <div class="muted" style="font-size: 0.86rem; margin-bottom: 14px;">
           Ciepły papier zapewnia wysoką czytelność na zewnątrz w słońcu bez oślepiającej bieli.
+        </div>
+
+        <div class="field" style="margin-bottom: 0;">
+          <label>Rozmiar tekstu</label>
+          <div class="tabs tabs-3" style="margin-bottom: 0;">
+            <button id="font-btn-normal" class="tab-btn" onclick="setFontSize('normal')">Normalny</button>
+            <button id="font-btn-large" class="tab-btn" onclick="setFontSize('large')">Duży</button>
+            <button id="font-btn-xlarge" class="tab-btn" onclick="setFontSize('xlarge')">Bardzo duży</button>
+          </div>
         </div>
       </div>
 
@@ -782,28 +938,38 @@
           <button id="phase-btn-obs" class="tab-btn" onclick="setPhase('observation')">Faza 0: Obserwacja</button>
           <button id="phase-btn-quit" class="tab-btn" onclick="setPhase('quitting')">Faza 1: Rzucanie</button>
         </div>
-        <div id="phase-desc" class="muted" style="font-size: 12px;"></div>
+        <div id="phase-desc" class="muted" style="font-size: 0.86rem;"></div>
       </div>
 
       <div class="card">
         <div class="section-title" style="margin-top:0;">Uproszczenie obsługi</div>
         <div class="toggle-row">
           <div>
-            <div style="font-size:14px;">Auto-zamykanie po wyborze tagu</div>
-            <div class="muted" style="font-size:12px;">1 kliknięcie wyzwalacza od razu zamyka szufladę</div>
+            <div style="font-size:0.96rem; font-weight:500;">Mierz czas palenia stoperem</div>
+            <div class="muted" style="font-size:0.84rem;">Wyłącz, aby zapisywać 1 kliknięciem (dotychczasowa średnia ze stopera pozostaje zachowana)</div>
           </div>
           <label class="switch">
-            <input id="set-autoclose" type="checkbox" onchange="saveUxSettings()" />
+            <input id="set-use-timer" type="checkbox" onchange="saveUxSettings()" aria-label="Mierz czas palenia stoperem" />
             <span class="slider"></span>
           </label>
         </div>
         <div class="toggle-row" style="margin-top:8px; border-top:1px solid var(--border); padding-top:10px;">
           <div>
-            <div style="font-size:14px;">Pytaj o siłę głodu (1–3)</div>
-            <div class="muted" style="font-size:12px;">Wyłącz, jeśli wolisz tylko kafelki wyzwalaczy</div>
+            <div style="font-size:0.96rem; font-weight:500;">Auto-zamykanie po wyborze powodu</div>
+            <div class="muted" style="font-size:0.84rem;">1 kliknięcie wyzwalacza podświetla wybór i zamyka szufladę po chwili</div>
           </div>
           <label class="switch">
-            <input id="set-show-craving" type="checkbox" onchange="saveUxSettings()" />
+            <input id="set-autoclose" type="checkbox" onchange="saveUxSettings()" aria-label="Auto-zamykanie po wyborze powodu" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row" style="margin-top:8px; border-top:1px solid var(--border); padding-top:10px;">
+          <div>
+            <div style="font-size:0.96rem; font-weight:500;">Pytaj o siłę głodu (1–3)</div>
+            <div class="muted" style="font-size:0.84rem;">Wyłącz, jeśli wolisz tylko kafelki wyzwalaczy</div>
+          </div>
+          <label class="switch">
+            <input id="set-show-craving" type="checkbox" onchange="saveUxSettings()" aria-label="Pytaj o siłę głodu" />
             <span class="slider"></span>
           </label>
         </div>
@@ -811,38 +977,41 @@
 
       <div class="card">
         <div class="section-title" style="margin-top:0;">Parametry bazowe</div>
-        <div class="stats-grid-3" style="margin-bottom:0;">
-          <div class="field" style="margin:0;">
-            <label>Cena paczki (zł)</label>
-            <input id="set-price" type="number" step="0.5" min="1" class="input mono" onchange="saveNumericSettings()" />
-          </div>
-          <div class="field" style="margin:0;">
-            <label>Sztuk w paczce</label>
-            <input id="set-per-pack" type="number" step="1" min="1" class="input mono" onchange="saveNumericSettings()" />
-          </div>
-          <div class="field" style="margin:0;">
-            <label>Domyślny czas (m)</label>
-            <input id="set-default-min" type="number" step="0.5" min="1" class="input mono" onchange="saveNumericSettings()" />
-          </div>
+        <div class="field">
+          <label for="set-price">Cena paczki (zł)</label>
+          <input id="set-price" type="number" inputmode="decimal" step="0.1" min="1" class="input mono" onchange="saveNumericSettings()" />
         </div>
+        <div class="field">
+          <label for="set-per-pack">Sztuk w paczce</label>
+          <input id="set-per-pack" type="number" inputmode="numeric" step="1" min="1" class="input mono" onchange="saveNumericSettings()" />
+        </div>
+        <div class="field">
+          <label for="set-default-min">Domyślny czas palenia (min)</label>
+          <input id="set-default-min" type="number" inputmode="decimal" step="0.5" min="1" class="input mono" onchange="saveNumericSettings()" />
+        </div>
+        <div id="settings-calc-hint" class="calc-hint"></div>
       </div>
 
       <div class="card">
-        <div class="section-title" style="margin-top:0;">Wyzwalacze (tagi)</div>
+        <div class="section-title" style="margin-top:0;">Wyzwalacze (powody)</div>
         <div id="settings-triggers-list"></div>
         <div class="row" style="margin-top:10px;">
-          <input id="new-trigger-input" type="text" class="input" placeholder="Nowy wyzwalacz..." />
+          <input id="new-trigger-input" type="text" class="input" placeholder="Nowy wyzwalacz..." aria-label="Nowy wyzwalacz" />
           <button class="btn btn-slate" onclick="addTrigger()">Dodaj</button>
         </div>
       </div>
 
       <div class="card">
         <div class="section-title" style="margin-top:0;">Zamienniki SOS</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom: 12px;">
+          <button class="btn btn-sm" onclick="applySubstitutePreset('audhd')">Zestaw: Standardowy</button>
+          <button class="btn btn-sm btn-sage" onclick="applySubstitutePreset('gentle')">Zestaw: Łagodny (70+)</button>
+        </div>
         <div id="settings-subs-list"></div>
         <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-          <select id="new-sub-trigger"></select>
+          <select id="new-sub-trigger" aria-label="Wybierz wyzwalacz dla zamiennika"></select>
           <div class="row">
-            <input id="new-sub-input" type="text" class="input" placeholder="Nowa czynność zastępcza..." />
+            <input id="new-sub-input" type="text" class="input" placeholder="Nowa czynność zastępcza..." aria-label="Nowa czynność zastępcza" />
             <button class="btn btn-sage" onclick="addSubstitute()">Dodaj</button>
           </div>
         </div>
@@ -866,35 +1035,35 @@
   </div>
 
   <!-- ================= BOTTOM NAV ================= -->
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" aria-label="Nawigacja główna">
     <div class="nav-inner">
-      <button class="nav-btn active" data-view="start" onclick="switchView('start')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      <button class="nav-btn active" data-view="start" aria-current="page" onclick="switchView('start')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
         <span>Start</span>
       </button>
       <button class="nav-btn" data-view="lab" onclick="switchView('lab')">
-        <svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-3"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-3"/></svg>
         <span>Wykresy</span>
       </button>
       <button class="nav-btn" data-view="settings" onclick="switchView('settings')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>Ustawienia</span>
       </button>
     </div>
   </nav>
 
   <!-- ================= BOTTOM SHEET: KONTEKST ================= -->
-  <div id="context-sheet" class="backdrop" onclick="if(event.target===this) closeContextSheet()">
+  <div id="context-sheet" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onclick="if(event.target===this) closeContextSheet()">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="row" style="margin-bottom: 4px;">
-        <div id="sheet-title" style="font-weight: 600; font-size: 16px;">Zapisano</div>
-        <span class="muted" style="font-size: 12px;">Opcjonalne</span>
+      <div class="row" style="margin-bottom: 6px;">
+        <div id="sheet-title" style="font-weight: 600; font-size: 1.08rem;">Zapisano</div>
+        <span class="muted" style="font-size: 0.85rem;">Opcjonalne</span>
       </div>
 
       <!-- Optional Craving Level (placed above triggers so auto-close on trigger tap works seamlessly) -->
       <div id="sheet-craving-section">
-        <div class="muted" style="font-size: 12px; margin-top: 8px;">Siła głodu / impulsu</div>
+        <div class="muted" style="font-size: 0.88rem; margin-top: 8px;">Siła głodu / impulsu</div>
         <div class="level-row">
           <button class="level-btn" data-lvl="1" onclick="selectCravingLevel(1)">1 · Lekki</button>
           <button class="level-btn" data-lvl="2" onclick="selectCravingLevel(2)">2 · Średni</button>
@@ -902,7 +1071,7 @@
         </div>
       </div>
 
-      <div id="sheet-question" class="muted" style="font-size: 13px; margin-top: 4px;">Co wywołało chęć zapalenia?</div>
+      <div id="sheet-question" class="muted" style="font-size: 0.92rem; margin-top: 6px;">Co wywołało chęć zapalenia?</div>
       <div id="sheet-triggers" class="chip-grid"></div>
 
       <button id="sheet-done-btn" class="btn btn-slate btn-full" onclick="closeContextSheet()">Gotowe</button>
@@ -910,11 +1079,11 @@
   </div>
 
   <!-- ================= MODAL: SOS / OPÓŹNIACZ ================= -->
-  <div id="sos-modal" class="backdrop center" onclick="if(event.target===this) closeSosModal()">
+  <div id="sos-modal" class="backdrop center" role="dialog" aria-modal="true" aria-labelledby="sos-modal-title" onclick="if(event.target===this) closeSosModal()">
     <div class="modal-box">
       <div class="row" style="margin-bottom: 12px;">
-        <div style="font-weight: 600; font-size: 16px;">Wsparcie w głodzie</div>
-        <button class="del-btn" onclick="closeSosModal()">✕</button>
+        <div id="sos-modal-title" style="font-weight: 600; font-size: 1.08rem;">Wsparcie w głodzie</div>
+        <button class="del-btn" aria-label="Zamknij okno wsparcia" onclick="closeSosModal()">✕</button>
       </div>
 
       <div class="tabs">
@@ -923,39 +1092,45 @@
       </div>
 
       <div id="sos-panel">
-        <div class="muted" style="font-size: 12px; margin-bottom: 6px;">Co wywołuje ten impuls?</div>
+        <div class="muted" style="font-size: 0.88rem; margin-bottom: 6px;">Co wywołuje ten impuls?</div>
         <div id="sos-trigger-chips" class="chip-grid" style="margin-top: 6px; margin-bottom: 12px;"></div>
 
         <div class="substitute-box">
-          <div class="row" style="margin-bottom: 6px;">
-            <span class="muted" style="font-size: 11px; text-transform: uppercase;">Propozycja sensoryczna</span>
+          <div class="row" style="margin-bottom: 8px;">
+            <span class="muted" style="font-size: 0.8rem; text-transform: uppercase; font-weight: 600;">Propozycja zastępcza</span>
             <button class="btn btn-sm" onclick="cycleSubstitute()">Inna</button>
           </div>
-          <div id="sos-sub-text" style="font-size: 15px; font-weight: 500;"></div>
-          <div class="muted" style="font-size: 12px; margin-top: 8px;">
-            Rytm oddechu: spokojny wdech (4 s) → długi, wolny wydech (6 s).
+          <div id="sos-sub-text" style="font-size: 1rem; font-weight: 500; line-height: 1.45;"></div>
+
+          <!-- Calm static breathing phase counter (4s inhale / 6s exhale, no flashing) -->
+          <div class="breath-guide" aria-live="off">
+            <div>
+              <div style="font-size: 0.78rem;" class="muted">Spokojny rytm oddechu (4 s / 6 s)</div>
+              <div id="sos-breath-phase" class="breath-phase">Wdech nosem</div>
+            </div>
+            <span id="sos-breath-sec" class="breath-sec">4 s</span>
           </div>
         </div>
 
         <div class="row" style="margin-top: 10px;">
-          <span class="muted" style="font-size: 12px;">Szczyt głodu mija po 3 minutach</span>
-          <span id="sos-timer-display" class="mono" style="font-size: 15px; font-weight: 600;">03:00</span>
+          <span class="muted" style="font-size: 0.86rem;">Szczyt głodu mija po 3 minutach</span>
+          <span id="sos-timer-display" class="mono" style="font-size: 1.1rem; font-weight: 600;">03:00</span>
         </div>
         <div class="progress-track">
           <div id="sos-progress-fill" class="progress-fill"></div>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top: 14px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top: 14px;">
           <button class="btn btn-sage" onclick="finishSos('skipped')">Udało się ominąć</button>
           <button class="btn btn-amber" onclick="finishSos('smoked')">Jednak zapaliłem</button>
         </div>
       </div>
 
       <div id="delay-panel" style="display:none;">
-        <div class="muted" style="font-size: 13px; margin-bottom: 14px;">
+        <div class="muted" style="font-size: 0.92rem; margin-bottom: 14px;">
           Nie musisz sobie zakazywać. Odrocz decyzję o kilka minut — gdy czas minie, zdecydujesz bez presji.
         </div>
-        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-bottom: 12px;">
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom: 12px;">
           <button class="btn btn-slate" onclick="startDelay(10)">10 min</button>
           <button class="btn btn-slate" onclick="startDelay(15)">15 min</button>
           <button class="btn btn-slate" onclick="startDelay(30)">30 min</button>
@@ -965,14 +1140,14 @@
   </div>
 
   <!-- ================= MODAL: BEZPIECZNIK STOPERA (>15 MIN) ================= -->
-  <div id="safeguard-modal" class="backdrop center">
+  <div id="safeguard-modal" class="backdrop center" role="dialog" aria-modal="true" aria-labelledby="safeguard-title">
     <div class="modal-box">
-      <div style="font-weight: 600; font-size: 16px; margin-bottom: 6px;">Stoper działał dłużej niż 15 minut</div>
-      <div id="safeguard-desc" class="muted" style="font-size: 13px; margin-bottom: 14px;">
+      <div id="safeguard-title" style="font-weight: 600; font-size: 1.08rem; margin-bottom: 6px;">Stoper działał dłużej niż 15 minut</div>
+      <div id="safeguard-desc" class="muted" style="font-size: 0.92rem; margin-bottom: 14px;">
         Prawdopodobnie telefon trafił do kieszeni po zgaszeniu. Wybierz, jak zapisać czas tego papierosa:
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:8px;">
+      <div style="display:flex; flex-direction:column; gap:10px;">
         <button id="sg-avg-btn" class="btn btn-sage btn-full" onclick="resolveSafeguard('avg')">
           Użyj mojej średniej (5:00)
         </button>
@@ -993,10 +1168,38 @@
     const SAFEGUARD_LIMIT_SEC = 15 * 60;
     const SOS_DURATION_SEC = 180;
     const LAST_EVENT_VISIBILITY_MS = 2 * 60 * 1000; // 2 minutes
+    const AUTO_CLOSE_DELAY_MS = 750;
+    const SMOKE_DEBOUNCE_MS = 1500;
+    const TOAST_DURATION_MS = 4000;
+
+    const SUBSTITUTE_PRESETS = {
+      audhd: [
+        { id: 'sub_1', triggerId: 'overstim', label: 'Wyjdź na zewnątrz na 3–5 min bez telefonu i zrób 6 wolnych wydechów.' },
+        { id: 'sub_2', triggerId: 'overstim', label: 'Załóż słuchawki z wyciszeniem lub zamknij oczy w cichym miejscu na 3 min.' },
+        { id: 'sub_3', triggerId: 'boredom', label: 'Wypij szklankę zimnej wody albo weź bardzo ostrą miętę / imbir.' },
+        { id: 'sub_4', triggerId: 'boredom', label: 'Zrób 15 przysiadów lub energicznie rozciągnij barki i dłonie.' },
+        { id: 'sub_5', triggerId: 'transition', label: 'Wstań, przejdź się po pomieszczeniu i nazwij na głos kolejne zadanie.' },
+        { id: 'sub_6', triggerId: 'habit', label: 'Weź wykałaczkę miętową, słomkę albo przedmiot sensoryczny do dłoni.' },
+        { id: 'sub_7', triggerId: 'stress', label: 'Rozluźnij szczękę i opuść barki; 5 głębokich wydechów jak przy wypuszczaniu dymu.' },
+        { id: 'sub_8', triggerId: 'social', label: 'Trzymaj w dłoni kubek z napojem lub wyjdź na chwilę złapać dystans.' }
+      ],
+      gentle: [
+        { id: 'sub_g1', triggerId: 'overstim', label: 'Otwórz okno lub wyjdź na balkon na 3 minuty i weź 5 spokojnych oddechów.' },
+        { id: 'sub_g2', triggerId: 'overstim', label: 'Usiądź wygodnie w cichym pokoju, zamknij oczy i odpocznij przez 3 minuty.' },
+        { id: 'sub_g3', triggerId: 'boredom', label: 'Wypij powoli szklankę wody lub filiżankę ciepłej herbaty.' },
+        { id: 'sub_g4', triggerId: 'boredom', label: 'Przejdź się spokojnie po mieszkaniu lub zajrzyj do krzyżówki / książki.' },
+        { id: 'sub_g5', triggerId: 'transition', label: 'Zrób krótką przerwę: przeciągnij ręce i ramiona, zanim zaczniesz kolejne zajęcie.' },
+        { id: 'sub_g6', triggerId: 'habit', label: 'Weź łagodny cukierek ziołowy lub miętowy i zajmij dłonie kubkiem z napojem.' },
+        { id: 'sub_g7', triggerId: 'stress', label: 'Rozluźnij szczękę i opuść barki; 5 powolnych, długich wydechów.' },
+        { id: 'sub_g8', triggerId: 'social', label: 'Trzymaj w dłoni szklankę lub filiżankę albo zadzwoń do bliskiej osoby.' }
+      ]
+    };
 
     const DEFAULT_STATE = {
       settings: {
         theme: 'graphite', // 'graphite' | 'paper'
+        fontSize: 'normal', // 'normal' | 'large' | 'xlarge'
+        useTimer: true,
         autoCloseSheet: true,
         showCravingLevel: true,
         phase: 'observation',
@@ -1012,16 +1215,7 @@
           { id: 'habit', label: 'Kawa / posiłek / nawyk' },
           { id: 'social', label: 'Sytuacja społeczna' }
         ],
-        substitutes: [
-          { id: 'sub_1', triggerId: 'overstim', label: 'Wyjdź na zewnątrz na 3–5 min bez telefonu i zrób 6 wolnych wydechów.' },
-          { id: 'sub_2', triggerId: 'overstim', label: 'Załóż słuchawki z wyciszeniem lub zamknij oczy w cichym miejscu na 3 min.' },
-          { id: 'sub_3', triggerId: 'boredom', label: 'Wypij szklankę zimnej wody albo weź bardzo ostrą miętę / imbir.' },
-          { id: 'sub_4', triggerId: 'boredom', label: 'Zrób 15 przysiadów lub energicznie rozciągnij barki i dłonie.' },
-          { id: 'sub_5', triggerId: 'transition', label: 'Wstań, przejdź się po pomieszczeniu i nazwij na głos kolejne zadanie.' },
-          { id: 'sub_6', triggerId: 'habit', label: 'Weź wykałaczkę miętową, słomkę albo przedmiot sensoryczny do dłoni.' },
-          { id: 'sub_7', triggerId: 'stress', label: 'Rozluźnij szczękę i opuść barki; 5 głębokich wydechów jak przy wypuszczaniu dymu.' },
-          { id: 'sub_8', triggerId: 'social', label: 'Trzymaj w dłoni kubek z napojem lub wyjdź na chwilę złapać dystans.' }
-        ]
+        substitutes: structuredClone(SUBSTITUTE_PRESETS.audhd)
       },
       activeSmoke: null,
       activeDelay: null,
@@ -1036,6 +1230,8 @@
     let sosSelectedTrigger = 'overstim';
     let sosSubIndex = 0;
     let sosTimerInterval = null;
+    let sosCompletedNotified = false;
+    let sosWakeLock = null;
     let autoCloseTimeout = null;
 
     function loadState() {
@@ -1068,10 +1264,30 @@
 
       const btn = document.getElementById('theme-quick-btn');
       if (btn) {
-        btn.innerHTML = theme === 'graphite'
-          ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
-          : '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+        if (theme === 'graphite') {
+          btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span>Dzień</span>';
+          btn.setAttribute('aria-label', 'Przełącz na jasny motyw Dzień');
+        } else {
+          btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Noc</span>';
+          btn.setAttribute('aria-label', 'Przełącz na ciemny motyw Noc');
+        }
       }
+    }
+
+    function applyFontSize() {
+      const size = ['normal', 'large', 'xlarge'].includes(state.settings.fontSize)
+        ? state.settings.fontSize
+        : 'normal';
+      document.documentElement.setAttribute('data-font-size', size);
+    }
+
+    function setFontSize(size) {
+      state.settings.fontSize = size;
+      saveState();
+      applyFontSize();
+      renderSettings();
+      const labels = { normal: 'Normalny', large: 'Duży', xlarge: 'Bardzo duży' };
+      showToast(`Rozmiar tekstu: ${labels[size] || 'Normalny'}`);
     }
 
     function setTheme(theme) {
@@ -1087,9 +1303,9 @@
       setTheme(state.settings.theme === 'paper' ? 'graphite' : 'paper');
     }
 
-    function haptic(ms = 20) {
+    function haptic(pattern = 20) {
       if (navigator.vibrate) {
-        try { navigator.vibrate(ms); } catch (_) {}
+        try { navigator.vibrate(pattern); } catch (_) {}
       }
     }
 
@@ -1098,7 +1314,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+      el._t = setTimeout(() => el.classList.remove('show'), TOAST_DURATION_MS);
     }
 
     function genId(prefix) {
@@ -1125,9 +1341,18 @@
       const h = Math.floor(s / 3600);
       const m = Math.floor((s % 3600) / 60);
       const rem = s % 60;
-      if (h > 0) return `${h} g ${m} min`;
+      if (h > 0) return `${h} godz. ${m} min`;
       if (rem === 0) return `${m} min`;
       return `${m} min ${rem} s`;
+    }
+
+    function getAvgCostPerCig() {
+      const raw = state.settings.packPrice / Math.max(1, state.settings.cigsPerPack);
+      return Math.round(raw * 100) / 100;
+    }
+
+    function formatPLN(val) {
+      return `${Number(val).toFixed(2).replace('.', ',')} zł`;
     }
 
     function getRealAvgSmokeSeconds() {
@@ -1146,7 +1371,10 @@
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(`view-${viewName}`).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.view === viewName);
+        const isActive = b.dataset.view === viewName;
+        b.classList.toggle('active', isActive);
+        if (isActive) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
       });
       if (viewName === 'start') renderStart();
       if (viewName === 'lab') renderLab();
@@ -1157,15 +1385,18 @@
     function handleSmokedTap() {
       haptic(25);
       if (state.activeSmoke) {
+        const elapsedMs = Date.now() - new Date(state.activeSmoke.startedAt).getTime();
+        if (elapsedMs < SMOKE_DEBOUNCE_MS) return;
         stopActiveSmoke();
         return;
       }
 
       const nowIso = new Date().toISOString();
+      const useTimer = state.settings.useTimer !== false;
       const evt = {
         id: genId('evt'),
         timestamp: nowIso,
-        endedAt: null,
+        endedAt: useTimer ? null : nowIso,
         durationSeconds: null,
         durationSource: null,
         phase: state.settings.phase,
@@ -1177,9 +1408,14 @@
         delayMinutes: 0
       };
       state.events.push(evt);
-      state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
+      if (useTimer) {
+        state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
+      }
       saveState();
       renderStart();
+      if (!useTimer) {
+        showToast('Zapisano (bez stopera)');
+      }
       openContextSheet(evt.id);
     }
 
@@ -1278,6 +1514,22 @@
       openContextSheet(last.id, true);
     }
 
+    function editEventById(eventId) {
+      openContextSheet(eventId, true);
+    }
+
+    function deleteEventById(eventId) {
+      if (!confirm('Usunąć ten wpis z historii?')) return;
+      state.events = state.events.filter(e => e.id !== eventId);
+      if (state.activeSmoke && state.activeSmoke.eventId === eventId) {
+        state.activeSmoke = null;
+      }
+      saveState();
+      renderStart();
+      renderLab();
+      showToast('Usunięto wpis');
+    }
+
     /* ================= CONTEXT SHEET ================= */
     function openContextSheet(eventId, isEdit = false) {
       clearTimeout(autoCloseTimeout);
@@ -1301,7 +1553,7 @@
       const grid = document.getElementById('sheet-triggers');
       grid.innerHTML = state.settings.triggers.map(t => `
         <button class="chip ${evt.triggerId === t.id ? 'selected' : ''}" onclick="selectEventTrigger('${t.id}')">
-          ${escapeHtml(t.label)}
+          <span>${escapeHtml(t.label)}</span>
         </button>
       `).join('');
 
@@ -1331,12 +1583,15 @@
         if (chips[idx]) chips[idx].classList.add('selected');
       }
       renderStart();
+      if (document.getElementById('view-lab').classList.contains('active')) {
+        renderLab();
+      }
 
       if (state.settings.autoCloseSheet && !wasSelected) {
         clearTimeout(autoCloseTimeout);
         autoCloseTimeout = setTimeout(() => {
           closeContextSheet();
-        }, 280);
+        }, AUTO_CLOSE_DELAY_MS);
       }
     }
 
@@ -1358,6 +1613,31 @@
     }
 
     /* ================= SOS & DELAY ================= */
+    async function requestSosWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (!sosWakeLock) {
+          sosWakeLock = await navigator.wakeLock.request('screen');
+          sosWakeLock.addEventListener('release', () => { sosWakeLock = null; });
+        }
+      } catch (_) {}
+    }
+
+    function releaseSosWakeLock() {
+      if (sosWakeLock) {
+        try { sosWakeLock.release(); } catch (_) {}
+        sosWakeLock = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' &&
+          document.getElementById('sos-modal').classList.contains('open') &&
+          document.getElementById('sos-panel').style.display !== 'none') {
+        requestSosWakeLock();
+      }
+    });
+
     function openSosModal(tab = 'sos') {
       document.getElementById('sos-modal').classList.add('open');
       switchSosTab(tab);
@@ -1368,6 +1648,7 @@
       document.getElementById('sos-modal').classList.remove('open');
       clearInterval(sosTimerInterval);
       sosTimerInterval = null;
+      releaseSosWakeLock();
     }
 
     function switchSosTab(tab) {
@@ -1377,7 +1658,10 @@
       document.getElementById('delay-panel').style.display = tab === 'delay' ? 'block' : 'none';
       if (tab === 'sos') {
         renderSosTriggers();
+        requestSosWakeLock();
         if (!sosStartedAt) startSosTimer();
+      } else {
+        releaseSosWakeLock();
       }
     }
 
@@ -1389,7 +1673,7 @@
       }
       container.innerHTML = triggers.map(t => `
         <button class="chip ${sosSelectedTrigger === t.id ? 'selected' : ''}" onclick="selectSosTrigger('${t.id}')">
-          ${escapeHtml(t.label)}
+          <span>${escapeHtml(t.label)}</span>
         </button>
       `).join('');
       renderCurrentSubstitute();
@@ -1423,7 +1707,9 @@
 
     function startSosTimer() {
       sosStartedAt = Date.now();
+      sosCompletedNotified = false;
       renderSosTriggers();
+      requestSosWakeLock();
       updateSosProgress();
       clearInterval(sosTimerInterval);
       sosTimerInterval = setInterval(updateSosProgress, 500);
@@ -1436,7 +1722,34 @@
       const pct = Math.min(100, (elapsed / SOS_DURATION_SEC) * 100);
       document.getElementById('sos-timer-display').textContent = formatMMSS(remaining);
       document.getElementById('sos-progress-fill').style.width = `${pct}%`;
-      if (remaining <= 0) clearInterval(sosTimerInterval);
+
+      // Calm static breathing guide: 4s inhale / 6s exhale (10s cycle)
+      const phaseEl = document.getElementById('sos-breath-phase');
+      const secEl = document.getElementById('sos-breath-sec');
+      if (phaseEl && secEl) {
+        if (remaining <= 0) {
+          phaseEl.textContent = '3 minuty minęły';
+          secEl.textContent = '✓';
+        } else {
+          const cycleSec = Math.floor(elapsed) % 10;
+          if (cycleSec < 4) {
+            phaseEl.textContent = 'Wdech nosem';
+            secEl.textContent = `${4 - cycleSec} s`;
+          } else {
+            phaseEl.textContent = 'Wolny wydech';
+            secEl.textContent = `${10 - cycleSec} s`;
+          }
+        }
+      }
+
+      if (remaining <= 0) {
+        clearInterval(sosTimerInterval);
+        if (!sosCompletedNotified) {
+          sosCompletedNotified = true;
+          haptic([30, 80, 30]);
+          showToast('Minęły 3 minuty — szczyt głodu opada');
+        }
+      }
     }
 
     function finishSos(outcome) {
@@ -1455,10 +1768,11 @@
         showToast('Ominięto po SOS');
       } else {
         const nowIso = new Date().toISOString();
+        const useTimer = state.settings.useTimer !== false;
         const evt = {
           id: genId('evt'),
           timestamp: nowIso,
-          endedAt: null,
+          endedAt: useTimer ? null : nowIso,
           durationSeconds: null,
           durationSource: null,
           phase: state.settings.phase,
@@ -1470,10 +1784,12 @@
           delayMinutes: 0
         };
         state.events.push(evt);
-        state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
+        if (useTimer) {
+          state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
+        }
         saveState();
         renderStart();
-        showToast('Zapisano · stoper uruchomiony');
+        showToast(useTimer ? 'Zapisano · stoper uruchomiony' : 'Zapisano (bez stopera)');
       }
     }
 
@@ -1500,10 +1816,11 @@
         handleSkippedTap({ delayMinutes: elapsedMin });
       } else {
         const nowIso = new Date().toISOString();
+        const useTimer = state.settings.useTimer !== false;
         const evt = {
           id: genId('evt'),
           timestamp: nowIso,
-          endedAt: null,
+          endedAt: useTimer ? null : nowIso,
           durationSeconds: null,
           durationSource: null,
           phase: state.settings.phase,
@@ -1515,7 +1832,9 @@
           delayMinutes: elapsedMin
         };
         state.events.push(evt);
-        state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
+        if (useTimer) {
+          state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
+        }
         saveState();
         renderStart();
         openContextSheet(evt.id);
@@ -1562,11 +1881,14 @@
           : 'Kliknij ponownie, gdy zgasisz papierosa';
         rightEl.textContent = formatMMSS(elapsedSec);
       } else {
+        const useTimer = state.settings.useTimer !== false;
         btnSmoked.classList.remove('active-timer');
         btnSkipped.classList.remove('focus-dimmed');
         btnSos.classList.remove('focus-dimmed');
         titleEl.textContent = 'Zapaliłem';
-        subEl.textContent = 'Zapisuje od razu i włącza stoper';
+        subEl.textContent = useTimer
+          ? 'Zapisuje od razu i włącza stoper'
+          : 'Zapisuje od razu jednym kliknięciem';
         rightEl.textContent = todaySmoked;
       }
 
@@ -1583,7 +1905,7 @@
         const diffSec = Math.max(0, Math.floor((Date.now() - refTime) / 1000));
         const h = Math.floor(diffSec / 3600);
         const m = Math.floor((diffSec % 3600) / 60);
-        sinceEl.textContent = h > 0 ? `${h}g ${String(m).padStart(2,'0')}m temu` : `${m} min temu`;
+        sinceEl.textContent = h > 0 ? `${h} godz. ${m} min temu` : `${m} min temu`;
       }
 
       // Active delay banner
@@ -1654,6 +1976,47 @@
       return gaps.reduce((a, b) => a + b, 0) / gaps.length;
     }
 
+    function renderVerbalSummaryCard(events, smoked, skipped, pricePerCig) {
+      const rangeLabel = labRange === 7 ? 'W ostatnich 7 dniach' : (labRange === 30 ? 'W ostatnich 30 dniach' : 'Od początku zapisów');
+      const parts = [];
+
+      if (skipped.length > 0 && smoked.length > 0) {
+        const savedRange = skipped.length * pricePerCig;
+        parts.push(`${rangeLabel} ominąłeś <strong>${skipped.length}</strong> i zapaliłeś <strong>${smoked.length}</strong> papierosów (oszczędność w tym okresie: <strong>${formatPLN(savedRange)}</strong>).`);
+      } else if (skipped.length > 0) {
+        const savedRange = skipped.length * pricePerCig;
+        parts.push(`${rangeLabel} ominąłeś <strong>${skipped.length}</strong> papierosów bez ani jednego zapalonego (oszczędność: <strong>${formatPLN(savedRange)}</strong>).`);
+      } else if (smoked.length > 0) {
+        parts.push(`${rangeLabel} zapisałeś <strong>${smoked.length}</strong> zapalonych papierosów.`);
+      } else {
+        parts.push(`${rangeLabel} brak zapisanych zdarzeń.`);
+      }
+
+      if (smoked.length > 0) {
+        const hours = new Array(24).fill(0);
+        const trigCounts = {};
+        smoked.forEach(e => {
+          hours[new Date(e.timestamp).getHours()]++;
+          if (e.triggerId) trigCounts[e.triggerId] = (trigCounts[e.triggerId] || 0) + 1;
+        });
+        const peakHour = hours.indexOf(Math.max(...hours));
+        const topTrigEntry = Object.entries(trigCounts).sort((a, b) => b[1] - a[1])[0];
+        const topTrigObj = topTrigEntry ? state.settings.triggers.find(t => t.id === topTrigEntry[0]) : null;
+        if (topTrigObj) {
+          parts.push(`Najczęściej palisz około <strong>${peakHour}:00</strong>, główny powód to: <strong>${escapeHtml(topTrigObj.label)}</strong>.`);
+        } else {
+          parts.push(`Najczęściej palisz około <strong>${peakHour}:00</strong>.`);
+        }
+      }
+
+      return `
+        <div class="summary-card">
+          <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--slate); font-weight:600; margin-bottom:6px;">Podsumowanie</div>
+          <div>${parts.join(' ')}</div>
+        </div>
+      `;
+    }
+
     function renderLab() {
       const isObs = state.settings.phase === 'observation';
       const pill = document.getElementById('lab-phase-pill');
@@ -1668,8 +2031,8 @@
       if (state.events.length === 0) {
         container.innerHTML = `
           <div class="card" style="text-align:center; padding:28px 16px;">
-            <div style="font-weight:500; margin-bottom:6px;">Brak danych do analizy</div>
-            <div class="muted" style="font-size:13px;">Zarejestruj pierwsze zdarzenia na ekranie Start, aby zobaczyć wzorce, średni czas palenia i wykresy.</div>
+            <div style="font-weight:600; margin-bottom:6px;">Brak danych do analizy</div>
+            <div class="muted" style="font-size:0.92rem;">Zarejestruj pierwsze zdarzenia na ekranie Start, aby zobaczyć wzorce, średni czas palenia i wykresy.</div>
           </div>`;
         return;
       }
@@ -1677,6 +2040,7 @@
       const realAvgSec = getRealAvgSmokeSeconds();
       const effAvgSec = getEffectiveAvgSmokeSeconds();
       const timedCount = state.events.filter(e => e.type === 'smoked' && e.durationSource === 'timer').length;
+      const pricePerCig = getAvgCostPerCig();
 
       const todaySmokedDur = state.events
         .filter(e => e.type === 'smoked' && isSameLocalDay(e.timestamp))
@@ -1684,14 +2048,13 @@
 
       const rangeSmokedDur = smoked.reduce((acc, e) => acc + (e.durationSeconds || effAvgSec), 0);
 
-      let html = '';
+      let html = renderVerbalSummaryCard(events, smoked, skipped, pricePerCig);
 
       if (!isObs) {
         const allSkipped = state.events.filter(e => e.type === 'skipped').length;
         const winRate = (smoked.length + skipped.length) > 0
           ? Math.round((skipped.length / (smoked.length + skipped.length)) * 100)
           : 0;
-        const pricePerCig = state.settings.packPrice / Math.max(1, state.settings.cigsPerPack);
         const moneySaved = allSkipped * pricePerCig;
         const timeSavedSec = allSkipped * effAvgSec;
 
@@ -1710,8 +2073,8 @@
             </div>
             <div class="stat-card">
               <div class="label">Zaoszczędzone</div>
-              <div class="val">${moneySaved.toFixed(1)} zł</div>
-              <div class="sub">${pricePerCig.toFixed(2)} zł / szt.</div>
+              <div class="val">${formatPLN(moneySaved)}</div>
+              <div class="sub">${formatPLN(pricePerCig)} / szt.</div>
             </div>
             <div class="stat-card">
               <div class="label">Odzyskany czas</div>
@@ -1724,7 +2087,7 @@
 
       if (isObs) {
         const uniqueDays = new Set(smoked.map(e => new Date(e.timestamp).toDateString())).size || 1;
-        const avgPerDay = (smoked.length / uniqueDays).toFixed(1);
+        const avgPerDay = (smoked.length / uniqueDays).toFixed(1).replace('.', ',');
         const avgGap = calcAverageIntervalMinutes(smoked);
 
         html += `
@@ -1774,8 +2137,48 @@
       html += renderHourlyChartCard(smoked);
       html += renderTriggerMapCard(smoked);
       html += renderDurationByTriggerCard(smoked);
+      html += renderTodayHistoryCard();
 
       container.innerHTML = html;
+    }
+
+    function renderTodayHistoryCard() {
+      const todayEvts = state.events
+        .filter(e => isSameLocalDay(e.timestamp))
+        .slice()
+        .reverse();
+      if (todayEvts.length === 0) return '';
+
+      const rows = todayEvts.map(e => {
+        const t = new Date(e.timestamp);
+        const hm = `${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+        const trig = state.settings.triggers.find(x => x.id === e.triggerId);
+        const isSmoked = e.type === 'smoked';
+        const typeText = isSmoked ? 'Zapaliłem' : 'Ominąłem';
+        const typeColor = isSmoked ? 'var(--amber)' : 'var(--sage)';
+        const durPart = e.durationSeconds ? ` · ${formatMMSS(e.durationSeconds)}` : '';
+        const trigPart = trig ? escapeHtml(trig.label) : 'Bez powodu';
+
+        return `
+          <div class="history-item">
+            <div>
+              <div><span class="mono" style="font-weight:600;">${hm}</span> · <span style="color:${typeColor}; font-weight:600;">${typeText}</span><span class="mono muted">${durPart}</span></div>
+              <div class="muted" style="font-size:0.84rem; margin-top:2px;">${trigPart}</div>
+            </div>
+            <div class="history-actions">
+              <button class="btn btn-sm" onclick="editEventById('${e.id}')">Powód</button>
+              <button class="del-btn" aria-label="Usuń wpis z ${hm}" onclick="deleteEventById('${e.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="card">
+          <div style="font-weight:600; font-size:0.96rem; margin-bottom:10px;">Dzisiejsze wpisy (${todayEvts.length})</div>
+          ${rows}
+        </div>
+      `;
     }
 
     function renderDailyAgencyCard(events) {
@@ -1792,7 +2195,7 @@
         });
       }
       const maxVal = Math.max(1, ...days.map(d => d.smoked + d.skipped));
-      const w = 320, h = 120, padB = 22, barAreaH = h - padB - 10;
+      const w = 320, h = 132, padB = 26, barAreaH = h - padB - 10;
       const step = w / days.length;
       const barW = Math.max(6, step * 0.55);
 
@@ -1806,19 +2209,19 @@
         return `
           <rect x="${x}" y="${ySmoked}" width="${barW}" height="${smokedH}" rx="2" fill="var(--amber)" />
           <rect x="${x}" y="${ySkipped}" width="${barW}" height="${skippedH}" rx="2" fill="var(--sage)" />
-          ${showLabel ? `<text x="${x + barW/2}" y="${h - 5}" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-family="Azeret Mono, monospace">${d.label}</text>` : ''}
+          ${showLabel ? `<text x="${x + barW/2}" y="${h - 6}" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">${d.label}</text>` : ''}
         `;
       }).join('');
 
       return `
         <div class="card">
-          <div class="row" style="margin-bottom:8px;">
-            <span style="font-weight:500; font-size:14px;">Sprawczość dzień po dniu</span>
-            <span style="font-size:11px;" class="muted">
+          <div class="row" style="margin-bottom:8px; flex-wrap:wrap;">
+            <span style="font-weight:600; font-size:0.95rem;">Sprawczość dzień po dniu</span>
+            <span style="font-size:0.82rem;" class="muted">
               <span style="color:var(--sage)">■</span> Ominięte · <span style="color:var(--amber)">■</span> Zapalone
             </span>
           </div>
-          <svg class="chart-svg" viewBox="0 0 ${w} ${h}">${barsSvg}</svg>
+          <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres sprawczości dzień po dniu">${barsSvg}</svg>
         </div>
       `;
     }
@@ -1840,13 +2243,13 @@
       if (validVals.length === 0) {
         return `
           <div class="card">
-            <div style="font-weight:500; font-size:14px; margin-bottom:4px;">Krzywa wydłużania odstępu</div>
-            <div class="muted" style="font-size:12px;">Potrzeba co najmniej 2 zapalonych papierosów w ciągu dnia, aby wyliczyć dzienny odstęp.</div>
+            <div style="font-weight:600; font-size:0.95rem; margin-bottom:4px;">Krzywa wydłużania odstępu</div>
+            <div class="muted" style="font-size:0.86rem;">Potrzeba co najmniej 2 zapalonych papierosów w ciągu dnia, aby wyliczyć dzienny odstęp.</div>
           </div>`;
       }
 
       const maxVal = Math.max(60, ...validVals, baselineGap || 0) * 1.15;
-      const w = 320, h = 115, padB = 22, padL = 28, areaH = h - padB - 10;
+      const w = 320, h = 128, padB = 26, padL = 36, areaH = h - padB - 12;
       const stepX = (w - padL - 10) / Math.max(1, pts.length - 1);
 
       let pathD = '';
@@ -1856,28 +2259,28 @@
         const x = padL + idx * stepX;
         const y = h - padB - (p.val / maxVal) * areaH;
         pathD += (pathD === '' ? `M ${x} ${y}` : ` L ${x} ${y}`);
-        dotsSvg += `<circle cx="${x}" cy="${y}" r="3.2" fill="var(--slate)" />`;
+        dotsSvg += `<circle cx="${x}" cy="${y}" r="3.8" fill="var(--slate)" />`;
       });
 
       let baseSvg = '';
       if (baselineGap) {
         const by = h - padB - (baselineGap / maxVal) * areaH;
         baseSvg = `
-          <line x1="${padL}" y1="${by}" x2="${w - 8}" y2="${by}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.2" opacity="0.85"/>
-          <text x="${w - 10}" y="${by - 4}" text-anchor="end" fill="var(--amber)" font-size="9" font-family="Azeret Mono, monospace">Baseline ${Math.round(baselineGap)}m</text>
+          <line x1="${padL}" y1="${by}" x2="${w - 8}" y2="${by}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.9"/>
+          <text x="${w - 10}" y="${Math.max(14, by - 5)}" text-anchor="end" fill="var(--amber)" font-size="11" font-family="Azeret Mono, monospace">Punkt odn. ${Math.round(baselineGap)}m</text>
         `;
       }
 
       return `
         <div class="card">
           <div class="row" style="margin-bottom:8px;">
-            <span style="font-weight:500; font-size:14px;">Średni odstęp między papierosami (min)</span>
+            <span style="font-weight:600; font-size:0.95rem;">Średni odstęp między papierosami (min)</span>
           </div>
-          <svg class="chart-svg" viewBox="0 0 ${w} ${h}">
-            <text x="2" y="16" fill="var(--text-muted)" font-size="9" font-family="Azeret Mono, monospace">${Math.round(maxVal)}m</text>
-            <text x="2" y="${h - padB}" fill="var(--text-muted)" font-size="9" font-family="Azeret Mono, monospace">0m</text>
+          <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres średniego odstępu między papierosami">
+            <text x="2" y="16" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">${Math.round(maxVal)}m</text>
+            <text x="2" y="${h - padB}" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">0m</text>
             ${baseSvg}
-            <path d="${pathD}" fill="none" stroke="var(--slate)" stroke-width="2" />
+            <path d="${pathD}" fill="none" stroke="var(--slate)" stroke-width="2.2" />
             ${dotsSvg}
           </svg>
         </div>
@@ -1911,7 +2314,7 @@
 
       return `
         <div class="card">
-          <div style="font-weight:500; font-size:14px; margin-bottom:8px;">Skuteczność zamienników SOS</div>
+          <div style="font-weight:600; font-size:0.95rem; margin-bottom:8px;">Skuteczność zamienników SOS</div>
           <table class="simple-table">
             <thead><tr><th>Zamiennik</th><th>Użycia</th><th>Ominięte</th></tr></thead>
             <tbody>${rows}</tbody>
@@ -1925,7 +2328,7 @@
       smoked.forEach(e => { hours[new Date(e.timestamp).getHours()]++; });
       const maxH = Math.max(1, ...hours);
       const peakHour = hours.indexOf(Math.max(...hours));
-      const w = 320, h = 105, padB = 20, areaH = h - padB - 8;
+      const w = 320, h = 118, padB = 24, areaH = h - padB - 8;
       const step = w / 24;
       const barW = step * 0.68;
 
@@ -1936,17 +2339,17 @@
         const showLbl = hr % 4 === 0;
         return `
           <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="1.5" fill="${cnt === maxH && cnt > 0 ? 'var(--amber)' : 'var(--chart-bar-muted)'}" />
-          ${showLbl ? `<text x="${x + barW/2}" y="${h - 4}" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-family="Azeret Mono, monospace">${hr}h</text>` : ''}
+          ${showLbl ? `<text x="${x + barW/2}" y="${h - 5}" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">${hr}h</text>` : ''}
         `;
       }).join('');
 
       return `
         <div class="card">
           <div class="row" style="margin-bottom:8px;">
-            <span style="font-weight:500; font-size:14px;">Rozkład godzinowy (00–23)</span>
-            <span class="muted mono" style="font-size:11px;">Szczyt: ${smoked.length ? peakHour + ':00' : '—'}</span>
+            <span style="font-weight:600; font-size:0.95rem;">Rozkład godzinowy (00–23)</span>
+            <span class="muted mono" style="font-size:0.84rem;">Szczyt: ${smoked.length ? peakHour + ':00' : '—'}</span>
           </div>
-          <svg class="chart-svg" viewBox="0 0 ${w} ${h}">${bars}</svg>
+          <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres rozkładu godzinowego palenia">${bars}</svg>
         </div>
       `;
     }
@@ -1963,7 +2366,7 @@
       const rows = sorted.map(([id, cnt]) => {
         const pct = Math.round((cnt / smoked.length) * 100);
         const trig = state.settings.triggers.find(t => t.id === id);
-        const label = id === '_none' ? 'Bez tagu' : (trig ? trig.label : id);
+        const label = id === '_none' ? 'Bez powodu' : (trig ? trig.label : id);
         return `
           <div class="hbar-row">
             <div class="hbar-head">
@@ -1977,7 +2380,7 @@
 
       return `
         <div class="card">
-          <div style="font-weight:500; font-size:14px; margin-bottom:10px;">Mapa funkcji papierosa (wyzwalacze)</div>
+          <div style="font-weight:600; font-size:0.95rem; margin-bottom:10px;">Mapa funkcji papierosa (wyzwalacze)</div>
           ${rows}
         </div>
       `;
@@ -1997,7 +2400,7 @@
       const items = Object.entries(grouped).map(([id, arr]) => {
         const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
         const trig = state.settings.triggers.find(t => t.id === id);
-        const label = id === '_none' ? 'Bez tagu' : (trig ? trig.label : id);
+        const label = id === '_none' ? 'Bez powodu' : (trig ? trig.label : id);
         return { label, avg, count: arr.length };
       }).sort((a, b) => b.avg - a.avg);
 
@@ -2017,7 +2420,7 @@
 
       return `
         <div class="card">
-          <div style="font-weight:500; font-size:14px; margin-bottom:10px;">Średni czas palenia wg wyzwalacza</div>
+          <div style="font-weight:600; font-size:0.95rem; margin-bottom:10px;">Średni czas palenia wg wyzwalacza</div>
           ${rows}
         </div>
       `;
@@ -2029,6 +2432,11 @@
       document.getElementById('theme-btn-graphite').classList.toggle('active', !isPaper);
       document.getElementById('theme-btn-paper').classList.toggle('active', isPaper);
 
+      const fs = state.settings.fontSize || 'normal';
+      document.getElementById('font-btn-normal').classList.toggle('active', fs === 'normal');
+      document.getElementById('font-btn-large').classList.toggle('active', fs === 'large');
+      document.getElementById('font-btn-xlarge').classList.toggle('active', fs === 'xlarge');
+
       const isObs = state.settings.phase === 'observation';
       document.getElementById('phase-btn-obs').classList.toggle('active', isObs);
       document.getElementById('phase-btn-quit').classList.toggle('active', !isObs);
@@ -2036,6 +2444,7 @@
         ? 'Tryb Badacza (7–14 dni): zbierasz punkt odniesienia bez presji na wynik.'
         : 'Tryb Rzucania: widzisz bilans ominiętych sztuk, oszczędności i krzywą wydłużania odstępu.';
 
+      document.getElementById('set-use-timer').checked = state.settings.useTimer !== false;
       document.getElementById('set-autoclose').checked = !!state.settings.autoCloseSheet;
       document.getElementById('set-show-craving').checked = !!state.settings.showCravingLevel;
 
@@ -2043,10 +2452,21 @@
       document.getElementById('set-per-pack').value = state.settings.cigsPerPack;
       document.getElementById('set-default-min').value = state.settings.minutesPerCig;
 
+      const avgCost = getAvgCostPerCig();
+      const realAvgSec = getRealAvgSmokeSeconds();
+      const timedCount = state.events.filter(e => e.type === 'smoked' && e.durationSource === 'timer').length;
+      const calcHint = document.getElementById('settings-calc-hint');
+      if (calcHint) {
+        calcHint.innerHTML = `
+          <div>Średni koszt 1 papierosa: <strong class="mono" style="color:var(--text);">${formatPLN(avgCost)}</strong></div>
+          <div style="margin-top:4px;">Realna średnia ze stopera: <strong class="mono" style="color:var(--text);">${realAvgSec ? formatMMSS(realAvgSec) : 'brak pomiarów'}</strong>${timedCount > 0 ? ` (${timedCount} pomiarów)` : ''}</div>
+        `;
+      }
+
       document.getElementById('settings-triggers-list').innerHTML = state.settings.triggers.map(t => `
         <div class="list-item">
           <span>${escapeHtml(t.label)}</span>
-          <button class="del-btn" onclick="deleteTrigger('${t.id}')">✕</button>
+          <button class="del-btn" aria-label="Usuń wyzwalacz ${escapeHtml(t.label)}" onclick="deleteTrigger('${t.id}')">✕</button>
         </div>
       `).join('');
 
@@ -2059,10 +2479,10 @@
         return `
           <div class="list-item">
             <div>
-              <div style="font-size:11px; color:var(--slate);">${escapeHtml(trig ? trig.label : 'Ogólny')}</div>
+              <div style="font-size:0.8rem; color:var(--slate);">${escapeHtml(trig ? trig.label : 'Ogólny')}</div>
               <div>${escapeHtml(s.label)}</div>
             </div>
-            <button class="del-btn" onclick="deleteSubstitute('${s.id}')">✕</button>
+            <button class="del-btn" aria-label="Usuń zamiennik" onclick="deleteSubstitute('${s.id}')">✕</button>
           </div>
         `;
       }).join('');
@@ -2078,9 +2498,11 @@
     }
 
     function saveUxSettings() {
+      state.settings.useTimer = document.getElementById('set-use-timer').checked;
       state.settings.autoCloseSheet = document.getElementById('set-autoclose').checked;
       state.settings.showCravingLevel = document.getElementById('set-show-craving').checked;
       saveState();
+      renderStart();
     }
 
     function saveNumericSettings() {
@@ -2091,7 +2513,19 @@
       if (perPack > 0) state.settings.cigsPerPack = perPack;
       if (defMin > 0) state.settings.minutesPerCig = defMin;
       saveState();
-      showToast('Zapisano ustawienia');
+      renderSettings();
+      showToast(`Zapisano · koszt 1 szt.: ${formatPLN(getAvgCostPerCig())}`);
+    }
+
+    function applySubstitutePreset(presetKey) {
+      const preset = SUBSTITUTE_PRESETS[presetKey];
+      if (!preset) return;
+      const name = presetKey === 'gentle' ? 'Łagodny (70+)' : 'Standardowy (AuDHD)';
+      if (!confirm(`Podmienić obecną listę zamienników SOS na zestaw „${name}”?`)) return;
+      state.settings.substitutes = structuredClone(preset);
+      saveState();
+      renderSettings();
+      showToast(`Załadowano zestaw: ${name}`);
     }
 
     function addTrigger() {
@@ -2109,6 +2543,8 @@
         showToast('Zostaw przynajmniej jeden wyzwalacz');
         return;
       }
+      const trig = state.settings.triggers.find(t => t.id === id);
+      if (!confirm(`Usunąć wyzwalacz „${trig ? trig.label : ''}”?`)) return;
       state.settings.triggers = state.settings.triggers.filter(t => t.id !== id);
       saveState();
       renderSettings();
@@ -2126,6 +2562,7 @@
     }
 
     function deleteSubstitute(id) {
+      if (!confirm('Usunąć ten zamiennik SOS?')) return;
       state.settings.substitutes = state.settings.substitutes.filter(s => s.id !== id);
       saveState();
       renderSettings();
@@ -2181,6 +2618,7 @@
           };
           saveState();
           applyTheme();
+          applyFontSize();
           renderStart();
           renderSettings();
           showToast(`Zaimportowano ${state.events.length} wpisów`);
@@ -2198,6 +2636,7 @@
       state = structuredClone(DEFAULT_STATE);
       saveState();
       applyTheme();
+      applyFontSize();
       renderStart();
       renderSettings();
       showToast('Dane wyczyszczone');
@@ -2218,6 +2657,7 @@
 
     /* ================= INIT & TICK ================= */
     applyTheme();
+    applyFontSize();
     renderStart();
     setInterval(() => {
       if (document.getElementById('view-start').classList.contains('active')) {
