@@ -1341,6 +1341,9 @@
           <span style="font-size: 0.94rem; color: var(--amber); font-weight: 600;">Trwa pomiar czasu palenia</span>
           <span id="measure-banner-clock" class="mono" style="font-size: 1.15rem; font-weight: 600; color: var(--amber);">00:00</span>
         </div>
+        <div id="measure-banner-warning" style="display:none; font-size: 0.86rem; color: var(--text); margin-top: 6px; line-height: 1.4;">
+          Minęło 7 minut pomiaru — zatrzymaj stoper, jeśli papieros jest już zgaszony.
+        </div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
           <button class="btn btn-amber" onclick="stopMeasureTimer()">Zgaś pomiar</button>
           <button class="btn" onclick="openMeasureModal()">Otwórz stoper</button>
@@ -1513,6 +1516,31 @@
               <button id="font-btn-large" class="tab-btn" onclick="setFontSize('large')">Duży</button>
               <button id="font-btn-xlarge" class="tab-btn" onclick="setFontSize('xlarge')">Bardzo duży</button>
             </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-top:0;">Sygnały dźwiękowe</div>
+          <div class="field" style="margin-bottom: 10px;">
+            <div id="sound-level-label" style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 500;">Głośność sygnałów</div>
+            <div class="tabs tabs-3" role="group" aria-labelledby="sound-level-label" style="margin-bottom: 0;">
+              <button id="sound-btn-off" type="button" class="tab-btn" aria-pressed="false" onclick="setSoundLevel('off')">Wyłączone</button>
+              <button id="sound-btn-gentle" type="button" class="tab-btn" aria-pressed="true" onclick="setSoundLevel('gentle')">Delikatne</button>
+              <button id="sound-btn-clear" type="button" class="tab-btn" aria-pressed="false" onclick="setSoundLevel('clear')">Wyraźne</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-full" style="margin-bottom: 10px;" onclick="previewCurrentSound()">
+            Posłuchaj próbki dźwięku
+          </button>
+          <div class="toggle-row" style="border-top:1px solid var(--border); padding-top:10px;">
+            <div>
+              <label for="set-breath-sound" style="font-size:0.96rem; font-weight:500; cursor:pointer; display:block; color:var(--text);">Dźwięk na wdech i wydech w SOS</label>
+              <div id="set-breath-sound-desc" class="muted" style="font-size:0.84rem;">Łagodny ton prowadzący rytm oddechu 4 s / 6 s po ręcznym uruchomieniu stopera SOS</div>
+            </div>
+            <label class="switch" for="set-breath-sound">
+              <input id="set-breath-sound" type="checkbox" aria-describedby="set-breath-sound-desc" onchange="setBreathSound(this.checked, true)" />
+              <span class="slider"></span>
+            </label>
           </div>
         </div>
 
@@ -1788,28 +1816,42 @@
           <div id="sos-sub-text" style="font-size: 1rem; font-weight: 500; line-height: 1.45;"></div>
           <div id="sos-sub-meta" class="sos-sub-meta"></div>
 
-          <!-- Calm static breathing phase counter (4s inhale / 6s exhale, no flashing) -->
+          <!-- Calm static breathing phase counter (4s inhale / 6s exhale, manual start) -->
           <div class="breath-guide" aria-live="off">
             <div>
               <div style="font-size: 0.78rem;" class="muted">Spokojny rytm oddechu (4 s / 6 s)</div>
-              <div id="sos-breath-phase" class="breath-phase">Wdech nosem</div>
+              <div id="sos-breath-phase" class="breath-phase">Gotowy (4 s wdech / 6 s wydech)</div>
             </div>
-            <span id="sos-breath-sec" class="breath-sec">4 s</span>
+            <span id="sos-breath-sec" class="breath-sec">—</span>
           </div>
+
+          <div class="toggle-row" style="margin-top: 8px; padding: 4px 0 2px;">
+            <label for="sos-breath-sound" style="font-size: 0.88rem; font-weight: 500; cursor: pointer; color: var(--text);">
+              Dźwięk na wdech i wydech
+            </label>
+            <label class="switch" for="sos-breath-sound">
+              <input id="sos-breath-sound" type="checkbox" onchange="setBreathSound(this.checked, true)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="row" style="margin-top: 10px;">
+            <span class="muted" style="font-size: 0.86rem;">Szczyt głodu mija po 3 minutach</span>
+            <span id="sos-timer-display" class="mono" style="font-size: 1.1rem; font-weight: 600;">03:00</span>
+          </div>
+          <div class="progress-track" style="margin: 8px 0 12px;">
+            <div id="sos-progress-fill" class="progress-fill"></div>
+          </div>
+
+          <button type="button" id="sos-timer-btn" class="btn btn-slate btn-full" onclick="toggleSosTimer()">
+            Start — włącz oddech i stoper (3 min)
+          </button>
         </div>
 
         <!-- Calm minute-by-minute ACT wave message (updated only on stage change) -->
         <div class="sos-wave-box">
-          <div id="sos-wave-stage" class="sos-wave-stage">Fala głodu · Minuta 1 z 3</div>
-          <div id="sos-wave-msg" class="sos-wave-msg" aria-live="polite">Zauważ ten impuls bez walki. Głód nikotynowy to tylko przejściowa fala w ciele — nie musisz za nią iść.</div>
-        </div>
-
-        <div class="row" style="margin-top: 10px;">
-          <span class="muted" style="font-size: 0.86rem;">Szczyt głodu mija po 3 minutach</span>
-          <span id="sos-timer-display" class="mono" style="font-size: 1.1rem; font-weight: 600;">03:00</span>
-        </div>
-        <div class="progress-track">
-          <div id="sos-progress-fill" class="progress-fill"></div>
+          <div id="sos-wave-stage" class="sos-wave-stage">Fala głodu · 3 minuty spokoju</div>
+          <div id="sos-wave-msg" class="sos-wave-msg" aria-live="polite">Wybierz powód powyżej i naciśnij Start, aby uruchomić 3-minutowy stoper oraz rytm oddechu 4 s / 6 s.</div>
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top: 14px;">
@@ -1874,9 +1916,10 @@
 
       <!-- Panel 2: Trwa pomiar -->
       <div id="measure-running-panel" style="display:none;">
+        <div id="measure-live-warning" class="measure-warning" role="status" aria-live="polite"></div>
         <div id="measure-live-clock" class="measure-clock">00:00</div>
         <div class="muted" style="font-size: 0.86rem; text-align: center; margin-bottom: 14px;">
-          Stoper liczy czas również po zablokowaniu ekranu.
+          Stoper liczy czas również po zablokowaniu ekranu. Po 7 minutach usłyszysz sygnał przypominający.
         </div>
         <div style="display:flex; flex-direction:column; gap:10px;">
           <button class="btn btn-amber btn-full" onclick="stopMeasureTimer()">Zgaś papierosa (Stop)</button>
@@ -1997,6 +2040,7 @@
     const SCHEMA_NAME = 'oddech-lab';
     const SCHEMA_VERSION = 2;
     const SAFEGUARD_LIMIT_SEC = 15 * 60;
+    const MEASURE_SAFEGUARD_SIGNAL_SEC = 7 * 60; // 7-minute audible safeguard reminder
     const SOS_DURATION_SEC = 180;
     const LAST_EVENT_VISIBILITY_MS = 2 * 60 * 1000; // 2 minutes
     const AUTO_CLOSE_DELAY_MS = 750;
@@ -2044,6 +2088,8 @@
       settings: {
         theme: 'graphite', // 'graphite' | 'paper'
         fontSize: 'normal', // 'normal' | 'large' | 'xlarge'
+        soundLevel: 'gentle', // 'off' | 'gentle' | 'clear'
+        breathSound: true,
         autoCloseSheet: true,
         showCravingLevel: true,
         phase: 'observation',
@@ -2207,7 +2253,8 @@
     let sosTimerInterval = null;
     let sosCompletedNotified = false;
     let sosLastWaveStageIdx = -1;
-    let sosWakeLock = null;
+    let sosLastBreathCycleKey = null;
+    let appWakeLock = null;
     let autoCloseTimeout = null;
 
     let pendingMeasureSec = null;
@@ -2387,6 +2434,228 @@
       }
     }
 
+    /* ================= WEB AUDIO SOUND ENGINE (AuDHD + 70+) ================= */
+    let audioCtx = null;
+
+    function getSoundLevel() {
+      const lvl = state && state.settings && state.settings.soundLevel;
+      return ['off', 'gentle', 'clear'].includes(lvl) ? lvl : 'gentle';
+    }
+
+    function isBreathSoundEnabled() {
+      return !(state && state.settings && state.settings.breathSound === false);
+    }
+
+    function getAudioContext() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) {
+        try { audioCtx = new Ctx(); } catch (_) { return null; }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function unlockAudioOnce() {
+      const ctx = getAudioContext();
+      if (ctx && ctx.state === 'running') {
+        window.removeEventListener('pointerdown', unlockAudioOnce, true);
+        window.removeEventListener('keydown', unlockAudioOnce, true);
+      }
+    }
+    window.addEventListener('pointerdown', unlockAudioOnce, true);
+    window.addEventListener('keydown', unlockAudioOnce, true);
+
+    function scheduleWarmTone(ctx, baseGain, freq, startOffset, duration, relGain = 1, opts = {}) {
+      const now = ctx.currentTime;
+      const t0 = now + Math.max(0, startOffset);
+      const dur = Math.max(0.05, duration);
+      const attack = Math.min(dur * 0.45, opts.attack || 0.014);
+      const peak = Math.max(0.0005, Math.min(0.75, baseGain * relGain));
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(opts.cutoff || 1800, t0);
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(peak, t0 + attack);
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+      const osc1 = ctx.createOscillator();
+      osc1.type = opts.wave || 'triangle';
+      osc1.frequency.setValueAtTime(freq, t0);
+      if (opts.endFreq) {
+        osc1.frequency.exponentialRampToValueAtTime(opts.endFreq, t0 + dur * 0.8);
+      }
+
+      // Subtle 2nd harmonic ensures warm low tones stay crisp on small phone speakers (70+)
+      const osc2 = ctx.createOscillator();
+      const harmGain = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq * 2, t0);
+      if (opts.endFreq) {
+        osc2.frequency.exponentialRampToValueAtTime(opts.endFreq * 2, t0 + dur * 0.8);
+      }
+      harmGain.gain.setValueAtTime(opts.harmonic ?? 0.16, t0);
+
+      osc1.connect(filter);
+      osc2.connect(harmGain);
+      harmGain.connect(filter);
+      filter.connect(env);
+      env.connect(ctx.destination);
+
+      osc1.start(t0);
+      osc2.start(t0);
+      osc1.stop(t0 + dur + 0.03);
+      osc2.stop(t0 + dur + 0.03);
+    }
+
+    function playSound(kind, opts = {}) {
+      const level = opts.forceLevel || getSoundLevel();
+      if (level === 'off') return;
+      if ((kind === 'breathIn' || kind === 'breathOut') && !opts.forceBreath && !isBreathSoundEnabled()) {
+        return;
+      }
+
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const baseGain = level === 'clear' ? 0.36 : 0.15;
+
+      try {
+        switch (kind) {
+          case 'smoked':
+            // Neutral, grounded wooden tap (no alarm or judgment)
+            scheduleWarmTone(ctx, baseGain, 392.00, 0.00, 0.14, 0.92, {
+              endFreq: 349.23, wave: 'triangle', cutoff: 1250, harmonic: 0.20
+            });
+            break;
+
+          case 'skipped':
+            // Warm ascending major third (C5 -> E5) — calm agency
+            scheduleWarmTone(ctx, baseGain, 523.25, 0.00, 0.20, 0.90, { wave: 'triangle', cutoff: 1900 });
+            scheduleWarmTone(ctx, baseGain, 659.25, 0.095, 0.30, 1.00, { wave: 'triangle', cutoff: 2000 });
+            break;
+
+          case 'tap':
+            // Soft tactile confirmation click for trigger/level chips
+            scheduleWarmTone(ctx, baseGain, 587.33, 0.00, 0.075, 0.62, {
+              wave: 'sine', cutoff: 1600, attack: 0.008, harmonic: 0.12
+            });
+            break;
+
+          case 'undo':
+            // Descending step (C5 -> G4) — action reverted
+            scheduleWarmTone(ctx, baseGain, 523.25, 0.00, 0.12, 0.82, { wave: 'triangle', cutoff: 1600 });
+            scheduleWarmTone(ctx, baseGain, 392.00, 0.085, 0.18, 0.82, { wave: 'triangle', cutoff: 1400 });
+            break;
+
+          case 'timerStart':
+            // Clear rising fourth (A4 -> D5)
+            scheduleWarmTone(ctx, baseGain, 440.00, 0.00, 0.12, 0.86, { wave: 'triangle', cutoff: 1800 });
+            scheduleWarmTone(ctx, baseGain, 587.33, 0.08, 0.20, 0.96, { wave: 'triangle', cutoff: 1950 });
+            break;
+
+          case 'timerStop':
+            // Settling falling fourth (D5 -> A4)
+            scheduleWarmTone(ctx, baseGain, 587.33, 0.00, 0.12, 0.86, { wave: 'triangle', cutoff: 1800 });
+            scheduleWarmTone(ctx, baseGain, 440.00, 0.085, 0.22, 0.96, { wave: 'triangle', cutoff: 1650 });
+            break;
+
+          case 'breathIn':
+            // Pillowy upward interval (G4 -> B4) for 4s inhale
+            scheduleWarmTone(ctx, baseGain, 392.00, 0.00, 0.44, 0.68, {
+              wave: 'sine', attack: 0.05, cutoff: 1400, harmonic: 0.14
+            });
+            scheduleWarmTone(ctx, baseGain, 493.88, 0.14, 0.56, 0.76, {
+              wave: 'sine', attack: 0.06, cutoff: 1500, harmonic: 0.14
+            });
+            break;
+
+          case 'breathOut':
+            // Pillowy downward release (A4 -> E4) for 6s exhale
+            scheduleWarmTone(ctx, baseGain, 440.00, 0.00, 0.46, 0.68, {
+              wave: 'sine', attack: 0.055, cutoff: 1350, harmonic: 0.15
+            });
+            scheduleWarmTone(ctx, baseGain, 329.63, 0.16, 0.72, 0.76, {
+              wave: 'sine', attack: 0.065, cutoff: 1200, harmonic: 0.22
+            });
+            break;
+
+          case 'sosComplete':
+            // Gentle singing-bowl triad (C5 -> E5 -> G5)
+            scheduleWarmTone(ctx, baseGain, 523.25, 0.00, 0.65, 0.90, { wave: 'sine', attack: 0.02, cutoff: 1900 });
+            scheduleWarmTone(ctx, baseGain, 659.25, 0.16, 0.65, 0.95, { wave: 'sine', attack: 0.02, cutoff: 2000 });
+            scheduleWarmTone(ctx, baseGain, 783.99, 0.32, 0.85, 1.02, { wave: 'sine', attack: 0.02, cutoff: 2100 });
+            break;
+
+          case 'delayComplete':
+            // Calm double chime (D5 -> G5 x2)
+            scheduleWarmTone(ctx, baseGain, 587.33, 0.00, 0.24, 0.92, { wave: 'triangle', cutoff: 1950 });
+            scheduleWarmTone(ctx, baseGain, 783.99, 0.13, 0.40, 1.00, { wave: 'triangle', cutoff: 2100 });
+            scheduleWarmTone(ctx, baseGain, 587.33, 0.56, 0.24, 0.92, { wave: 'triangle', cutoff: 1950 });
+            scheduleWarmTone(ctx, baseGain, 783.99, 0.69, 0.52, 1.05, { wave: 'triangle', cutoff: 2100 });
+            break;
+
+          case 'safeguard':
+            // Distinct 3-group warm reminder for the 7-minute stopwatch safeguard
+            scheduleWarmTone(ctx, baseGain, 783.99, 0.00, 0.18, 1.12, { wave: 'triangle', cutoff: 2100 });
+            scheduleWarmTone(ctx, baseGain, 587.33, 0.11, 0.24, 1.08, { wave: 'triangle', cutoff: 1950 });
+            scheduleWarmTone(ctx, baseGain, 783.99, 0.42, 0.18, 1.12, { wave: 'triangle', cutoff: 2100 });
+            scheduleWarmTone(ctx, baseGain, 587.33, 0.53, 0.24, 1.08, { wave: 'triangle', cutoff: 1950 });
+            scheduleWarmTone(ctx, baseGain, 783.99, 0.84, 0.18, 1.15, { wave: 'triangle', cutoff: 2100 });
+            scheduleWarmTone(ctx, baseGain, 880.00, 0.96, 0.44, 1.20, { wave: 'triangle', cutoff: 2200 });
+            break;
+        }
+      } catch (_) {}
+    }
+
+    function setSoundLevel(level) {
+      const normalized = ['off', 'gentle', 'clear'].includes(level) ? level : 'gentle';
+      state.settings.soundLevel = normalized;
+      saveState();
+      renderSettings();
+      syncBreathSoundControls();
+      if (normalized !== 'off') {
+        playSound('skipped');
+      }
+    }
+
+    function previewCurrentSound() {
+      if (getSoundLevel() === 'off') {
+        showToast('Dźwięki są wyłączone — wybierz Delikatne lub Wyraźne, aby odsłuchać');
+        return;
+      }
+      playSound('skipped');
+    }
+
+    function syncBreathSoundControls() {
+      const setCb = document.getElementById('set-breath-sound');
+      if (setCb) setCb.checked = isBreathSoundEnabled();
+      const sosCb = document.getElementById('sos-breath-sound');
+      if (sosCb) sosCb.checked = isBreathSoundEnabled() && getSoundLevel() !== 'off';
+    }
+
+    function setBreathSound(enabled, fromUser = false) {
+      const turnOn = !!enabled;
+      state.settings.breathSound = turnOn;
+      if (turnOn && getSoundLevel() === 'off') {
+        state.settings.soundLevel = 'gentle';
+        if (fromUser) showToast('Włączono delikatne dźwięki dla oddechu w SOS');
+      }
+      saveState();
+      syncBreathSoundControls();
+      if (document.getElementById('view-settings').classList.contains('active')) {
+        renderSettings();
+      }
+      if (fromUser && turnOn && !sosStartedAt) {
+        playSound('breathIn', { forceBreath: true });
+      }
+    }
+
     function hideToast() {
       const el = document.getElementById('toast');
       if (!el) return;
@@ -2502,6 +2771,7 @@
     /* ================= START ACTIONS ================= */
     function handleSmokedTap() {
       haptic(25);
+      playSound('smoked');
       const nowIso = new Date().toISOString();
       const avgSec = Math.round(getEffectiveAvgSmokeSeconds());
       const evt = createEvent({
@@ -2521,10 +2791,12 @@
     function openMeasureModal() {
       renderMeasureModal();
       document.getElementById('measure-modal').classList.add('open');
+      syncScreenWakeLock();
     }
 
     function closeMeasureModal() {
       document.getElementById('measure-modal').classList.remove('open');
+      syncScreenWakeLock();
     }
 
     function renderMeasureModal() {
@@ -2640,25 +2912,53 @@
     }
 
     function updateMeasureClockDisplay() {
-      if (!state.activeMeasure) return;
+      const liveWarn = document.getElementById('measure-live-warning');
+      const bannerWarn = document.getElementById('measure-banner-warning');
+      if (!state.activeMeasure) {
+        if (liveWarn) {
+          liveWarn.textContent = '';
+          liveWarn.classList.remove('visible');
+        }
+        if (bannerWarn) bannerWarn.style.display = 'none';
+        return;
+      }
       const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(state.activeMeasure.startedAt).getTime()) / 1000));
       const formatted = formatMMSS(elapsedSec);
       const modalClock = document.getElementById('measure-live-clock');
       const bannerClock = document.getElementById('measure-banner-clock');
       if (modalClock) modalClock.textContent = formatted;
       if (bannerClock) bannerClock.textContent = formatted;
+
+      const over7Min = elapsedSec >= MEASURE_SAFEGUARD_SIGNAL_SEC;
+      if (liveWarn) {
+        if (over7Min) {
+          liveWarn.textContent = 'Minęło 7 minut pomiaru. Jeśli papieros jest już zgaszony, dotknij „Zgaś papierosa (Stop)”.';
+          liveWarn.classList.add('visible');
+        } else {
+          liveWarn.textContent = '';
+          liveWarn.classList.remove('visible');
+        }
+      }
+      if (bannerWarn) {
+        bannerWarn.style.display = over7Min ? 'block' : 'none';
+      }
     }
 
     function startMeasureTimer() {
       haptic(25);
+      playSound('timerStart');
       pendingMeasureSec = null;
       pendingMeasureStartedAt = null;
       pendingMeasureEdited = false;
       pendingMeasureWarning = '';
-      state.activeMeasure = { startedAt: new Date().toISOString() };
+      state.activeMeasure = {
+        startedAt: new Date().toISOString(),
+        safeguard7mNotified: false
+      };
       saveState();
       renderMeasureModal();
       renderStart();
+      syncScreenWakeLock();
     }
 
     function stopMeasureTimer() {
@@ -2670,17 +2970,22 @@
       haptic(25);
       const elapsedSec = Math.max(1, Math.round(elapsedMs / 1000));
       if (elapsedSec > SAFEGUARD_LIMIT_SEC) {
+        playSound('safeguard');
         openSafeguardModal(elapsedSec);
+        syncScreenWakeLock();
         return;
       }
 
+      playSound('timerStop');
       pendingMeasureSec = elapsedSec;
       pendingMeasureStartedAt = state.activeMeasure.startedAt;
       pendingMeasureEdited = false;
 
-      // Soft outlier check: > 10 min or > 2x current real average
+      // Soft outlier check: >= 7 min safeguard threshold (unless consistent with user's high real average) or > 2x real average
       const realAvg = getRealAvgSmokeSeconds();
-      if (realAvg !== null && elapsedSec > Math.max(10 * 60, realAvg * 2)) {
+      if (elapsedSec >= MEASURE_SAFEGUARD_SIGNAL_SEC && (realAvg === null || elapsedSec > Math.max(MEASURE_SAFEGUARD_SIGNAL_SEC, realAvg * 1.5))) {
+        pendingMeasureWarning = `Pomiar przekroczył 7 minut (${formatMMSS(elapsedSec)}). Jeśli stoper działał chwilę po zgaszeniu, popraw czas poniżej — domyślnie nie uwzględniamy go w średniej.`;
+      } else if (realAvg !== null && elapsedSec > Math.max(10 * 60, realAvg * 2)) {
         pendingMeasureWarning = `Zmierzony czas (${formatMMSS(elapsedSec)}) jest znacznie dłuższy niż Twoja średnia (${formatMMSS(realAvg)}). Jeśli stoper działał za długo, popraw czas poniżej — domyślnie nie uwzględniamy go w średniej.`;
       } else {
         pendingMeasureWarning = '';
@@ -2688,17 +2993,21 @@
 
       state.activeMeasure = null;
       saveState();
+      syncScreenWakeLock();
       renderStart();
       openMeasureModal();
     }
 
     function cancelMeasureTimer() {
+      haptic(15);
+      playSound('undo');
       state.activeMeasure = null;
       pendingMeasureSec = null;
       pendingMeasureStartedAt = null;
       pendingMeasureEdited = false;
       pendingMeasureWarning = '';
       saveState();
+      syncScreenWakeLock();
       renderMeasureModal();
       renderStart();
     }
@@ -2744,6 +3053,8 @@
       pendingMeasureStartedAt = null;
       pendingMeasureEdited = false;
       pendingMeasureWarning = '';
+      haptic(20);
+      playSound(addToSmoked ? 'smoked' : 'tap');
       saveState();
       closeMeasureModal();
       renderStart();
@@ -2798,16 +3109,20 @@
       }
 
       if (choice === 'cancel' || choice === null) {
+        playSound('undo');
         pendingMeasureSec = null;
         pendingMeasureStartedAt = null;
         pendingMeasureEdited = false;
         pendingMeasureWarning = '';
         saveState();
+        syncScreenWakeLock();
         renderStart();
         showToast('Odrzucono przekroczony pomiar');
         return;
       }
 
+      playSound('smoked');
+      syncScreenWakeLock();
       let durationSeconds = null;
       let durationSource = 'none';
       let toastMsg = 'Zapisano papierosa (bez czasu, bez zmiany średniej)';
@@ -2840,6 +3155,7 @@
 
     function handleSkippedTap(extra = {}) {
       haptic(20);
+      playSound('skipped');
       const evt = createEvent({
         type: 'skipped',
         triggerId: extra.triggerId || null,
@@ -2857,6 +3173,8 @@
 
     function undoLastEvent() {
       if (state.events.length === 0) return;
+      haptic(15);
+      playSound('undo');
       const removed = state.events.pop();
       if (state.activeSmoke && state.activeSmoke.eventId === removed.id) {
         state.activeSmoke = null;
@@ -2999,6 +3317,7 @@
 
     function selectEventTrigger(triggerId) {
       haptic(12);
+      playSound('tap');
       const evt = state.events.find(e => e.id === currentEditingEventId);
       if (!evt) return;
       const wasSelected = evt.triggerId === triggerId;
@@ -3029,6 +3348,7 @@
 
     function selectCravingLevel(lvl) {
       haptic(12);
+      playSound('tap');
       const evt = state.events.find(e => e.id === currentEditingEventId);
       if (!evt) return;
       evt.cravingLevel = (evt.cravingLevel === lvl) ? null : lvl;
@@ -3046,44 +3366,80 @@
     }
 
     /* ================= SOS & DELAY ================= */
-    async function requestSosWakeLock() {
-      if (!('wakeLock' in navigator)) return;
-      try {
-        if (!sosWakeLock) {
-          sosWakeLock = await navigator.wakeLock.request('screen');
-          sosWakeLock.addEventListener('release', () => { sosWakeLock = null; });
-        }
-      } catch (_) {}
+    function shouldHoldWakeLock() {
+      const sosModalEl = document.getElementById('sos-modal');
+      const sosPanelEl = document.getElementById('sos-panel');
+      const sosRunning =
+        sosModalEl && sosModalEl.classList.contains('open') &&
+        sosPanelEl && sosPanelEl.style.display !== 'none' &&
+        sosStartedAt !== null &&
+        !sosCompletedNotified;
+
+      const measureModalEl = document.getElementById('measure-modal');
+      const measureOpenRunning =
+        measureModalEl && measureModalEl.classList.contains('open') &&
+        !!state.activeMeasure;
+
+      return !!(sosRunning || measureOpenRunning);
     }
 
-    function releaseSosWakeLock() {
-      if (sosWakeLock) {
-        try { sosWakeLock.release(); } catch (_) {}
-        sosWakeLock = null;
+    async function syncScreenWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      if (shouldHoldWakeLock() && document.visibilityState === 'visible') {
+        if (!appWakeLock) {
+          try {
+            appWakeLock = await navigator.wakeLock.request('screen');
+            appWakeLock.addEventListener('release', () => { appWakeLock = null; });
+          } catch (_) {}
+        }
+      } else if (appWakeLock) {
+        try { await appWakeLock.release(); } catch (_) {}
+        appWakeLock = null;
       }
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' &&
-          document.getElementById('sos-modal').classList.contains('open') &&
-          document.getElementById('sos-panel').style.display !== 'none') {
-        requestSosWakeLock();
+      if (document.visibilityState === 'visible') {
+        syncScreenWakeLock();
+        checkBackgroundTimers();
       }
     });
 
+    function resetSosTimerUI() {
+      const timerEl = document.getElementById('sos-timer-display');
+      const fillEl = document.getElementById('sos-progress-fill');
+      const phaseEl = document.getElementById('sos-breath-phase');
+      const secEl = document.getElementById('sos-breath-sec');
+      const stageEl = document.getElementById('sos-wave-stage');
+      const msgEl = document.getElementById('sos-wave-msg');
+      const btnEl = document.getElementById('sos-timer-btn');
+
+      if (timerEl) timerEl.textContent = formatMMSS(SOS_DURATION_SEC);
+      if (fillEl) fillEl.style.width = '0%';
+      if (phaseEl) phaseEl.textContent = 'Gotowy (4 s wdech / 6 s wydech)';
+      if (secEl) secEl.textContent = '—';
+      if (stageEl) stageEl.textContent = 'Fala głodu · 3 minuty spokoju';
+      if (msgEl) {
+        msgEl.textContent = 'Wybierz powód powyżej i naciśnij Start, aby uruchomić 3-minutowy stoper oraz rytm oddechu 4 s / 6 s.';
+      }
+      if (btnEl) {
+        btnEl.textContent = 'Start — włącz oddech i stoper (3 min)';
+        btnEl.className = 'btn btn-slate btn-full';
+      }
+      syncBreathSoundControls();
+    }
+
     function openSosModal(tab = 'sos') {
+      stopSosTimer(true);
       document.getElementById('sos-modal').classList.add('open');
       switchSosTab(tab);
-      if (tab === 'sos') startSosTimer();
     }
 
     function closeSosModal() {
       document.getElementById('sos-modal').classList.remove('open');
       const helplineDetails = document.getElementById('sos-helpline-details');
       if (helplineDetails) helplineDetails.open = false;
-      clearInterval(sosTimerInterval);
-      sosTimerInterval = null;
-      releaseSosWakeLock();
+      stopSosTimer(true);
     }
 
     function switchSosTab(tab) {
@@ -3093,10 +3449,11 @@
       document.getElementById('delay-panel').style.display = tab === 'delay' ? 'block' : 'none';
       if (tab === 'sos') {
         renderSosTriggers();
-        requestSosWakeLock();
-        if (!sosStartedAt) startSosTimer();
+        syncBreathSoundControls();
+        if (!sosStartedAt) resetSosTimerUI();
+        syncScreenWakeLock();
       } else {
-        releaseSosWakeLock();
+        stopSosTimer(true);
       }
     }
 
@@ -3193,15 +3550,52 @@
       renderCurrentSubstitute();
     }
 
+    function toggleSosTimer() {
+      if (sosStartedAt !== null && !sosCompletedNotified) {
+        stopSosTimer(false);
+      } else {
+        startSosTimer();
+      }
+    }
+
     function startSosTimer() {
+      haptic(20);
       sosStartedAt = Date.now();
       sosCompletedNotified = false;
       sosLastWaveStageIdx = -1;
-      renderSosTriggers();
-      requestSosWakeLock();
+      sosLastBreathCycleKey = null;
+
+      const btnEl = document.getElementById('sos-timer-btn');
+      if (btnEl) {
+        btnEl.textContent = 'Zatrzymaj stoper i oddech';
+        btnEl.className = 'btn btn-full';
+      }
+
+      if (!isBreathSoundEnabled()) {
+        playSound('timerStart');
+      }
+
+      syncScreenWakeLock();
       updateSosProgress();
       clearInterval(sosTimerInterval);
-      sosTimerInterval = setInterval(updateSosProgress, 500);
+      sosTimerInterval = setInterval(updateSosProgress, 150);
+    }
+
+    function stopSosTimer(silent = false) {
+      const wasRunning = sosStartedAt !== null;
+      clearInterval(sosTimerInterval);
+      sosTimerInterval = null;
+      sosStartedAt = null;
+      sosCompletedNotified = false;
+      sosLastWaveStageIdx = -1;
+      sosLastBreathCycleKey = null;
+
+      if (!silent && wasRunning) {
+        haptic(15);
+        playSound('timerStop');
+      }
+      resetSosTimerUI();
+      syncScreenWakeLock();
     }
 
     function updateSosProgress() {
@@ -3209,7 +3603,7 @@
       const elapsed = (Date.now() - sosStartedAt) / 1000;
       const remaining = Math.max(0, SOS_DURATION_SEC - elapsed);
       const pct = Math.min(100, (elapsed / SOS_DURATION_SEC) * 100);
-      document.getElementById('sos-timer-display').textContent = formatMMSS(remaining);
+      document.getElementById('sos-timer-display').textContent = formatMMSS(Math.ceil(remaining));
       document.getElementById('sos-progress-fill').style.width = `${pct}%`;
 
       // Minute-by-minute calm wave stage (updated only when stage index changes)
@@ -3223,32 +3617,46 @@
         if (msgEl && stageObj) msgEl.textContent = stageObj.msg;
       }
 
-      // Calm static breathing guide: 4s inhale / 6s exhale (10s cycle)
+      // Calm static breathing guide: 4s inhale / 6s exhale (10s cycle) + inhale/exhale audio cues
       const phaseEl = document.getElementById('sos-breath-phase');
       const secEl = document.getElementById('sos-breath-sec');
+      if (remaining <= 0) {
+        if (phaseEl) phaseEl.textContent = '3 minuty minęły';
+        if (secEl) secEl.textContent = '✓';
+        const btnEl = document.getElementById('sos-timer-btn');
+        if (btnEl) {
+          btnEl.textContent = 'Powtórz oddech i stoper (3 min)';
+          btnEl.className = 'btn btn-slate btn-full';
+        }
+        clearInterval(sosTimerInterval);
+        sosTimerInterval = null;
+        if (!sosCompletedNotified) {
+          sosCompletedNotified = true;
+          playSound('sosComplete');
+          haptic([30, 80, 30]);
+          showToast('Minęły 3 minuty — szczyt głodu opada');
+          syncScreenWakeLock();
+        }
+        return;
+      }
+
+      const cycleIdx = Math.floor(elapsed / 10);
+      const cycleSec = Math.floor(elapsed) % 10;
+      const isInhale = cycleSec < 4;
       if (phaseEl && secEl) {
-        if (remaining <= 0) {
-          phaseEl.textContent = '3 minuty minęły';
-          secEl.textContent = '✓';
+        if (isInhale) {
+          phaseEl.textContent = 'Wdech nosem';
+          secEl.textContent = `${4 - cycleSec} s`;
         } else {
-          const cycleSec = Math.floor(elapsed) % 10;
-          if (cycleSec < 4) {
-            phaseEl.textContent = 'Wdech nosem';
-            secEl.textContent = `${4 - cycleSec} s`;
-          } else {
-            phaseEl.textContent = 'Wolny wydech';
-            secEl.textContent = `${10 - cycleSec} s`;
-          }
+          phaseEl.textContent = 'Wolny wydech';
+          secEl.textContent = `${10 - cycleSec} s`;
         }
       }
 
-      if (remaining <= 0) {
-        clearInterval(sosTimerInterval);
-        if (!sosCompletedNotified) {
-          sosCompletedNotified = true;
-          haptic([30, 80, 30]);
-          showToast('Minęły 3 minuty — szczyt głodu opada');
-        }
+      const cycleKey = `${cycleIdx}_${isInhale ? 'in' : 'out'}`;
+      if (cycleKey !== sosLastBreathCycleKey) {
+        sosLastBreathCycleKey = cycleKey;
+        playSound(isInhale ? 'breathIn' : 'breathOut');
       }
     }
 
@@ -3267,6 +3675,8 @@
         });
         showToast('Ominięto po SOS');
       } else {
+        haptic(25);
+        playSound('smoked');
         const nowIso = new Date().toISOString();
         const avgSec = Math.round(getEffectiveAvgSmokeSeconds());
         const evt = createEvent({
@@ -3287,11 +3697,14 @@
     }
 
     function startDelay(minutes) {
+      haptic(20);
+      playSound('timerStart');
       const now = Date.now();
       state.activeDelay = {
         startedAt: new Date(now).toISOString(),
         targetAt: new Date(now + minutes * 60 * 1000).toISOString(),
-        durationMinutes: minutes
+        durationMinutes: minutes,
+        notified: false
       };
       saveState();
       closeSosModal();
@@ -3308,6 +3721,8 @@
       if (outcome === 'skipped') {
         handleSkippedTap({ delayMinutes: elapsedMin });
       } else {
+        haptic(25);
+        playSound('smoked');
         const nowIso = new Date().toISOString();
         const avgSec = Math.round(getEffectiveAvgSmokeSeconds());
         const evt = createEvent({
@@ -3326,6 +3741,8 @@
     }
 
     function cancelDelay() {
+      haptic(15);
+      playSound('undo');
       state.activeDelay = null;
       saveState();
       renderStart();
@@ -4978,6 +5395,17 @@
       document.getElementById('font-btn-large').classList.toggle('active', fs === 'large');
       document.getElementById('font-btn-xlarge').classList.toggle('active', fs === 'xlarge');
 
+      const snd = getSoundLevel();
+      ['off', 'gentle', 'clear'].forEach(lvl => {
+        const btn = document.getElementById(`sound-btn-${lvl}`);
+        if (btn) {
+          const isSelected = snd === lvl;
+          btn.classList.toggle('active', isSelected);
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        }
+      });
+      syncBreathSoundControls();
+
       const isObs = state.settings.phase === 'observation';
       document.getElementById('phase-btn-obs').classList.toggle('active', isObs);
       document.getElementById('phase-btn-quit').classList.toggle('active', !isObs);
@@ -5037,9 +5465,10 @@
 
       // Podglądy aktualnego stanu na głównym menu Ustawień
       const fsLabels = { normal: 'Normalny', large: 'Duży', xlarge: 'Bardzo duży' };
+      const sndLabels = { off: 'Dźwięk: wył.', gentle: 'Dźwięk: delikatny', clear: 'Dźwięk: wyraźny' };
       const subApp = document.getElementById('settings-sub-appearance');
       if (subApp) {
-        subApp.textContent = `${isPaper ? 'Ciepły papier' : 'Grafit'} · ${fsLabels[fs] || 'Normalny'}${state.settings.autoCloseSheet ? ' · Auto-zamykanie' : ''}`;
+        subApp.textContent = `${isPaper ? 'Ciepły papier' : 'Grafit'} · ${fsLabels[fs] || 'Normalny'} · ${sndLabels[snd] || 'Dźwięk: delikatny'}`;
       }
       const subParams = document.getElementById('settings-sub-params');
       if (subParams) {
@@ -5680,18 +6109,43 @@
     }
 
     /* ================= INIT & TICK ================= */
-    applyTheme();
-    applyFontSize();
-    renderStart();
-    initStoragePersistence();
-    setInterval(() => {
+    function checkBackgroundTimers() {
+      if (state.activeMeasure) {
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(state.activeMeasure.startedAt).getTime()) / 1000));
+        if (elapsedSec >= MEASURE_SAFEGUARD_SIGNAL_SEC && !state.activeMeasure.safeguard7mNotified) {
+          state.activeMeasure.safeguard7mNotified = true;
+          saveState();
+          playSound('safeguard');
+          haptic([40, 100, 40, 100, 40]);
+          showToast('Minęło 7 minut pomiaru — zatrzymaj stoper, jeśli papieros już zgasł');
+        }
+        if (document.getElementById('measure-modal').classList.contains('open')) {
+          updateMeasureClockDisplay();
+        }
+      }
+
+      if (state.activeDelay) {
+        const remSec = Math.floor((new Date(state.activeDelay.targetAt).getTime() - Date.now()) / 1000);
+        if (remSec <= 0 && !state.activeDelay.notified) {
+          state.activeDelay.notified = true;
+          saveState();
+          playSound('delayComplete');
+          haptic([30, 80, 30]);
+          showToast('Czas odroczenia minął — możesz spokojnie podjąć decyzję');
+        }
+      }
+
       if (document.getElementById('view-start').classList.contains('active')) {
         renderStart();
       }
-      if (state.activeMeasure && document.getElementById('measure-modal').classList.contains('open')) {
-        updateMeasureClockDisplay();
-      }
-    }, 1000);
+    }
+
+    applyTheme();
+    applyFontSize();
+    syncBreathSoundControls();
+    renderStart();
+    initStoragePersistence();
+    setInterval(checkBackgroundTimers, 1000);
   </script>
 </body>
 </html>
