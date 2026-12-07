@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="graphite">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta id="meta-theme-color" name="theme-color" content="#121315" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Oddech Lab" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Oddech Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root,
+    [data-theme="graphite"] {
+      --bg: #121315;
+      --surface: #1b1d21;
+      --surface-2: #24272d;
+      --border: #2e323a;
+      --text: #e6e8ec;
+      --text-muted: #939aa6;
+      --nav-bg: rgba(18, 19, 21, 0.96);
+
+      --sage: #6ba386;
+      --sage-bg: rgba(107, 163, 134, 0.14);
+      --sage-border: rgba(107, 163, 134, 0.35);
+
+      --amber: #c48f5a;
+      --amber-bg: rgba(196, 143, 90, 0.14);
+      --amber-border: rgba(196, 143, 90, 0.38);
+      --amber-active-bg: #292119;
+
+      --slate: #7e96b8;
+      --slate-bg: rgba(126, 150, 184, 0.14);
+      --slate-border: rgba(126, 150, 184, 0.35);
+
+      --chart-bar-muted: #4a5568;
+      --backdrop: rgba(0, 0, 0, 0.65);
+    }
+
+    [data-theme="paper"] {
+      --bg: #f2efe9;
+      --surface: #e8e3d9;
+      --surface-2: #ded8cc;
+      --border: #cec6b8;
+      --text: #1d1f23;
+      --text-muted: #5d6169;
+      --nav-bg: rgba(242, 239, 233, 0.96);
+
+      --sage: #2f6f51;
+      --sage-bg: rgba(47, 111, 81, 0.12);
+      --sage-border: rgba(47, 111, 81, 0.35);
+
+      --amber: #9c5d24;
+      --amber-bg: rgba(156, 93, 36, 0.12);
+      --amber-border: rgba(156, 93, 36, 0.38);
+      --amber-active-bg: #ebd9c5;
+
+      --slate: #3d5c82;
+      --slate-bg: rgba(61, 92, 130, 0.12);
+      --slate-border: rgba(61, 92, 130, 0.35);
+
+      --chart-bar-muted: #a69f92;
+      --backdrop: rgba(29, 31, 35, 0.48);
+    }
+
+    :root {
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-sans: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Azeret Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --nav-height: 66px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100%;
+      overscroll-behavior-y: none;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 16px);
+    }
+
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 12px) + 14px) 16px 16px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .muted { color: var(--text-muted); }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 20px 0 10px;
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .pill.obs { color: var(--slate); background: var(--slate-bg); border-color: var(--slate-border); }
+    .pill.quit { color: var(--sage); background: var(--sage-bg); border-color: var(--sage-border); }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Slimmed-down typographic status bar (Progressive Disclosure) */
+    .top-header {
+      margin-bottom: 14px;
+    }
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .status-strip .sep {
+      color: var(--border);
+      margin: 0 6px;
+    }
+
+    /* Active Delay Banner */
+    .delay-banner {
+      display: none;
+      background: var(--slate-bg);
+      border: 1px solid var(--slate-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .delay-banner.visible { display: block; }
+    .delay-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+    /* Main Action Buttons — Monochrome with crisp 4px left accent */
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .big-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      border-radius: var(--radius);
+      padding: 24px 20px 24px 24px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      transition: transform 0.08s ease, opacity 0.25s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .big-btn::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--border);
+    }
+    .big-btn:active { transform: scale(0.985); }
+
+    .big-btn .btn-title {
+      font-size: 20px;
+      font-weight: 600;
+      display: block;
+      letter-spacing: -0.01em;
+    }
+    .big-btn .btn-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 3px;
+    }
+    .big-btn .btn-count {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 600;
+      padding-left: 12px;
+    }
+
+    .btn-smoked::before { background: var(--amber); }
+    .btn-smoked .btn-count { color: var(--amber); }
+
+    .btn-skipped::before { background: var(--sage); }
+    .btn-skipped .btn-count { color: var(--sage); }
+
+    .btn-sos {
+      margin-top: 4px;
+      padding: 18px 20px 18px 24px;
+      background: var(--surface);
+    }
+    .btn-sos::before { background: var(--slate); }
+    .btn-sos .btn-title { font-size: 16px; color: var(--text); }
+
+    /* Focus Mode while smoking */
+    .btn-smoked.active-timer {
+      background: var(--amber-active-bg);
+      border-color: var(--amber);
+    }
+    .btn-smoked.active-timer .btn-title {
+      color: var(--amber);
+    }
+    .focus-dimmed {
+      opacity: 0.26;
+      filter: saturate(0.4);
+    }
+    .focus-dimmed:active {
+      opacity: 0.6;
+    }
+
+    /* Subtle Last Event Bar (auto-hides after 2 minutes) */
+    .last-event-bar {
+      margin-top: 18px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .last-event-bar.visible { display: flex; }
+
+    /* Generic buttons */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-sage { background: var(--sage-bg); border-color: var(--sage-border); color: var(--sage); }
+    .btn-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+    .btn-slate { background: var(--slate-bg); border-color: var(--slate-border); color: var(--slate); }
+    .btn-full { width: 100%; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 40;
+    }
+    .nav-inner {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 8px;
+    }
+    .nav-btn.active { color: var(--text); font-weight: 500; }
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Overlays & Bottom Sheets */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .backdrop.open { display: flex; }
+    .backdrop.center { align-items: center; padding: 16px; }
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(env(safe-area-inset-bottom, 12px) + 18px);
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      margin: 0 auto 14px;
+    }
+
+    /* Trigger Chips Grid */
+    .chip-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .chip {
+      padding: 13px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.25;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .chip.selected {
+      background: var(--slate-bg);
+      border-color: var(--slate);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Craving level */
+    .level-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+    .level-btn {
+      padding: 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .level-btn.selected {
+      border-color: var(--amber);
+      background: var(--amber-bg);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 9px;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface-2); color: var(--text); }
+
+    .range-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    /* SOS Progress */
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--sage);
+      transition: width 0.5s linear;
+    }
+    .substitute-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin: 12px 0;
+    }
+
+    /* Charts & Stats */
+    .stats-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stats-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .stat-card .label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-card .val { font-family: var(--font-mono); font-size: 17px; font-weight: 600; }
+    .stat-card .sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .hbar-row { margin-bottom: 10px; }
+    .hbar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .hbar-track { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+    .hbar-fill { height: 100%; border-radius: 99px; background: var(--slate); }
+    .hbar-fill.amber { background: var(--amber); }
+    .hbar-fill.sage { background: var(--sage); }
+
+    .chart-svg { width: 100%; height: auto; display: block; }
+
+    .simple-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .simple-table th, .simple-table td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .simple-table th {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    /* Form inputs & toggle in Settings */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+    .input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 10px 12px;
+    }
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider {
+      background: var(--sage-bg);
+      border-color: var(--sage);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+      background: var(--sage);
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 12px) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-container">
+    <!-- ================= VIEW 1: START ================= -->
+    <section id="view-start" class="view active">
+      <div class="top-header row">
+        <div style="font-weight: 600; font-size: 17px; letter-spacing: -0.01em;">Oddech Lab</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="phase-pill" class="pill obs">Faza 0: Obserwacja</span>
+          <button id="theme-quick-btn" class="icon-btn" title="Przełącz motyw Dzień/Noc" onclick="toggleTheme()"></button>
+        </div>
+      </div>
+
+      <!-- Quiet single-line typographic status strip -->
+      <div class="status-strip">
+        <div>
+          <span class="muted">Ostatni:</span>
+          <span id="since-last" class="mono" style="font-weight:600; margin-left:4px;">--:--</span>
+        </div>
+        <div class="mono">
+          <span class="muted" style="font-family:var(--font-sans); font-size:12px; margin-right:6px;">Dziś</span>
+          <span id="today-smoked-mini" style="color:var(--amber); font-weight:600;">0</span>
+          <span class="sep">/</span>
+          <span id="today-skipped-mini" style="color:var(--sage); font-weight:600;">0</span>
+        </div>
+      </div>
+
+      <!-- Active Delay Banner -->
+      <div id="delay-banner" class="delay-banner">
+        <div class="row">
+          <span style="font-size: 13px; color: var(--slate); font-weight: 500;">Opóźniacz aktywny</span>
+          <span id="delay-countdown" class="mono" style="font-size: 16px; font-weight: 600;">15:00</span>
+        </div>
+        <div id="delay-subtext" style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+          Możesz zdecydować spokojnie, gdy minie czas.
+        </div>
+        <div class="delay-actions">
+          <button class="btn btn-sage btn-sm" style="flex:1" onclick="resolveDelay('skipped')">Ominąłem</button>
+          <button class="btn btn-amber btn-sm" style="flex:1" onclick="resolveDelay('smoked')">Jednak zapaliłem</button>
+          <button class="btn btn-sm" onclick="cancelDelay()">Anuluj</button>
+        </div>
+      </div>
+
+      <!-- Main Action Buttons -->
+      <div class="action-stack">
+        <button id="btn-smoked" class="big-btn btn-smoked" onclick="handleSmokedTap()">
+          <div>
+            <span id="btn-smoked-title" class="btn-title">Zapaliłem</span>
+            <span id="btn-smoked-sub" class="btn-sub">Zapisuje od razu i włącza stoper</span>
+          </div>
+          <span id="btn-smoked-right" class="btn-count">0</span>
+        </button>
+
+        <button id="btn-skipped" class="big-btn btn-skipped" onclick="handleSkippedTap()">
+          <div>
+            <span class="btn-title">Ominąłem</span>
+            <span class="btn-sub">Przetrwałem pokusę bez zapalenia</span>
+          </div>
+          <span id="btn-skipped-right" class="btn-count">0</span>
+        </button>
+
+        <button id="btn-sos" class="big-btn btn-sos" onclick="openSosModal('sos')">
+          <div>
+            <span class="btn-title">Mam głód (SOS / Opóźnij)</span>
+            <span class="btn-sub">3 minuty spokoju albo odroczenie decyzji</span>
+          </div>
+          <span class="mono" style="color: var(--slate); font-size: 14px;">3 min →</span>
+        </button>
+      </div>
+
+      <!-- Subtle Last Event Bar (visible only for 2 minutes after event) -->
+      <div id="last-event-bar" class="last-event-bar">
+        <span id="last-event-text">Ostatni wpis...</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" onclick="editLastEvent()">Tag</button>
+          <button class="btn btn-sm" onclick="undoLastEvent()">Cofnij</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: LABORATORIUM ================= -->
+    <section id="view-lab" class="view">
+      <div class="row" style="margin-bottom: 12px;">
+        <div style="font-weight: 600; font-size: 17px;">Laboratorium</div>
+        <span id="lab-phase-pill" class="pill obs">Faza 0</span>
+      </div>
+
+      <div class="range-tabs">
+        <button class="tab-btn active" data-range="7" onclick="setLabRange(7)">7 dni</button>
+        <button class="tab-btn" data-range="30" onclick="setLabRange(30)">30 dni</button>
+        <button class="tab-btn" data-range="all" onclick="setLabRange('all')">Wszystko</button>
+      </div>
+
+      <div id="lab-content"></div>
+    </section>
+
+    <!-- ================= VIEW 3: USTAWIENIA ================= -->
+    <section id="view-settings" class="view">
+      <div style="font-weight: 600; font-size: 17px; margin-bottom: 14px;">Ustawienia i Dane</div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Wygląd (Dzień / Noc)</div>
+        <div class="tabs" style="margin-bottom: 8px;">
+          <button id="theme-btn-graphite" class="tab-btn" onclick="setTheme('graphite')">Grafit (Noc)</button>
+          <button id="theme-btn-paper" class="tab-btn" onclick="setTheme('paper')">Ciepły papier (Dzień)</button>
+        </div>
+        <div class="muted" style="font-size: 12px;">
+          Ciepły papier zapewnia wysoką czytelność na zewnątrz w słońcu bez oślepiającej bieli.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Aktywny tryb pracy</div>
+        <div class="tabs" style="margin-bottom: 8px;">
+          <button id="phase-btn-obs" class="tab-btn" onclick="setPhase('observation')">Faza 0: Obserwacja</button>
+          <button id="phase-btn-quit" class="tab-btn" onclick="setPhase('quitting')">Faza 1: Rzucanie</button>
+        </div>
+        <div id="phase-desc" class="muted" style="font-size: 12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Uproszczenie obsługi</div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:14px;">Auto-zamykanie po wyborze tagu</div>
+            <div class="muted" style="font-size:12px;">1 kliknięcie wyzwalacza od razu zamyka szufladę</div>
+          </div>
+          <label class="switch">
+            <input id="set-autoclose" type="checkbox" onchange="saveUxSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row" style="margin-top:8px; border-top:1px solid var(--border); padding-top:10px;">
+          <div>
+            <div style="font-size:14px;">Pytaj o siłę głodu (1–3)</div>
+            <div class="muted" style="font-size:12px;">Wyłącz, jeśli wolisz tylko kafelki wyzwalaczy</div>
+          </div>
+          <label class="switch">
+            <input id="set-show-craving" type="checkbox" onchange="saveUxSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Parametry bazowe</div>
+        <div class="stats-grid-3" style="margin-bottom:0;">
+          <div class="field" style="margin:0;">
+            <label>Cena paczki (zł)</label>
+            <input id="set-price" type="number" step="0.5" min="1" class="input mono" onchange="saveNumericSettings()" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Sztuk w paczce</label>
+            <input id="set-per-pack" type="number" step="1" min="1" class="input mono" onchange="saveNumericSettings()" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Domyślny czas (m)</label>
+            <input id="set-default-min" type="number" step="0.5" min="1" class="input mono" onchange="saveNumericSettings()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Wyzwalacze (tagi)</div>
+        <div id="settings-triggers-list"></div>
+        <div class="row" style="margin-top:10px;">
+          <input id="new-trigger-input" type="text" class="input" placeholder="Nowy wyzwalacz..." />
+          <button class="btn btn-slate" onclick="addTrigger()">Dodaj</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Zamienniki SOS</div>
+        <div id="settings-subs-list"></div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+          <select id="new-sub-trigger"></select>
+          <div class="row">
+            <input id="new-sub-input" type="text" class="input" placeholder="Nowa czynność zastępcza..." />
+            <button class="btn btn-sage" onclick="addSubstitute()">Dodaj</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Kopia zapasowa i eksport</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button class="btn" onclick="exportJSON()">Eksport JSON</button>
+          <button class="btn" onclick="exportCSV()">Eksport CSV</button>
+        </div>
+        <label class="btn btn-full" style="margin-bottom:10px;">
+          Importuj kopię JSON
+          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </label>
+        <button class="btn btn-full" style="color: var(--amber); border-color: var(--amber-border);" onclick="resetAllData()">
+          Wyczyść wszystkie dane
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= BOTTOM NAV ================= -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-view="start" onclick="switchView('start')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <span>Start</span>
+      </button>
+      <button class="nav-btn" data-view="lab" onclick="switchView('lab')">
+        <svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-3"/></svg>
+        <span>Wykresy</span>
+      </button>
+      <button class="nav-btn" data-view="settings" onclick="switchView('settings')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ustawienia</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= BOTTOM SHEET: KONTEKST ================= -->
+  <div id="context-sheet" class="backdrop" onclick="if(event.target===this) closeContextSheet()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row" style="margin-bottom: 4px;">
+        <div id="sheet-title" style="font-weight: 600; font-size: 16px;">Zapisano</div>
+        <span class="muted" style="font-size: 12px;">Opcjonalne</span>
+      </div>
+
+      <!-- Optional Craving Level (placed above triggers so auto-close on trigger tap works seamlessly) -->
+      <div id="sheet-craving-section">
+        <div class="muted" style="font-size: 12px; margin-top: 8px;">Siła głodu / impulsu</div>
+        <div class="level-row">
+          <button class="level-btn" data-lvl="1" onclick="selectCravingLevel(1)">1 · Lekki</button>
+          <button class="level-btn" data-lvl="2" onclick="selectCravingLevel(2)">2 · Średni</button>
+          <button class="level-btn" data-lvl="3" onclick="selectCravingLevel(3)">3 · Silny</button>
+        </div>
+      </div>
+
+      <div id="sheet-question" class="muted" style="font-size: 13px; margin-top: 4px;">Co wywołało chęć zapalenia?</div>
+      <div id="sheet-triggers" class="chip-grid"></div>
+
+      <button id="sheet-done-btn" class="btn btn-slate btn-full" onclick="closeContextSheet()">Gotowe</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SOS / OPÓŹNIACZ ================= -->
+  <div id="sos-modal" class="backdrop center" onclick="if(event.target===this) closeSosModal()">
+    <div class="modal-box">
+      <div class="row" style="margin-bottom: 12px;">
+        <div style="font-weight: 600; font-size: 16px;">Wsparcie w głodzie</div>
+        <button class="del-btn" onclick="closeSosModal()">✕</button>
+      </div>
+
+      <div class="tabs">
+        <button id="sos-tab-btn" class="tab-btn active" onclick="switchSosTab('sos')">SOS · 3 minuty</button>
+        <button id="delay-tab-btn" class="tab-btn" onclick="switchSosTab('delay')">Opóźnij decyzję</button>
+      </div>
+
+      <div id="sos-panel">
+        <div class="muted" style="font-size: 12px; margin-bottom: 6px;">Co wywołuje ten impuls?</div>
+        <div id="sos-trigger-chips" class="chip-grid" style="margin-top: 6px; margin-bottom: 12px;"></div>
+
+        <div class="substitute-box">
+          <div class="row" style="margin-bottom: 6px;">
+            <span class="muted" style="font-size: 11px; text-transform: uppercase;">Propozycja sensoryczna</span>
+            <button class="btn btn-sm" onclick="cycleSubstitute()">Inna</button>
+          </div>
+          <div id="sos-sub-text" style="font-size: 15px; font-weight: 500;"></div>
+          <div class="muted" style="font-size: 12px; margin-top: 8px;">
+            Rytm oddechu: spokojny wdech (4 s) → długi, wolny wydech (6 s).
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 10px;">
+          <span class="muted" style="font-size: 12px;">Szczyt głodu mija po 3 minutach</span>
+          <span id="sos-timer-display" class="mono" style="font-size: 15px; font-weight: 600;">03:00</span>
+        </div>
+        <div class="progress-track">
+          <div id="sos-progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top: 14px;">
+          <button class="btn btn-sage" onclick="finishSos('skipped')">Udało się ominąć</button>
+          <button class="btn btn-amber" onclick="finishSos('smoked')">Jednak zapaliłem</button>
+        </div>
+      </div>
+
+      <div id="delay-panel" style="display:none;">
+        <div class="muted" style="font-size: 13px; margin-bottom: 14px;">
+          Nie musisz sobie zakazywać. Odrocz decyzję o kilka minut — gdy czas minie, zdecydujesz bez presji.
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-bottom: 12px;">
+          <button class="btn btn-slate" onclick="startDelay(10)">10 min</button>
+          <button class="btn btn-slate" onclick="startDelay(15)">15 min</button>
+          <button class="btn btn-slate" onclick="startDelay(30)">30 min</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BEZPIECZNIK STOPERA (>15 MIN) ================= -->
+  <div id="safeguard-modal" class="backdrop center">
+    <div class="modal-box">
+      <div style="font-weight: 600; font-size: 16px; margin-bottom: 6px;">Stoper działał dłużej niż 15 minut</div>
+      <div id="safeguard-desc" class="muted" style="font-size: 13px; margin-bottom: 14px;">
+        Prawdopodobnie telefon trafił do kieszeni po zgaszeniu. Wybierz, jak zapisać czas tego papierosa:
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button id="sg-avg-btn" class="btn btn-sage btn-full" onclick="resolveSafeguard('avg')">
+          Użyj mojej średniej (5:00)
+        </button>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
+          <button class="btn" onclick="resolveSafeguard(180)">3 min</button>
+          <button class="btn" onclick="resolveSafeguard(300)">5 min</button>
+          <button class="btn" onclick="resolveSafeguard(420)">7 min</button>
+        </div>
+        <button class="btn btn-full muted" onclick="resolveSafeguard(null)">
+          Zapisz bez czasu (sama sztuka)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'oddech_lab_v1';
+    const SAFEGUARD_LIMIT_SEC = 15 * 60;
+    const SOS_DURATION_SEC = 180;
+    const LAST_EVENT_VISIBILITY_MS = 2 * 60 * 1000; // 2 minutes
+
+    const DEFAULT_STATE = {
+      settings: {
+        theme: 'graphite', // 'graphite' | 'paper'
+        autoCloseSheet: true,
+        showCravingLevel: true,
+        phase: 'observation',
+        phaseChangedAt: new Date().toISOString(),
+        packPrice: 22.0,
+        cigsPerPack: 20,
+        minutesPerCig: 5.0,
+        triggers: [
+          { id: 'transition', label: 'Przejście między zadaniami' },
+          { id: 'overstim', label: 'Przebodźcowanie' },
+          { id: 'boredom', label: 'Nuda / brak dopaminy' },
+          { id: 'stress', label: 'Stres / napięcie' },
+          { id: 'habit', label: 'Kawa / posiłek / nawyk' },
+          { id: 'social', label: 'Sytuacja społeczna' }
+        ],
+        substitutes: [
+          { id: 'sub_1', triggerId: 'overstim', label: 'Wyjdź na zewnątrz na 3–5 min bez telefonu i zrób 6 wolnych wydechów.' },
+          { id: 'sub_2', triggerId: 'overstim', label: 'Załóż słuchawki z wyciszeniem lub zamknij oczy w cichym miejscu na 3 min.' },
+          { id: 'sub_3', triggerId: 'boredom', label: 'Wypij szklankę zimnej wody albo weź bardzo ostrą miętę / imbir.' },
+          { id: 'sub_4', triggerId: 'boredom', label: 'Zrób 15 przysiadów lub energicznie rozciągnij barki i dłonie.' },
+          { id: 'sub_5', triggerId: 'transition', label: 'Wstań, przejdź się po pomieszczeniu i nazwij na głos kolejne zadanie.' },
+          { id: 'sub_6', triggerId: 'habit', label: 'Weź wykałaczkę miętową, słomkę albo przedmiot sensoryczny do dłoni.' },
+          { id: 'sub_7', triggerId: 'stress', label: 'Rozluźnij szczękę i opuść barki; 5 głębokich wydechów jak przy wypuszczaniu dymu.' },
+          { id: 'sub_8', triggerId: 'social', label: 'Trzymaj w dłoni kubek z napojem lub wyjdź na chwilę złapać dystans.' }
+        ]
+      },
+      activeSmoke: null,
+      activeDelay: null,
+      events: []
+    };
+
+    let state = loadState();
+    let currentEditingEventId = null;
+    let labRange = 7;
+
+    let sosStartedAt = null;
+    let sosSelectedTrigger = 'overstim';
+    let sosSubIndex = 0;
+    let sosTimerInterval = null;
+    let autoCloseTimeout = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          settings: {
+            ...structuredClone(DEFAULT_STATE.settings),
+            ...(parsed.settings || {})
+          }
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTheme() {
+      const theme = state.settings.theme === 'paper' ? 'paper' : 'graphite';
+      document.documentElement.setAttribute('data-theme', theme);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', theme === 'paper' ? '#f2efe9' : '#121315');
+
+      const btn = document.getElementById('theme-quick-btn');
+      if (btn) {
+        btn.innerHTML = theme === 'graphite'
+          ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
+          : '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      }
+    }
+
+    function setTheme(theme) {
+      state.settings.theme = theme;
+      saveState();
+      applyTheme();
+      renderSettings();
+      showToast(theme === 'paper' ? 'Motyw: Ciepły papier (Dzień)' : 'Motyw: Grafit (Noc)');
+    }
+
+    function toggleTheme() {
+      haptic(12);
+      setTheme(state.settings.theme === 'paper' ? 'graphite' : 'paper');
+    }
+
+    function haptic(ms = 20) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (_) {}
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function genId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function isSameLocalDay(isoA, dateB = new Date()) {
+      const a = new Date(isoA);
+      return a.getFullYear() === dateB.getFullYear() &&
+             a.getMonth() === dateB.getMonth() &&
+             a.getDate() === dateB.getDate();
+    }
+
+    function formatMMSS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function formatDurationHuman(totalSec) {
+      const s = Math.max(0, Math.round(totalSec));
+      if (s < 60) return `${s} s`;
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      if (h > 0) return `${h} g ${m} min`;
+      if (rem === 0) return `${m} min`;
+      return `${m} min ${rem} s`;
+    }
+
+    function getRealAvgSmokeSeconds() {
+      const timed = state.events.filter(e => e.type === 'smoked' && e.durationSource === 'timer' && typeof e.durationSeconds === 'number' && e.durationSeconds > 0);
+      if (timed.length === 0) return null;
+      return timed.reduce((acc, e) => acc + e.durationSeconds, 0) / timed.length;
+    }
+
+    function getEffectiveAvgSmokeSeconds() {
+      const real = getRealAvgSmokeSeconds();
+      return real !== null ? real : (state.settings.minutesPerCig * 60);
+    }
+
+    /* ================= NAVIGATION ================= */
+    function switchView(viewName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${viewName}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === viewName);
+      });
+      if (viewName === 'start') renderStart();
+      if (viewName === 'lab') renderLab();
+      if (viewName === 'settings') renderSettings();
+    }
+
+    /* ================= START ACTIONS ================= */
+    function handleSmokedTap() {
+      haptic(25);
+      if (state.activeSmoke) {
+        stopActiveSmoke();
+        return;
+      }
+
+      const nowIso = new Date().toISOString();
+      const evt = {
+        id: genId('evt'),
+        timestamp: nowIso,
+        endedAt: null,
+        durationSeconds: null,
+        durationSource: null,
+        phase: state.settings.phase,
+        type: 'smoked',
+        triggerId: null,
+        cravingLevel: null,
+        sosUsed: false,
+        substituteId: null,
+        delayMinutes: 0
+      };
+      state.events.push(evt);
+      state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
+      saveState();
+      renderStart();
+      openContextSheet(evt.id);
+    }
+
+    function stopActiveSmoke() {
+      if (!state.activeSmoke) return;
+      const startedMs = new Date(state.activeSmoke.startedAt).getTime();
+      const elapsedSec = Math.max(1, Math.round((Date.now() - startedMs) / 1000));
+
+      if (elapsedSec > SAFEGUARD_LIMIT_SEC) {
+        openSafeguardModal(elapsedSec);
+        return;
+      }
+
+      const evt = state.events.find(e => e.id === state.activeSmoke.eventId);
+      if (evt) {
+        evt.endedAt = new Date().toISOString();
+        evt.durationSeconds = elapsedSec;
+        evt.durationSource = 'timer';
+      }
+      state.activeSmoke = null;
+      saveState();
+      renderStart();
+      showToast(`Zgaszono · czas: ${formatDurationHuman(elapsedSec)}`);
+    }
+
+    function openSafeguardModal(elapsedSec) {
+      const avgSec = getEffectiveAvgSmokeSeconds();
+      document.getElementById('safeguard-desc').textContent =
+        `Stoper wskazał ${formatDurationHuman(elapsedSec)}. Wybierz, jak zapisać czas tego papierosa, żeby nie zaburzyć średniej:`;
+      document.getElementById('sg-avg-btn').textContent =
+        `Użyj mojej średniej (${formatMMSS(avgSec)})`;
+      document.getElementById('safeguard-modal').classList.add('open');
+    }
+
+    function resolveSafeguard(choice) {
+      if (!state.activeSmoke) return;
+      const evt = state.events.find(e => e.id === state.activeSmoke.eventId);
+      if (evt) {
+        evt.endedAt = new Date().toISOString();
+        if (choice === 'avg') {
+          evt.durationSeconds = Math.round(getEffectiveAvgSmokeSeconds());
+          evt.durationSource = 'estimated';
+        } else if (typeof choice === 'number') {
+          evt.durationSeconds = choice;
+          evt.durationSource = 'estimated';
+        } else {
+          evt.durationSeconds = null;
+          evt.durationSource = null;
+        }
+      }
+      state.activeSmoke = null;
+      saveState();
+      document.getElementById('safeguard-modal').classList.remove('open');
+      renderStart();
+      showToast('Zapisano czas bezpiecznie');
+    }
+
+    function handleSkippedTap(extra = {}) {
+      haptic(20);
+      const evt = {
+        id: genId('evt'),
+        timestamp: new Date().toISOString(),
+        endedAt: null,
+        durationSeconds: null,
+        durationSource: null,
+        phase: state.settings.phase,
+        type: 'skipped',
+        triggerId: extra.triggerId || null,
+        cravingLevel: null,
+        sosUsed: !!extra.sosUsed,
+        substituteId: extra.substituteId || null,
+        delayMinutes: extra.delayMinutes || 0
+      };
+      state.events.push(evt);
+      saveState();
+      renderStart();
+      if (!extra.skipSheet) {
+        openContextSheet(evt.id);
+      }
+    }
+
+    function undoLastEvent() {
+      if (state.events.length === 0) return;
+      const removed = state.events.pop();
+      if (state.activeSmoke && state.activeSmoke.eventId === removed.id) {
+        state.activeSmoke = null;
+      }
+      saveState();
+      renderStart();
+      showToast('Cofnięto ostatni wpis');
+    }
+
+    function editLastEvent() {
+      if (state.events.length === 0) return;
+      const last = state.events[state.events.length - 1];
+      openContextSheet(last.id, true);
+    }
+
+    /* ================= CONTEXT SHEET ================= */
+    function openContextSheet(eventId, isEdit = false) {
+      clearTimeout(autoCloseTimeout);
+      currentEditingEventId = eventId;
+      const evt = state.events.find(e => e.id === eventId);
+      if (!evt) return;
+
+      const isSmoked = evt.type === 'smoked';
+      document.getElementById('sheet-title').textContent = isEdit
+        ? (isSmoked ? 'Edytuj: Zapaliłem' : 'Edytuj: Ominąłem')
+        : (isSmoked ? 'Zapisano: Zapaliłem' : 'Zapisano: Ominąłem');
+
+      // Clear, unambiguous prompt depending on action type
+      document.getElementById('sheet-question').textContent = isSmoked
+        ? 'Co wywołało chęć zapalenia?'
+        : 'Jaką pokusę właśnie ominąłeś?';
+
+      const cravingSec = document.getElementById('sheet-craving-section');
+      cravingSec.style.display = state.settings.showCravingLevel ? 'block' : 'none';
+
+      const grid = document.getElementById('sheet-triggers');
+      grid.innerHTML = state.settings.triggers.map(t => `
+        <button class="chip ${evt.triggerId === t.id ? 'selected' : ''}" onclick="selectEventTrigger('${t.id}')">
+          ${escapeHtml(t.label)}
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.level-btn').forEach(b => {
+        b.classList.toggle('selected', Number(b.dataset.lvl) === evt.cravingLevel);
+      });
+
+      document.getElementById('sheet-done-btn').textContent = state.settings.autoCloseSheet ? 'Pomiń / Zamknij' : 'Gotowe';
+      document.getElementById('context-sheet').classList.add('open');
+    }
+
+    function selectEventTrigger(triggerId) {
+      haptic(12);
+      const evt = state.events.find(e => e.id === currentEditingEventId);
+      if (!evt) return;
+      const wasSelected = evt.triggerId === triggerId;
+      evt.triggerId = wasSelected ? null : triggerId;
+      saveState();
+
+      // Update visual selection immediately
+      document.querySelectorAll('#sheet-triggers .chip').forEach(el => {
+        el.classList.remove('selected');
+      });
+      if (!wasSelected) {
+        const idx = state.settings.triggers.findIndex(t => t.id === triggerId);
+        const chips = document.querySelectorAll('#sheet-triggers .chip');
+        if (chips[idx]) chips[idx].classList.add('selected');
+      }
+      renderStart();
+
+      if (state.settings.autoCloseSheet && !wasSelected) {
+        clearTimeout(autoCloseTimeout);
+        autoCloseTimeout = setTimeout(() => {
+          closeContextSheet();
+        }, 280);
+      }
+    }
+
+    function selectCravingLevel(lvl) {
+      haptic(12);
+      const evt = state.events.find(e => e.id === currentEditingEventId);
+      if (!evt) return;
+      evt.cravingLevel = (evt.cravingLevel === lvl) ? null : lvl;
+      saveState();
+      document.querySelectorAll('.level-btn').forEach(b => {
+        b.classList.toggle('selected', Number(b.dataset.lvl) === evt.cravingLevel);
+      });
+    }
+
+    function closeContextSheet() {
+      clearTimeout(autoCloseTimeout);
+      document.getElementById('context-sheet').classList.remove('open');
+      currentEditingEventId = null;
+    }
+
+    /* ================= SOS & DELAY ================= */
+    function openSosModal(tab = 'sos') {
+      document.getElementById('sos-modal').classList.add('open');
+      switchSosTab(tab);
+      if (tab === 'sos') startSosTimer();
+    }
+
+    function closeSosModal() {
+      document.getElementById('sos-modal').classList.remove('open');
+      clearInterval(sosTimerInterval);
+      sosTimerInterval = null;
+    }
+
+    function switchSosTab(tab) {
+      document.getElementById('sos-tab-btn').classList.toggle('active', tab === 'sos');
+      document.getElementById('delay-tab-btn').classList.toggle('active', tab === 'delay');
+      document.getElementById('sos-panel').style.display = tab === 'sos' ? 'block' : 'none';
+      document.getElementById('delay-panel').style.display = tab === 'delay' ? 'block' : 'none';
+      if (tab === 'sos') {
+        renderSosTriggers();
+        if (!sosStartedAt) startSosTimer();
+      }
+    }
+
+    function renderSosTriggers() {
+      const container = document.getElementById('sos-trigger-chips');
+      const triggers = state.settings.triggers.slice(0, 6);
+      if (!triggers.some(t => t.id === sosSelectedTrigger) && triggers.length > 0) {
+        sosSelectedTrigger = triggers[0].id;
+      }
+      container.innerHTML = triggers.map(t => `
+        <button class="chip ${sosSelectedTrigger === t.id ? 'selected' : ''}" onclick="selectSosTrigger('${t.id}')">
+          ${escapeHtml(t.label)}
+        </button>
+      `).join('');
+      renderCurrentSubstitute();
+    }
+
+    function selectSosTrigger(id) {
+      sosSelectedTrigger = id;
+      sosSubIndex = 0;
+      renderSosTriggers();
+    }
+
+    function getMatchingSubstitutes() {
+      const matched = state.settings.substitutes.filter(s => s.triggerId === sosSelectedTrigger);
+      return matched.length > 0 ? matched : state.settings.substitutes;
+    }
+
+    function renderCurrentSubstitute() {
+      const list = getMatchingSubstitutes();
+      const box = document.getElementById('sos-sub-text');
+      if (list.length === 0) {
+        box.textContent = 'Weź 5 spokojnych oddechów i napij się wody.';
+        return;
+      }
+      box.textContent = list[sosSubIndex % list.length].label;
+    }
+
+    function cycleSubstitute() {
+      sosSubIndex++;
+      renderCurrentSubstitute();
+    }
+
+    function startSosTimer() {
+      sosStartedAt = Date.now();
+      renderSosTriggers();
+      updateSosProgress();
+      clearInterval(sosTimerInterval);
+      sosTimerInterval = setInterval(updateSosProgress, 500);
+    }
+
+    function updateSosProgress() {
+      if (!sosStartedAt) return;
+      const elapsed = (Date.now() - sosStartedAt) / 1000;
+      const remaining = Math.max(0, SOS_DURATION_SEC - elapsed);
+      const pct = Math.min(100, (elapsed / SOS_DURATION_SEC) * 100);
+      document.getElementById('sos-timer-display').textContent = formatMMSS(remaining);
+      document.getElementById('sos-progress-fill').style.width = `${pct}%`;
+      if (remaining <= 0) clearInterval(sosTimerInterval);
+    }
+
+    function finishSos(outcome) {
+      const list = getMatchingSubstitutes();
+      const currentSub = list.length > 0 ? list[sosSubIndex % list.length] : null;
+      closeSosModal();
+      sosStartedAt = null;
+
+      if (outcome === 'skipped') {
+        handleSkippedTap({
+          triggerId: sosSelectedTrigger,
+          sosUsed: true,
+          substituteId: currentSub ? currentSub.id : null,
+          skipSheet: true
+        });
+        showToast('Ominięto po SOS');
+      } else {
+        const nowIso = new Date().toISOString();
+        const evt = {
+          id: genId('evt'),
+          timestamp: nowIso,
+          endedAt: null,
+          durationSeconds: null,
+          durationSource: null,
+          phase: state.settings.phase,
+          type: 'smoked',
+          triggerId: sosSelectedTrigger,
+          cravingLevel: null,
+          sosUsed: true,
+          substituteId: currentSub ? currentSub.id : null,
+          delayMinutes: 0
+        };
+        state.events.push(evt);
+        state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
+        saveState();
+        renderStart();
+        showToast('Zapisano · stoper uruchomiony');
+      }
+    }
+
+    function startDelay(minutes) {
+      const now = Date.now();
+      state.activeDelay = {
+        startedAt: new Date(now).toISOString(),
+        targetAt: new Date(now + minutes * 60 * 1000).toISOString(),
+        durationMinutes: minutes
+      };
+      saveState();
+      closeSosModal();
+      renderStart();
+      showToast(`Opóźniacz ustawiony na ${minutes} min`);
+    }
+
+    function resolveDelay(outcome) {
+      if (!state.activeDelay) return;
+      const elapsedMin = Math.max(1, Math.round((Date.now() - new Date(state.activeDelay.startedAt).getTime()) / 60000));
+      state.activeDelay = null;
+      saveState();
+
+      if (outcome === 'skipped') {
+        handleSkippedTap({ delayMinutes: elapsedMin });
+      } else {
+        const nowIso = new Date().toISOString();
+        const evt = {
+          id: genId('evt'),
+          timestamp: nowIso,
+          endedAt: null,
+          durationSeconds: null,
+          durationSource: null,
+          phase: state.settings.phase,
+          type: 'smoked',
+          triggerId: null,
+          cravingLevel: null,
+          sosUsed: false,
+          substituteId: null,
+          delayMinutes: elapsedMin
+        };
+        state.events.push(evt);
+        state.activeSmoke = { eventId: evt.id, startedAt: nowIso };
+        saveState();
+        renderStart();
+        openContextSheet(evt.id);
+      }
+    }
+
+    function cancelDelay() {
+      state.activeDelay = null;
+      saveState();
+      renderStart();
+    }
+
+    /* ================= RENDER START ================= */
+    function renderStart() {
+      const isObs = state.settings.phase === 'observation';
+      const pill = document.getElementById('phase-pill');
+      pill.textContent = isObs ? 'Faza 0: Obserwacja' : 'Faza 1: Rzucanie';
+      pill.className = `pill ${isObs ? 'obs' : 'quit'}`;
+
+      const todayEvents = state.events.filter(e => isSameLocalDay(e.timestamp));
+      const todaySmoked = todayEvents.filter(e => e.type === 'smoked').length;
+      const todaySkipped = todayEvents.filter(e => e.type === 'skipped').length;
+
+      document.getElementById('today-smoked-mini').textContent = todaySmoked;
+      document.getElementById('today-skipped-mini').textContent = todaySkipped;
+      document.getElementById('btn-skipped-right').textContent = todaySkipped;
+
+      // Active smoke button + Focus Mode dimming
+      const btnSmoked = document.getElementById('btn-smoked');
+      const btnSkipped = document.getElementById('btn-skipped');
+      const btnSos = document.getElementById('btn-sos');
+      const titleEl = document.getElementById('btn-smoked-title');
+      const subEl = document.getElementById('btn-smoked-sub');
+      const rightEl = document.getElementById('btn-smoked-right');
+
+      if (state.activeSmoke) {
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(state.activeSmoke.startedAt).getTime()) / 1000));
+        btnSmoked.classList.add('active-timer');
+        btnSkipped.classList.add('focus-dimmed');
+        btnSos.classList.add('focus-dimmed');
+        titleEl.textContent = 'Palę teraz · Zgaś';
+        subEl.textContent = elapsedSec > SAFEGUARD_LIMIT_SEC
+          ? 'Ponad 15 min — kliknij, aby bezpiecznie zamknąć'
+          : 'Kliknij ponownie, gdy zgasisz papierosa';
+        rightEl.textContent = formatMMSS(elapsedSec);
+      } else {
+        btnSmoked.classList.remove('active-timer');
+        btnSkipped.classList.remove('focus-dimmed');
+        btnSos.classList.remove('focus-dimmed');
+        titleEl.textContent = 'Zapaliłem';
+        subEl.textContent = 'Zapisuje od razu i włącza stoper';
+        rightEl.textContent = todaySmoked;
+      }
+
+      // Time since last smoked
+      const smokedEvents = state.events.filter(e => e.type === 'smoked');
+      const sinceEl = document.getElementById('since-last');
+      if (smokedEvents.length === 0) {
+        sinceEl.textContent = '--:--';
+      } else if (state.activeSmoke) {
+        sinceEl.textContent = 'Teraz';
+      } else {
+        const last = smokedEvents[smokedEvents.length - 1];
+        const refTime = new Date(last.endedAt || last.timestamp).getTime();
+        const diffSec = Math.max(0, Math.floor((Date.now() - refTime) / 1000));
+        const h = Math.floor(diffSec / 3600);
+        const m = Math.floor((diffSec % 3600) / 60);
+        sinceEl.textContent = h > 0 ? `${h}g ${String(m).padStart(2,'0')}m temu` : `${m} min temu`;
+      }
+
+      // Active delay banner
+      const delayBanner = document.getElementById('delay-banner');
+      if (state.activeDelay) {
+        delayBanner.classList.add('visible');
+        const remSec = Math.floor((new Date(state.activeDelay.targetAt).getTime() - Date.now()) / 1000);
+        const cd = document.getElementById('delay-countdown');
+        const st = document.getElementById('delay-subtext');
+        if (remSec > 0) {
+          cd.textContent = formatMMSS(remSec);
+          st.textContent = 'Możesz zdecydować spokojnie, gdy minie czas.';
+        } else {
+          cd.textContent = '00:00';
+          st.textContent = 'Czas zwłoki minął. Wybierz spokojnie kolejną akcję.';
+        }
+      } else {
+        delayBanner.classList.remove('visible');
+      }
+
+      // Progressive Disclosure: Last event bar visible only within 2 minutes of event
+      const lastBar = document.getElementById('last-event-bar');
+      if (state.events.length > 0) {
+        const last = state.events[state.events.length - 1];
+        const refTs = new Date(last.endedAt || last.timestamp).getTime();
+        const ageMs = Date.now() - refTs;
+        if (ageMs <= LAST_EVENT_VISIBILITY_MS || (state.activeSmoke && state.activeSmoke.eventId === last.id)) {
+          const t = new Date(last.timestamp);
+          const hm = `${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+          const trig = state.settings.triggers.find(x => x.id === last.triggerId);
+          const typeLabel = last.type === 'smoked' ? 'Zapaliłem' : 'Ominąłem';
+          const durPart = last.durationSeconds ? ` · ${formatMMSS(last.durationSeconds)}` : '';
+          const trigPart = trig ? ` · ${trig.label}` : '';
+          document.getElementById('last-event-text').textContent = `${hm} ${typeLabel}${durPart}${trigPart}`;
+          lastBar.classList.add('visible');
+        } else {
+          lastBar.classList.remove('visible');
+        }
+      } else {
+        lastBar.classList.remove('visible');
+      }
+    }
+
+    /* ================= LABORATORIUM (CHARTS) ================= */
+    function setLabRange(r) {
+      labRange = r;
+      document.querySelectorAll('.range-tabs .tab-btn').forEach(b => {
+        b.classList.toggle('active', String(b.dataset.range) === String(r));
+      });
+      renderLab();
+    }
+
+    function getFilteredEvents() {
+      if (labRange === 'all') return state.events;
+      const cutoff = Date.now() - labRange * 24 * 3600 * 1000;
+      return state.events.filter(e => new Date(e.timestamp).getTime() >= cutoff);
+    }
+
+    function calcAverageIntervalMinutes(smokedList) {
+      if (smokedList.length < 2) return null;
+      const sorted = [...smokedList].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      const gaps = [];
+      for (let i = 1; i < sorted.length; i++) {
+        const diffMin = (new Date(sorted[i].timestamp) - new Date(sorted[i - 1].timestamp)) / 60000;
+        if (diffMin > 0 && diffMin <= 480) gaps.push(diffMin);
+      }
+      if (gaps.length === 0) return null;
+      return gaps.reduce((a, b) => a + b, 0) / gaps.length;
+    }
+
+    function renderLab() {
+      const isObs = state.settings.phase === 'observation';
+      const pill = document.getElementById('lab-phase-pill');
+      pill.textContent = isObs ? 'Faza 0: Obserwacja' : 'Faza 1: Rzucanie';
+      pill.className = `pill ${isObs ? 'obs' : 'quit'}`;
+
+      const events = getFilteredEvents();
+      const smoked = events.filter(e => e.type === 'smoked');
+      const skipped = events.filter(e => e.type === 'skipped');
+      const container = document.getElementById('lab-content');
+
+      if (state.events.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="text-align:center; padding:28px 16px;">
+            <div style="font-weight:500; margin-bottom:6px;">Brak danych do analizy</div>
+            <div class="muted" style="font-size:13px;">Zarejestruj pierwsze zdarzenia na ekranie Start, aby zobaczyć wzorce, średni czas palenia i wykresy.</div>
+          </div>`;
+        return;
+      }
+
+      const realAvgSec = getRealAvgSmokeSeconds();
+      const effAvgSec = getEffectiveAvgSmokeSeconds();
+      const timedCount = state.events.filter(e => e.type === 'smoked' && e.durationSource === 'timer').length;
+
+      const todaySmokedDur = state.events
+        .filter(e => e.type === 'smoked' && isSameLocalDay(e.timestamp))
+        .reduce((acc, e) => acc + (e.durationSeconds || effAvgSec), 0);
+
+      const rangeSmokedDur = smoked.reduce((acc, e) => acc + (e.durationSeconds || effAvgSec), 0);
+
+      let html = '';
+
+      if (!isObs) {
+        const allSkipped = state.events.filter(e => e.type === 'skipped').length;
+        const winRate = (smoked.length + skipped.length) > 0
+          ? Math.round((skipped.length / (smoked.length + skipped.length)) * 100)
+          : 0;
+        const pricePerCig = state.settings.packPrice / Math.max(1, state.settings.cigsPerPack);
+        const moneySaved = allSkipped * pricePerCig;
+        const timeSavedSec = allSkipped * effAvgSec;
+
+        html += `
+          <div class="section-title" style="margin-top:4px;">Bilans sprawczości (bez zerowania)</div>
+          <div class="stats-grid-2">
+            <div class="stat-card">
+              <div class="label">Wygrane decyzje (okres)</div>
+              <div class="val" style="color:var(--sage)">${winRate}%</div>
+              <div class="sub">${skipped.length} ominiętych / ${smoked.length} zapalonych</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Łącznie ominięte</div>
+              <div class="val" style="color:var(--sage)">${allSkipped} szt.</div>
+              <div class="sub">od początku zapisów</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Zaoszczędzone</div>
+              <div class="val">${moneySaved.toFixed(1)} zł</div>
+              <div class="sub">${pricePerCig.toFixed(2)} zł / szt.</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Odzyskany czas</div>
+              <div class="val">${formatDurationHuman(timeSavedSec)}</div>
+              <div class="sub">wg ${realAvgSec ? 'realnej średniej' : 'domyślnego czasu'}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (isObs) {
+        const uniqueDays = new Set(smoked.map(e => new Date(e.timestamp).toDateString())).size || 1;
+        const avgPerDay = (smoked.length / uniqueDays).toFixed(1);
+        const avgGap = calcAverageIntervalMinutes(smoked);
+
+        html += `
+          <div class="section-title" style="margin-top:4px;">Profil bazowy (Tryb Badacza)</div>
+          <div class="stats-grid-2">
+            <div class="stat-card">
+              <div class="label">Średnia dzienna</div>
+              <div class="val" style="color:var(--amber)">${avgPerDay} szt.</div>
+              <div class="sub">w aktywnych dniach (${uniqueDays})</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Średni odstęp</div>
+              <div class="val">${avgGap ? Math.round(avgGap) + ' min' : '—'}</div>
+              <div class="sub">między papierosami w dzień</div>
+            </div>
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="section-title">Czas spędzony na paleniu</div>
+        <div class="stats-grid-3">
+          <div class="stat-card">
+            <div class="label">Realna średnia</div>
+            <div class="val">${realAvgSec ? formatMMSS(realAvgSec) : '—'}</div>
+            <div class="sub">${timedCount} pomiarów</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Dziś</div>
+            <div class="val" style="color:var(--amber)">${formatDurationHuman(todaySmokedDur)}</div>
+            <div class="sub">czas palenia</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Wybrany okres</div>
+            <div class="val">${formatDurationHuman(rangeSmokedDur)}</div>
+            <div class="sub">${smoked.length} szt.</div>
+          </div>
+        </div>
+      `;
+
+      if (!isObs) {
+        html += renderDailyAgencyCard(events);
+        html += renderIntervalTrendCard(events);
+        html += renderSubstitutesTableCard(events);
+      }
+
+      html += renderHourlyChartCard(smoked);
+      html += renderTriggerMapCard(smoked);
+      html += renderDurationByTriggerCard(smoked);
+
+      container.innerHTML = html;
+    }
+
+    function renderDailyAgencyCard(events) {
+      const daysCount = labRange === 'all' ? 14 : Math.min(labRange, 14);
+      const days = [];
+      const now = new Date();
+      for (let i = daysCount - 1; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const dayEvts = events.filter(e => isSameLocalDay(e.timestamp, d));
+        days.push({
+          label: `${d.getDate()}.${d.getMonth() + 1}`,
+          smoked: dayEvts.filter(e => e.type === 'smoked').length,
+          skipped: dayEvts.filter(e => e.type === 'skipped').length
+        });
+      }
+      const maxVal = Math.max(1, ...days.map(d => d.smoked + d.skipped));
+      const w = 320, h = 120, padB = 22, barAreaH = h - padB - 10;
+      const step = w / days.length;
+      const barW = Math.max(6, step * 0.55);
+
+      const barsSvg = days.map((d, idx) => {
+        const x = idx * step + (step - barW) / 2;
+        const smokedH = (d.smoked / maxVal) * barAreaH;
+        const skippedH = (d.skipped / maxVal) * barAreaH;
+        const ySmoked = h - padB - smokedH;
+        const ySkipped = ySmoked - skippedH;
+        const showLabel = days.length <= 7 || idx % 2 === 0 || idx === days.length - 1;
+        return `
+          <rect x="${x}" y="${ySmoked}" width="${barW}" height="${smokedH}" rx="2" fill="var(--amber)" />
+          <rect x="${x}" y="${ySkipped}" width="${barW}" height="${skippedH}" rx="2" fill="var(--sage)" />
+          ${showLabel ? `<text x="${x + barW/2}" y="${h - 5}" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-family="Azeret Mono, monospace">${d.label}</text>` : ''}
+        `;
+      }).join('');
+
+      return `
+        <div class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <span style="font-weight:500; font-size:14px;">Sprawczość dzień po dniu</span>
+            <span style="font-size:11px;" class="muted">
+              <span style="color:var(--sage)">■</span> Ominięte · <span style="color:var(--amber)">■</span> Zapalone
+            </span>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 ${w} ${h}">${barsSvg}</svg>
+        </div>
+      `;
+    }
+
+    function renderIntervalTrendCard(events) {
+      const obsSmoked = state.events.filter(e => e.type === 'smoked' && e.phase === 'observation');
+      const baselineGap = calcAverageIntervalMinutes(obsSmoked);
+
+      const daysCount = labRange === 'all' ? 14 : Math.min(labRange, 14);
+      const pts = [];
+      const now = new Date();
+      for (let i = daysCount - 1; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const daySmoked = events.filter(e => e.type === 'smoked' && isSameLocalDay(e.timestamp, d));
+        pts.push({ label: `${d.getDate()}.${d.getMonth() + 1}`, val: calcAverageIntervalMinutes(daySmoked) });
+      }
+
+      const validVals = pts.map(p => p.val).filter(v => v !== null);
+      if (validVals.length === 0) {
+        return `
+          <div class="card">
+            <div style="font-weight:500; font-size:14px; margin-bottom:4px;">Krzywa wydłużania odstępu</div>
+            <div class="muted" style="font-size:12px;">Potrzeba co najmniej 2 zapalonych papierosów w ciągu dnia, aby wyliczyć dzienny odstęp.</div>
+          </div>`;
+      }
+
+      const maxVal = Math.max(60, ...validVals, baselineGap || 0) * 1.15;
+      const w = 320, h = 115, padB = 22, padL = 28, areaH = h - padB - 10;
+      const stepX = (w - padL - 10) / Math.max(1, pts.length - 1);
+
+      let pathD = '';
+      let dotsSvg = '';
+      pts.forEach((p, idx) => {
+        if (p.val === null) return;
+        const x = padL + idx * stepX;
+        const y = h - padB - (p.val / maxVal) * areaH;
+        pathD += (pathD === '' ? `M ${x} ${y}` : ` L ${x} ${y}`);
+        dotsSvg += `<circle cx="${x}" cy="${y}" r="3.2" fill="var(--slate)" />`;
+      });
+
+      let baseSvg = '';
+      if (baselineGap) {
+        const by = h - padB - (baselineGap / maxVal) * areaH;
+        baseSvg = `
+          <line x1="${padL}" y1="${by}" x2="${w - 8}" y2="${by}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.2" opacity="0.85"/>
+          <text x="${w - 10}" y="${by - 4}" text-anchor="end" fill="var(--amber)" font-size="9" font-family="Azeret Mono, monospace">Baseline ${Math.round(baselineGap)}m</text>
+        `;
+      }
+
+      return `
+        <div class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <span style="font-weight:500; font-size:14px;">Średni odstęp między papierosami (min)</span>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 ${w} ${h}">
+            <text x="2" y="16" fill="var(--text-muted)" font-size="9" font-family="Azeret Mono, monospace">${Math.round(maxVal)}m</text>
+            <text x="2" y="${h - padB}" fill="var(--text-muted)" font-size="9" font-family="Azeret Mono, monospace">0m</text>
+            ${baseSvg}
+            <path d="${pathD}" fill="none" stroke="var(--slate)" stroke-width="2" />
+            ${dotsSvg}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderSubstitutesTableCard(events) {
+      const sosEvents = events.filter(e => e.sosUsed && e.substituteId);
+      if (sosEvents.length === 0) return '';
+
+      const map = {};
+      sosEvents.forEach(e => {
+        if (!map[e.substituteId]) map[e.substituteId] = { total: 0, skipped: 0 };
+        map[e.substituteId].total++;
+        if (e.type === 'skipped') map[e.substituteId].skipped++;
+      });
+
+      const rows = Object.entries(map)
+        .sort((a, b) => (b[1].skipped / b[1].total) - (a[1].skipped / a[1].total))
+        .map(([id, stats]) => {
+          const sub = state.settings.substitutes.find(s => s.id === id);
+          const pct = Math.round((stats.skipped / stats.total) * 100);
+          return `
+            <tr>
+              <td>${escapeHtml(sub ? sub.label : 'Usunięty zamiennik')}</td>
+              <td class="mono">${stats.total}</td>
+              <td class="mono" style="color:var(--sage)">${pct}%</td>
+            </tr>
+          `;
+        }).join('');
+
+      return `
+        <div class="card">
+          <div style="font-weight:500; font-size:14px; margin-bottom:8px;">Skuteczność zamienników SOS</div>
+          <table class="simple-table">
+            <thead><tr><th>Zamiennik</th><th>Użycia</th><th>Ominięte</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderHourlyChartCard(smoked) {
+      const hours = new Array(24).fill(0);
+      smoked.forEach(e => { hours[new Date(e.timestamp).getHours()]++; });
+      const maxH = Math.max(1, ...hours);
+      const peakHour = hours.indexOf(Math.max(...hours));
+      const w = 320, h = 105, padB = 20, areaH = h - padB - 8;
+      const step = w / 24;
+      const barW = step * 0.68;
+
+      const bars = hours.map((cnt, hr) => {
+        const bh = (cnt / maxH) * areaH;
+        const x = hr * step + (step - barW) / 2;
+        const y = h - padB - bh;
+        const showLbl = hr % 4 === 0;
+        return `
+          <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="1.5" fill="${cnt === maxH && cnt > 0 ? 'var(--amber)' : 'var(--chart-bar-muted)'}" />
+          ${showLbl ? `<text x="${x + barW/2}" y="${h - 4}" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-family="Azeret Mono, monospace">${hr}h</text>` : ''}
+        `;
+      }).join('');
+
+      return `
+        <div class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <span style="font-weight:500; font-size:14px;">Rozkład godzinowy (00–23)</span>
+            <span class="muted mono" style="font-size:11px;">Szczyt: ${smoked.length ? peakHour + ':00' : '—'}</span>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 ${w} ${h}">${bars}</svg>
+        </div>
+      `;
+    }
+
+    function renderTriggerMapCard(smoked) {
+      if (smoked.length === 0) return '';
+      const counts = {};
+      smoked.forEach(e => {
+        const key = e.triggerId || '_none';
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+      const rows = sorted.map(([id, cnt]) => {
+        const pct = Math.round((cnt / smoked.length) * 100);
+        const trig = state.settings.triggers.find(t => t.id === id);
+        const label = id === '_none' ? 'Bez tagu' : (trig ? trig.label : id);
+        return `
+          <div class="hbar-row">
+            <div class="hbar-head">
+              <span>${escapeHtml(label)}</span>
+              <span class="mono muted">${pct}% (${cnt})</span>
+            </div>
+            <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="card">
+          <div style="font-weight:500; font-size:14px; margin-bottom:10px;">Mapa funkcji papierosa (wyzwalacze)</div>
+          ${rows}
+        </div>
+      `;
+    }
+
+    function renderDurationByTriggerCard(smoked) {
+      const timed = smoked.filter(e => e.durationSource === 'timer' && e.durationSeconds > 0);
+      if (timed.length === 0) return '';
+
+      const grouped = {};
+      timed.forEach(e => {
+        const key = e.triggerId || '_none';
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(e.durationSeconds);
+      });
+
+      const items = Object.entries(grouped).map(([id, arr]) => {
+        const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+        const trig = state.settings.triggers.find(t => t.id === id);
+        const label = id === '_none' ? 'Bez tagu' : (trig ? trig.label : id);
+        return { label, avg, count: arr.length };
+      }).sort((a, b) => b.avg - a.avg);
+
+      const maxAvg = Math.max(1, ...items.map(i => i.avg));
+      const rows = items.map(i => {
+        const pct = Math.round((i.avg / maxAvg) * 100);
+        return `
+          <div class="hbar-row">
+            <div class="hbar-head">
+              <span>${escapeHtml(i.label)}</span>
+              <span class="mono" style="color:var(--amber)">${formatMMSS(i.avg)} <span class="muted">(${i.count})</span></span>
+            </div>
+            <div class="hbar-track"><div class="hbar-fill amber" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="card">
+          <div style="font-weight:500; font-size:14px; margin-bottom:10px;">Średni czas palenia wg wyzwalacza</div>
+          ${rows}
+        </div>
+      `;
+    }
+
+    /* ================= SETTINGS ================= */
+    function renderSettings() {
+      const isPaper = state.settings.theme === 'paper';
+      document.getElementById('theme-btn-graphite').classList.toggle('active', !isPaper);
+      document.getElementById('theme-btn-paper').classList.toggle('active', isPaper);
+
+      const isObs = state.settings.phase === 'observation';
+      document.getElementById('phase-btn-obs').classList.toggle('active', isObs);
+      document.getElementById('phase-btn-quit').classList.toggle('active', !isObs);
+      document.getElementById('phase-desc').textContent = isObs
+        ? 'Tryb Badacza (7–14 dni): zbierasz punkt odniesienia bez presji na wynik.'
+        : 'Tryb Rzucania: widzisz bilans ominiętych sztuk, oszczędności i krzywą wydłużania odstępu.';
+
+      document.getElementById('set-autoclose').checked = !!state.settings.autoCloseSheet;
+      document.getElementById('set-show-craving').checked = !!state.settings.showCravingLevel;
+
+      document.getElementById('set-price').value = state.settings.packPrice;
+      document.getElementById('set-per-pack').value = state.settings.cigsPerPack;
+      document.getElementById('set-default-min').value = state.settings.minutesPerCig;
+
+      document.getElementById('settings-triggers-list').innerHTML = state.settings.triggers.map(t => `
+        <div class="list-item">
+          <span>${escapeHtml(t.label)}</span>
+          <button class="del-btn" onclick="deleteTrigger('${t.id}')">✕</button>
+        </div>
+      `).join('');
+
+      document.getElementById('new-sub-trigger').innerHTML = state.settings.triggers.map(t => `
+        <option value="${t.id}">${escapeHtml(t.label)}</option>
+      `).join('');
+
+      document.getElementById('settings-subs-list').innerHTML = state.settings.substitutes.map(s => {
+        const trig = state.settings.triggers.find(t => t.id === s.triggerId);
+        return `
+          <div class="list-item">
+            <div>
+              <div style="font-size:11px; color:var(--slate);">${escapeHtml(trig ? trig.label : 'Ogólny')}</div>
+              <div>${escapeHtml(s.label)}</div>
+            </div>
+            <button class="del-btn" onclick="deleteSubstitute('${s.id}')">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setPhase(phase) {
+      state.settings.phase = phase;
+      state.settings.phaseChangedAt = new Date().toISOString();
+      saveState();
+      renderSettings();
+      renderStart();
+      showToast(phase === 'observation' ? 'Faza 0: Obserwacja' : 'Faza 1: Rzucanie');
+    }
+
+    function saveUxSettings() {
+      state.settings.autoCloseSheet = document.getElementById('set-autoclose').checked;
+      state.settings.showCravingLevel = document.getElementById('set-show-craving').checked;
+      saveState();
+    }
+
+    function saveNumericSettings() {
+      const price = parseFloat(document.getElementById('set-price').value);
+      const perPack = parseInt(document.getElementById('set-per-pack').value, 10);
+      const defMin = parseFloat(document.getElementById('set-default-min').value);
+      if (price > 0) state.settings.packPrice = price;
+      if (perPack > 0) state.settings.cigsPerPack = perPack;
+      if (defMin > 0) state.settings.minutesPerCig = defMin;
+      saveState();
+      showToast('Zapisano ustawienia');
+    }
+
+    function addTrigger() {
+      const input = document.getElementById('new-trigger-input');
+      const label = input.value.trim();
+      if (!label) return;
+      state.settings.triggers.push({ id: genId('trg'), label });
+      input.value = '';
+      saveState();
+      renderSettings();
+    }
+
+    function deleteTrigger(id) {
+      if (state.settings.triggers.length <= 1) {
+        showToast('Zostaw przynajmniej jeden wyzwalacz');
+        return;
+      }
+      state.settings.triggers = state.settings.triggers.filter(t => t.id !== id);
+      saveState();
+      renderSettings();
+    }
+
+    function addSubstitute() {
+      const input = document.getElementById('new-sub-input');
+      const trigId = document.getElementById('new-sub-trigger').value;
+      const label = input.value.trim();
+      if (!label) return;
+      state.settings.substitutes.push({ id: genId('sub'), triggerId: trigId, label });
+      input.value = '';
+      saveState();
+      renderSettings();
+    }
+
+    function deleteSubstitute(id) {
+      state.settings.substitutes = state.settings.substitutes.filter(s => s.id !== id);
+      saveState();
+      renderSettings();
+    }
+
+    /* ================= EXPORT / IMPORT ================= */
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const dateStr = new Date().toISOString().slice(0, 10);
+      downloadFile(JSON.stringify(state, null, 2), `oddech-lab-backup-${dateStr}.json`, 'application/json');
+      showToast('Pobrano kopię JSON');
+    }
+
+    function exportCSV() {
+      const headers = ['id', 'timestamp', 'endedAt', 'durationSeconds', 'durationSource', 'phase', 'type', 'trigger', 'cravingLevel', 'sosUsed', 'delayMinutes'];
+      const rows = state.events.map(e => {
+        const trig = state.settings.triggers.find(t => t.id === e.triggerId);
+        const vals = [
+          e.id, e.timestamp, e.endedAt || '', e.durationSeconds ?? '', e.durationSource || '',
+          e.phase, e.type, trig ? trig.label : (e.triggerId || ''), e.cravingLevel ?? '', e.sosUsed ? '1' : '0', e.delayMinutes || 0
+        ];
+        return vals.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      downloadFile(csv, `oddech-lab-dane-${dateStr}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Pobrano plik CSV');
+    }
+
+    function importJSON(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.events)) throw new Error('Invalid format');
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+            settings: { ...structuredClone(DEFAULT_STATE.settings), ...(parsed.settings || {}) }
+          };
+          saveState();
+          applyTheme();
+          renderStart();
+          renderSettings();
+          showToast(`Zaimportowano ${state.events.length} wpisów`);
+        } catch (err) {
+          showToast('Błąd pliku JSON');
+        }
+      };
+      reader.readAsText(file);
+      evt.target.value = '';
+    }
+
+    function resetAllData() {
+      if (!confirm('Czy na pewno chcesz usunąć całą historię i ustawienia? Warto najpierw zrobić Eksport JSON.')) return;
+      if (!confirm('Drugie potwierdzenie: usunąć wszystkie dane bezpowrotnie?')) return;
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      applyTheme();
+      renderStart();
+      renderSettings();
+      showToast('Dane wyczyszczone');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    /* ================= PWA SERVICE WORKER ================= */
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    /* ================= INIT & TICK ================= */
+    applyTheme();
+    renderStart();
+    setInterval(() => {
+      if (document.getElementById('view-start').classList.contains('active')) {
+        renderStart();
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
