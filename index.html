@@ -10,9 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Oddech Lab</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="./fonts/AtkinsonHyperlegible-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -25,8 +23,8 @@
     <!-- ================= VIEW 1: START ================= -->
     <section id="view-start" class="view active">
       <div class="top-header row">
-        <div style="font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em;">Oddech Lab</div>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div class="fw-600 fs-xl tracking-tight">Oddech Lab</div>
+        <div class="flex items-center gap-8">
           <span id="phase-pill" class="pill obs">Obserwacja</span>
           <button type="button" id="theme-quick-btn" class="theme-btn" aria-label="Przełącz motyw Dzień lub Noc" data-action="toggle-theme"></button>
         </div>
@@ -36,24 +34,24 @@
       <div class="status-strip">
         <div>
           <span class="muted">Ostatni:</span>
-          <span id="since-last" class="mono" style="font-weight:600; margin-left:4px;">--:--</span>
+          <span id="since-last" class="mono fw-600 ml-4">--:--</span>
         </div>
         <div>
           <span class="muted">Zapalone:</span>
-          <span id="today-smoked-mini" class="mono" style="color:var(--amber); font-weight:600; margin-left:3px;">0</span>
+          <span id="today-smoked-mini" class="mono c-amber fw-600 ml-3">0</span>
           <span class="sep">·</span>
           <span class="muted">Ominięte:</span>
-          <span id="today-skipped-mini" class="mono" style="color:var(--sage); font-weight:600; margin-left:3px;">0</span>
+          <span id="today-skipped-mini" class="mono c-sage fw-600 ml-3">0</span>
         </div>
       </div>
 
       <!-- Active Delay Banner -->
       <div id="delay-banner" class="delay-banner" role="region" aria-label="Aktywny opóźniacz">
         <div class="row">
-          <span style="font-size: 0.94rem; color: var(--slate); font-weight: 600;">Opóźniacz aktywny</span>
-          <span id="delay-countdown" class="mono" style="font-size: 1.15rem; font-weight: 600;">15:00</span>
+          <span class="fs-md c-slate fw-600">Opóźniacz aktywny</span>
+          <span id="delay-countdown" class="mono fs-xl fw-600">15:00</span>
         </div>
-        <div id="delay-subtext" style="font-size: 0.88rem; color: var(--text-muted); margin-top: 6px;">
+        <div class="fs-sm muted mt-6" id="delay-subtext">
           Możesz zdecydować spokojnie, gdy minie czas.
         </div>
         <div class="delay-actions">
@@ -66,13 +64,13 @@
       <!-- Active Standalone Measure Banner (only visible while calibration timer runs) -->
       <div id="measure-banner" class="measure-banner" role="region" aria-label="Aktywny pomiar czasu palenia">
         <div class="row">
-          <span style="font-size: 0.94rem; color: var(--amber); font-weight: 600;">Trwa pomiar czasu palenia</span>
-          <span id="measure-banner-clock" class="mono" style="font-size: 1.15rem; font-weight: 600; color: var(--amber);">00:00</span>
+          <span class="fs-md c-amber fw-600">Trwa pomiar czasu palenia</span>
+          <span id="measure-banner-clock" class="mono fs-xl fw-600 c-amber">00:00</span>
         </div>
-        <div id="measure-banner-warning" style="display:none; font-size: 0.86rem; color: var(--text); margin-top: 6px; line-height: 1.4;">
+        <div class="fs-sm c-text mt-6 lh-140" id="measure-banner-warning" style="display:none;">
           Minęło 7 minut pomiaru — zatrzymaj stoper, jeśli papieros jest już zgaszony.
         </div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+        <div class="grid grid-2 gap-10 mt-10">
           <button type="button" class="btn btn-amber" data-action="stop-measure">Zgaś pomiar</button>
           <button type="button" class="btn" data-action="open-measure-modal">Otwórz stoper</button>
         </div>
@@ -101,14 +99,14 @@
             <span class="btn-title">Mam głód (SOS / Opóźnij)</span>
             <span class="btn-sub">3 minuty spokoju albo odroczenie decyzji</span>
           </div>
-          <span class="mono" style="color: var(--slate); font-size: 0.95rem; font-weight: 600; flex-shrink: 0; padding-left: 8px;">3 min →</span>
+          <span class="mono c-slate fs-md fw-600 shrink-0 pl-8">3 min →</span>
         </button>
       </div>
 
       <!-- Subtle Last Event Bar (visible for 2 minutes after event) -->
       <div id="last-event-bar" class="last-event-bar">
         <span id="last-event-text">Ostatni wpis...</span>
-        <div style="display:flex; gap:8px;">
+        <div class="flex gap-8">
           <button type="button" class="btn btn-sm" data-action="edit-last-event">Edytuj</button>
           <button type="button" class="btn btn-sm" data-action="undo-last-event">Cofnij</button>
         </div>
@@ -117,8 +115,8 @@
 
     <!-- ================= VIEW 2: WYKRESY ================= -->
     <section id="view-lab" class="view">
-      <div class="row" style="margin-bottom: 12px;">
-        <div style="font-weight: 600; font-size: 1.15rem;">Wykresy</div>
+      <div class="row mb-12">
+        <div class="fw-600 fs-xl">Wykresy</div>
         <span id="lab-phase-pill" class="pill obs">Tryb: Obserwacja</span>
       </div>
 
@@ -186,20 +184,20 @@
 
         <!-- Prosta karta instalacji na ekranie głównym telefonu -->
         <div id="settings-install-card" class="card install-card">
-          <div class="section-title" style="margin-top:0;">Instalacja na ekranie głównym</div>
+          <div class="section-title mt-0">Instalacja na ekranie głównym</div>
           <div id="pwa-installed-badge" class="persist-status-box ok" style="display:none;">
-            <strong style="color:var(--sage);">✓ Aplikacja działa z ekranu głównego</strong>
-            <div class="muted" style="margin-top:4px; font-size:0.84rem;">
+            <strong class="c-sage">✓ Aplikacja działa z ekranu głównego</strong>
+            <div class="muted mt-4 fs-sm">
               Otwiera się jednym dotknięciem, działa bez internetu i lepiej chroni lokalne zapisy.
             </div>
           </div>
 
           <div id="pwa-install-instructions">
-            <div class="muted" style="font-size: 0.88rem; line-height: 1.5;">
+            <div class="muted fs-sm lh-150">
               Dodaj <strong>Oddech Lab</strong> do ekranu telefonu — uruchomisz ją jednym dotknięciem bez internetu, a telefon nie wyczyści automatycznie Twojej historii (ważne m.in. na iPhonie po 7 dniach).
             </div>
 
-            <button type="button" id="pwa-install-btn" class="btn btn-sage btn-full" style="display:none; margin-top: 12px;" data-action="trigger-pwa-install">
+            <button type="button" id="pwa-install-btn" class="btn btn-sage btn-full mt-12" style="display:none;" data-action="trigger-pwa-install">
               Zainstaluj na ekranie głównym
             </button>
 
@@ -231,15 +229,15 @@
         <div class="settings-sub-title">Wygląd i obsługa</div>
 
         <div class="card">
-          <div class="section-title" style="margin-top:0;">Wygląd i czytelność</div>
-          <div class="tabs" style="margin-bottom: 14px;">
+          <div class="section-title mt-0">Wygląd i czytelność</div>
+          <div class="tabs mb-14">
             <button type="button" id="theme-btn-graphite" class="tab-btn" data-action="set-theme" data-theme="graphite">Grafit (Noc)</button>
             <button type="button" id="theme-btn-paper" class="tab-btn" data-action="set-theme" data-theme="paper">Ciepły papier (Dzień)</button>
           </div>
 
-          <div class="field" style="margin-bottom: 0;">
+          <div class="field mb-0">
             <label>Rozmiar tekstu</label>
-            <div class="tabs tabs-3" style="margin-bottom: 0;">
+            <div class="tabs tabs-3 mb-0">
               <button type="button" id="font-btn-normal" class="tab-btn" data-action="set-font-size" data-size="normal">Normalny</button>
               <button type="button" id="font-btn-large" class="tab-btn" data-action="set-font-size" data-size="large">Duży</button>
               <button type="button" id="font-btn-xlarge" class="tab-btn" data-action="set-font-size" data-size="xlarge">Bardzo duży</button>
@@ -248,22 +246,22 @@
         </div>
 
         <div class="card">
-          <div class="section-title" style="margin-top:0;">Sygnały dźwiękowe</div>
-          <div class="field" style="margin-bottom: 10px;">
-            <div id="sound-level-label" style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 500;">Głośność sygnałów</div>
-            <div class="tabs tabs-3" role="group" aria-labelledby="sound-level-label" style="margin-bottom: 0;">
+          <div class="section-title mt-0">Sygnały dźwiękowe</div>
+          <div class="field mb-10">
+            <div class="fs-sm muted mb-6 fw-500" id="sound-level-label">Głośność sygnałów</div>
+            <div class="tabs tabs-3 mb-0" role="group" aria-labelledby="sound-level-label">
               <button id="sound-btn-off" type="button" class="tab-btn" aria-pressed="false" data-action="set-sound-level" data-level="off">Wyłączone</button>
               <button id="sound-btn-gentle" type="button" class="tab-btn" aria-pressed="true" data-action="set-sound-level" data-level="gentle">Delikatne</button>
               <button id="sound-btn-clear" type="button" class="tab-btn" aria-pressed="false" data-action="set-sound-level" data-level="clear">Wyraźne</button>
             </div>
           </div>
-          <button type="button" class="btn btn-sm btn-full" style="margin-bottom: 10px;" data-action="preview-sound">
+          <button type="button" class="btn btn-sm btn-full mb-10" data-action="preview-sound">
             Posłuchaj próbki dźwięku
           </button>
-          <div class="toggle-row" style="border-top:1px solid var(--border); padding-top:10px;">
+          <div class="toggle-row border-top pt-10">
             <div>
-              <label for="set-breath-sound" style="font-size:0.96rem; font-weight:500; cursor:pointer; display:block; color:var(--text);">Dźwięk na wdech i wydech w SOS</label>
-              <div id="set-breath-sound-desc" class="muted" style="font-size:0.84rem;">Łagodny ton prowadzący rytm oddechu 4 s / 6 s po ręcznym uruchomieniu stopera SOS</div>
+              <label class="fs-md fw-500 cursor-pointer block c-text" for="set-breath-sound">Dźwięk na wdech i wydech w SOS</label>
+              <div id="set-breath-sound-desc" class="muted fs-sm">Łagodny ton prowadzący rytm oddechu 4 s / 6 s po ręcznym uruchomieniu stopera SOS</div>
             </div>
             <label class="switch" for="set-breath-sound">
               <input id="set-breath-sound" type="checkbox" aria-describedby="set-breath-sound-desc" data-change-action="set-breath-sound" />
@@ -273,21 +271,21 @@
         </div>
 
         <div class="card">
-          <div class="section-title" style="margin-top:0;">Uproszczenie obsługi</div>
+          <div class="section-title mt-0">Uproszczenie obsługi</div>
           <div class="toggle-row">
             <div>
-              <div style="font-size:0.96rem; font-weight:500;">Auto-zamykanie po wyborze powodu</div>
-              <div class="muted" style="font-size:0.84rem;">1 kliknięcie wyzwalacza podświetla wybór i zamyka szufladę po chwili</div>
+              <div class="fs-md fw-500">Auto-zamykanie po wyborze powodu</div>
+              <div class="muted fs-sm">1 kliknięcie wyzwalacza podświetla wybór i zamyka szufladę po chwili</div>
             </div>
             <label class="switch">
               <input id="set-autoclose" type="checkbox" data-change-action="save-ux-settings" aria-label="Auto-zamykanie po wyborze powodu" />
               <span class="slider"></span>
             </label>
           </div>
-          <div class="toggle-row" style="margin-top:8px; border-top:1px solid var(--border); padding-top:10px;">
+          <div class="toggle-row mt-8 border-top pt-10">
             <div>
-              <div style="font-size:0.96rem; font-weight:500;">Pytaj o siłę głodu (1–3)</div>
-              <div class="muted" style="font-size:0.84rem;">Wyłącz, jeśli wolisz tylko kafelki wyzwalaczy</div>
+              <div class="fs-md fw-500">Pytaj o siłę głodu (1–3)</div>
+              <div class="muted fs-sm">Wyłącz, jeśli wolisz tylko kafelki wyzwalaczy</div>
             </div>
             <label class="switch">
               <input id="set-show-craving" type="checkbox" data-change-action="save-ux-settings" aria-label="Pytaj o siłę głodu" />
@@ -306,17 +304,17 @@
         <div class="settings-sub-title">Tryb pracy i parametry</div>
 
         <div class="card">
-          <div class="section-title" style="margin-top:0;">Aktywny tryb pracy</div>
-          <div class="tabs" style="margin-bottom: 8px;">
+          <div class="section-title mt-0">Aktywny tryb pracy</div>
+          <div class="tabs mb-8">
             <button id="phase-btn-obs" type="button" class="tab-btn" data-action="set-phase" data-phase="observation">Obserwacja</button>
             <button id="phase-btn-quit" type="button" class="tab-btn" data-action="set-phase" data-phase="quitting">Rzucanie</button>
           </div>
-          <div id="phase-desc" class="muted" style="font-size: 0.86rem;"></div>
-          <div id="settings-baseline-summary" class="calc-hint" style="margin-top: 12px;"></div>
+          <div id="phase-desc" class="muted fs-sm"></div>
+          <div id="settings-baseline-summary" class="calc-hint mt-12"></div>
         </div>
 
         <div class="card">
-          <div class="section-title" style="margin-top:0;">Parametry bazowe</div>
+          <div class="section-title mt-0">Parametry bazowe</div>
           <div class="field">
             <label for="set-price">Cena paczki (zł)</label>
             <input id="set-price" name="packPrice" type="number" inputmode="decimal" step="0.1" min="1" enterkeyhint="done" class="input mono" data-change-action="save-numeric-settings" />
@@ -332,15 +330,15 @@
           <div class="field">
             <label for="set-baseline-cigs">Dzienna baza przed rzucaniem (szt./dzień — opcjonalnie)</label>
             <input id="set-baseline-cigs" name="manualBaselineCigsPerDay" type="number" inputmode="decimal" step="0.5" min="0.5" max="120" enterkeyhint="done" placeholder="Auto z okresu Obserwacji" aria-describedby="set-baseline-hint" class="input mono" data-change-action="save-numeric-settings" />
-            <div id="set-baseline-hint" class="muted" style="font-size: 0.82rem; margin-top: 6px; line-height: 1.45;">
+            <div id="set-baseline-hint" class="muted fs-xs mt-6 lh-145">
               Zostaw puste, aby wyliczać bazę automatycznie z pełnych dni Obserwacji (z pominięciem snu). Wpisz liczbę tylko wtedy, gdy pomijasz Obserwację lub chcesz skorygować bazę ręcznie.
             </div>
-            <button id="reset-manual-baseline-btn" type="button" class="btn btn-sm btn-full" style="display:none; margin-top: 8px;" data-action="clear-manual-baseline">
+            <button id="reset-manual-baseline-btn" type="button" class="btn btn-sm btn-full mt-8" style="display:none;" data-action="clear-manual-baseline">
               Przywróć automatyczną bazę z Obserwacji
             </button>
           </div>
           <div id="settings-calc-hint" class="calc-hint"></div>
-          <button type="button" class="btn btn-amber btn-full" style="margin-top: 12px;" data-action="open-measure-modal">
+          <button type="button" class="btn btn-amber btn-full mt-12" data-action="open-measure-modal">
             Zmierz czas palenia papierosa (stoper)
           </button>
           <details id="settings-samples-details" class="samples-details">
@@ -366,9 +364,9 @@
         <div class="settings-sub-title">Wyzwalacze (powody)</div>
 
         <div class="card">
-          <div class="section-title" style="margin-top:0;">Lista wyzwalaczy</div>
+          <div class="section-title mt-0">Lista wyzwalaczy</div>
           <div id="settings-triggers-list"></div>
-          <div class="row" style="margin-top:10px;">
+          <div class="row mt-10">
             <input id="new-trigger-input" type="text" class="input" placeholder="Nowy wyzwalacz..." aria-label="Nowy wyzwalacz" />
             <button type="button" class="btn btn-slate" data-action="add-trigger">Dodaj</button>
           </div>
@@ -384,13 +382,13 @@
         <div class="settings-sub-title">Zamienniki SOS</div>
 
         <div class="card">
-          <div class="section-title" style="margin-top:0;">Gotowe zestawy</div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom: 12px;">
+          <div class="section-title mt-0">Gotowe zestawy</div>
+          <div class="grid grid-2 gap-8 mb-12">
             <button type="button" class="btn btn-sm" data-action="apply-sub-preset" data-preset="audhd">Zestaw: Standardowy</button>
             <button type="button" class="btn btn-sm btn-sage" data-action="apply-sub-preset" data-preset="gentle">Zestaw: Łagodny (70+)</button>
           </div>
           <div id="settings-subs-list"></div>
-          <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+          <div class="flex flex-col gap-8 mt-10">
             <select id="new-sub-trigger" aria-label="Wybierz wyzwalacz dla zamiennika"></select>
             <div class="row">
               <input id="new-sub-input" type="text" class="input" placeholder="Nowa czynność zastępcza..." aria-label="Nowa czynność zastępcza" />
@@ -409,21 +407,21 @@
         <div class="settings-sub-title">Kopia zapasowa i ochrona pamięci</div>
 
         <div class="card">
-          <div class="section-title" style="margin-top:0;">Trwałość danych na urządzeniu</div>
+          <div class="section-title mt-0">Trwałość danych na urządzeniu</div>
           <div id="persist-status-box" class="persist-status-box">
-            <div id="persist-status-title" style="font-weight:600;">Sprawdzanie ochrony pamięci…</div>
-            <div id="persist-status-desc" class="muted" style="font-size:0.84rem; margin-top:4px;">
+            <div class="fw-600" id="persist-status-title">Sprawdzanie ochrony pamięci…</div>
+            <div id="persist-status-desc" class="muted fs-sm mt-4">
               Dane są zapisywane wyłącznie lokalnie w Twoim telefonie.
             </div>
           </div>
-          <button type="button" id="persist-request-btn" class="btn btn-sage btn-full" style="display:none; margin-top:10px;" data-action="request-storage-persist">
+          <button type="button" id="persist-request-btn" class="btn btn-sage btn-full mt-10" style="display:none;" data-action="request-storage-persist">
             Włącz trwałą ochronę pamięci
           </button>
         </div>
 
         <div class="card">
-          <div class="section-title" style="margin-top:0;">Eksport i import</div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;">
+          <div class="section-title mt-0">Eksport i import</div>
+          <div class="grid grid-2 gap-8 mb-10">
             <button type="button" class="btn" data-action="export-json">Eksport JSON</button>
             <button type="button" class="btn" data-action="export-csv">Eksport CSV</button>
           </div>
@@ -434,11 +432,11 @@
         </div>
 
         <div class="card">
-          <div class="section-title" style="margin-top:0;">Czyszczenie pamięci</div>
-          <div class="muted" style="font-size: 0.86rem; margin-bottom: 12px;">
+          <div class="section-title mt-0">Czyszczenie pamięci</div>
+          <div class="muted fs-sm mb-12">
             Usunięcie danych jest nieodwracalne. Przed wyczyszczeniem warto zapisać kopię JSON powyżej.
           </div>
-          <button type="button" class="btn btn-full" style="color: var(--amber); border-color: var(--amber-border);" data-action="reset-all-data">
+          <button type="button" class="btn btn-full c-amber border-amber" data-action="reset-all-data">
             Wyczyść wszystkie dane
           </button>
         </div>
@@ -468,14 +466,14 @@
   <div id="context-sheet" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-backdrop-close="context-sheet">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="row" style="margin-bottom: 6px;">
-        <div id="sheet-title" style="font-weight: 600; font-size: 1.08rem;">Zapisano</div>
-        <span class="muted" style="font-size: 0.85rem;">Opcjonalne</span>
+      <div class="row mb-6">
+        <div class="fw-600 fs-lg" id="sheet-title">Zapisano</div>
+        <span class="muted fs-sm">Opcjonalne</span>
       </div>
 
       <!-- Optional Craving Level (placed above triggers so auto-close on trigger tap works seamlessly) -->
       <div id="sheet-craving-section">
-        <div class="muted" style="font-size: 0.88rem; margin-top: 8px;">Siła głodu / impulsu</div>
+        <div class="muted fs-sm mt-8">Siła głodu / impulsu</div>
         <div class="level-row">
           <button type="button" class="level-btn" data-lvl="1" data-action="select-craving-level">1 · Lekki</button>
           <button type="button" class="level-btn" data-lvl="2" data-action="select-craving-level">2 · Średni</button>
@@ -483,36 +481,36 @@
         </div>
       </div>
 
-      <div id="sheet-question" class="muted" style="font-size: 0.92rem; margin-top: 6px;">Co wywołało chęć zapalenia?</div>
+      <div id="sheet-question" class="muted fs-md mt-6">Co wywołało chęć zapalenia?</div>
       <div id="sheet-triggers" class="chip-grid"></div>
 
       <!-- Optional Duration Editor (visible only when editing an existing smoked event) -->
       <div id="sheet-duration-section" class="time-edit-box" style="display:none;">
-        <div class="row" style="margin-bottom: 4px;">
-          <span style="font-size:0.9rem; font-weight:600;">Czas palenia</span>
-          <span id="sheet-duration-source" class="muted" style="font-size:0.8rem;"></span>
+        <div class="row mb-4">
+          <span class="fs-md fw-600">Czas palenia</span>
+          <span id="sheet-duration-source" class="muted fs-xs"></span>
         </div>
         <div class="time-edit-grid">
           <div>
-            <label for="sheet-edit-min" class="muted" style="font-size:0.82rem; display:block; margin-bottom:4px;">Minuty</label>
+            <label for="sheet-edit-min" class="muted fs-xs block mb-4">Minuty</label>
             <input id="sheet-edit-min" type="number" inputmode="numeric" min="0" max="60" step="1" class="input mono" />
           </div>
           <div>
-            <label for="sheet-edit-sec" class="muted" style="font-size:0.82rem; display:block; margin-bottom:4px;">Sekundy</label>
+            <label for="sheet-edit-sec" class="muted fs-xs block mb-4">Sekundy</label>
             <input id="sheet-edit-sec" type="number" inputmode="numeric" min="0" max="59" step="1" class="input mono" />
           </div>
         </div>
-        <div class="toggle-row" style="margin-top: 8px; padding-bottom: 2px;">
+        <div class="toggle-row mt-8 pb-2">
           <div>
-            <div style="font-size:0.88rem; font-weight:500;">Uwzględnij w średniej</div>
-            <div class="muted" style="font-size:0.8rem;">Wyłącz, jeśli czas jest szacowany lub błędny</div>
+            <div class="fs-sm fw-500">Uwzględnij w średniej</div>
+            <div class="muted fs-xs">Wyłącz, jeśli czas jest szacowany lub błędny</div>
           </div>
           <label class="switch">
             <input id="sheet-edit-include-avg" type="checkbox" aria-label="Uwzględnij w średniej czasu palenia" />
             <span class="slider"></span>
           </label>
         </div>
-        <button type="button" class="btn btn-amber btn-full" style="margin-top: 10px;" data-action="save-edited-duration">Zapisz zmianę czasu</button>
+        <button type="button" class="btn btn-amber btn-full mt-10" data-action="save-edited-duration">Zapisz zmianę czasu</button>
       </div>
 
       <button type="button" id="sheet-done-btn" class="btn btn-slate btn-full" data-action="close-context-sheet">Gotowe</button>
@@ -522,8 +520,8 @@
   <!-- ================= MODAL: SOS / OPÓŹNIACZ ================= -->
   <div id="sos-modal" class="backdrop center" role="dialog" aria-modal="true" aria-labelledby="sos-modal-title" data-backdrop-close="sos-modal">
     <div class="modal-box">
-      <div class="row" style="margin-bottom: 12px;">
-        <div id="sos-modal-title" style="font-weight: 600; font-size: 1.08rem;">Wsparcie w głodzie</div>
+      <div class="row mb-12">
+        <div class="fw-600 fs-lg" id="sos-modal-title">Wsparcie w głodzie</div>
         <button type="button" class="del-btn" aria-label="Zamknij okno wsparcia" data-action="close-sos-modal">✕</button>
       </div>
 
@@ -533,28 +531,28 @@
       </div>
 
       <div id="sos-panel">
-        <div class="muted" style="font-size: 0.88rem; margin-bottom: 6px;">Co wywołuje ten impuls?</div>
-        <div id="sos-trigger-chips" class="chip-grid" style="margin-top: 6px; margin-bottom: 12px;"></div>
+        <div class="muted fs-sm mb-6">Co wywołuje ten impuls?</div>
+        <div id="sos-trigger-chips" class="chip-grid mt-6 mb-12"></div>
 
         <div class="substitute-box">
-          <div class="row" style="margin-bottom: 8px;">
-            <span class="muted" style="font-size: 0.8rem; text-transform: uppercase; font-weight: 600;">Propozycja zastępcza</span>
+          <div class="row mb-8">
+            <span class="muted fs-xs uppercase fw-600">Propozycja zastępcza</span>
             <button type="button" class="btn btn-sm" data-action="cycle-substitute">Inna</button>
           </div>
-          <div id="sos-sub-text" style="font-size: 1rem; font-weight: 500; line-height: 1.45;"></div>
+          <div class="fs-base fw-500 lh-145" id="sos-sub-text"></div>
           <div id="sos-sub-meta" class="sos-sub-meta"></div>
 
           <!-- Calm static breathing phase counter (4s inhale / 6s exhale, manual start) -->
           <div class="breath-guide" aria-live="off">
             <div>
-              <div style="font-size: 0.78rem;" class="muted">Spokojny rytm oddechu (4 s / 6 s)</div>
+              <div class="muted fs-xs">Spokojny rytm oddechu (4 s / 6 s)</div>
               <div id="sos-breath-phase" class="breath-phase">Gotowy (4 s wdech / 6 s wydech)</div>
             </div>
             <span id="sos-breath-sec" class="breath-sec">—</span>
           </div>
 
-          <div class="toggle-row" style="margin-top: 8px; padding: 4px 0 2px;">
-            <label for="sos-breath-sound" style="font-size: 0.88rem; font-weight: 500; cursor: pointer; color: var(--text);">
+          <div class="toggle-row mt-8" style="padding:4px 0 2px;">
+            <label class="fs-sm fw-500 cursor-pointer c-text" for="sos-breath-sound">
               Dźwięk na wdech i wydech
             </label>
             <label class="switch" for="sos-breath-sound">
@@ -563,9 +561,9 @@
             </label>
           </div>
 
-          <div class="row" style="margin-top: 10px;">
-            <span class="muted" style="font-size: 0.86rem;">Szczyt głodu mija po 3 minutach</span>
-            <span id="sos-timer-display" class="mono" style="font-size: 1.1rem; font-weight: 600;">03:00</span>
+          <div class="row mt-10">
+            <span class="muted fs-sm">Szczyt głodu mija po 3 minutach</span>
+            <span id="sos-timer-display" class="mono fs-xl fw-600">03:00</span>
           </div>
           <div class="progress-track" style="margin: 8px 0 12px;">
             <div id="sos-progress-fill" class="progress-fill"></div>
@@ -582,17 +580,17 @@
           <div id="sos-wave-msg" class="sos-wave-msg" aria-live="polite">Wybierz powód powyżej i naciśnij Start, aby uruchomić 3-minutowy stoper oraz rytm oddechu 4 s / 6 s.</div>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top: 14px;">
+        <div class="grid grid-2 gap-10 mt-14">
           <button type="button" class="btn btn-sage" data-action="finish-sos" data-outcome="skipped">Udało się ominąć</button>
           <button type="button" class="btn btn-amber" data-action="finish-sos" data-outcome="smoked">Jednak zapaliłem</button>
         </div>
       </div>
 
       <div id="delay-panel" style="display:none;">
-        <div class="muted" style="font-size: 0.92rem; margin-bottom: 14px;">
+        <div class="muted fs-md mb-14">
           Nie musisz sobie zakazywać. Odrocz decyzję o kilka minut — gdy czas minie, zdecydujesz bez presji.
         </div>
-        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom: 12px;">
+        <div class="grid grid-3 gap-10 mb-12">
           <button type="button" class="btn btn-slate" data-action="start-delay" data-minutes="10">10 min</button>
           <button type="button" class="btn btn-slate" data-action="start-delay" data-minutes="15">15 min</button>
           <button type="button" class="btn btn-slate" data-action="start-delay" data-minutes="30">30 min</button>
@@ -610,13 +608,13 @@
           </span>
         </summary>
         <div class="sos-helpline-body">
-          <div style="font-weight: 600; margin-bottom: 4px;">Telefoniczna Poradnia Pomocy Palącym</div>
+          <div class="fw-600 mb-4">Telefoniczna Poradnia Pomocy Palącym</div>
           <div class="muted">Bezpłatne wsparcie specjalistów Narodowego Instytutu Onkologii (pon.–pt. 11:00–19:00, sob. 11:00–15:00):</div>
           <div class="helpline-links">
             <a class="btn btn-slate btn-full" href="tel:801108108">Zadzwoń: 801 108 108 (infolinia)</a>
             <a class="btn btn-full" href="tel:222118015">Zadzwoń: 22 211 80 15 (komórki i stacjonarne)</a>
           </div>
-          <div class="muted" style="font-size: 0.82rem;">
+          <div class="muted fs-xs">
             Warto też skonsultować z lekarzem lub farmaceutą wsparcie łagodzące fizyczny głód (np. cytyzynę lub nikotynową terapię zastępczą).
           </div>
         </div>
@@ -627,16 +625,16 @@
   <!-- ================= MODAL: OSOBNY POMIAR CZASU PALENIA ================= -->
   <div id="measure-modal" class="backdrop center" role="dialog" aria-modal="true" aria-labelledby="measure-modal-title" data-backdrop-close="measure-modal">
     <div class="modal-box">
-      <div class="row" style="margin-bottom: 10px;">
-        <div id="measure-modal-title" style="font-weight: 600; font-size: 1.08rem;">Pomiar czasu palenia</div>
+      <div class="row mb-10">
+        <div class="fw-600 fs-lg" id="measure-modal-title">Pomiar czasu palenia</div>
         <button type="button" class="del-btn" aria-label="Zamknij okno pomiaru" data-action="close-measure-modal">✕</button>
       </div>
 
-      <div id="measure-avg-info" class="muted" style="font-size: 0.88rem; margin-bottom: 12px;"></div>
+      <div id="measure-avg-info" class="muted fs-sm mb-12"></div>
 
       <!-- Panel 1: Gotowy do startu -->
       <div id="measure-idle-panel">
-        <div class="muted" style="font-size: 0.9rem; margin-bottom: 14px;">
+        <div class="muted fs-md mb-14">
           Zmierz realną długość palenia jednego papierosa. Wynik uśredni czas używany przy kliknięciu „Zapaliłem” na ekranie Start. Po zakończeniu zdecydujesz, czy dodać tego papierosa do dzisiejszych wypalonych.
         </div>
         <button type="button" class="btn btn-amber btn-full" data-action="start-measure">Start — zapalam papierosa</button>
@@ -646,10 +644,10 @@
       <div id="measure-running-panel" style="display:none;">
         <div id="measure-live-warning" class="measure-warning" role="status" aria-live="polite"></div>
         <div id="measure-live-clock" class="measure-clock">00:00</div>
-        <div class="muted" style="font-size: 0.86rem; text-align: center; margin-bottom: 14px;">
+        <div class="muted fs-sm text-center mb-14">
           Stoper liczy czas również po zablokowaniu ekranu. Po 7 minutach usłyszysz sygnał przypominający.
         </div>
-        <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="flex flex-col gap-10">
           <button type="button" class="btn btn-amber btn-full" data-action="stop-measure">Zgaś papierosa (Stop)</button>
           <button type="button" class="btn btn-full muted" data-action="cancel-measure">Anuluj pomiar</button>
         </div>
@@ -661,14 +659,14 @@
         <div id="measure-result-clock" class="measure-clock">00:00</div>
 
         <div class="time-edit-box">
-          <div class="muted" style="font-size: 0.84rem; font-weight: 500;">Korekta czasu (opcjonalnie)</div>
+          <div class="muted fs-sm fw-500">Korekta czasu (opcjonalnie)</div>
           <div class="time-edit-grid">
             <div>
-              <label for="measure-edit-min" class="muted" style="font-size:0.8rem; display:block; margin-bottom:4px;">Minuty</label>
+              <label for="measure-edit-min" class="muted fs-xs block mb-4">Minuty</label>
               <input id="measure-edit-min" type="number" inputmode="numeric" min="0" max="60" step="1" class="input mono" data-input-action="measure-time-input" />
             </div>
             <div>
-              <label for="measure-edit-sec" class="muted" style="font-size:0.8rem; display:block; margin-bottom:4px;">Sekundy</label>
+              <label for="measure-edit-sec" class="muted fs-xs block mb-4">Sekundy</label>
               <input id="measure-edit-sec" type="number" inputmode="numeric" min="0" max="59" step="1" class="input mono" data-input-action="measure-time-input" />
             </div>
           </div>
@@ -679,10 +677,10 @@
           </div>
         </div>
 
-        <div class="toggle-row" style="margin-bottom: 12px; padding: 6px 2px;">
+        <div class="toggle-row mb-12" style="padding:6px 2px;">
           <div>
-            <div style="font-size:0.92rem; font-weight:500;">Uwzględnij ten czas w średniej</div>
-            <div id="measure-include-avg-hint" class="muted" style="font-size:0.82rem;">Zaktualizuje realną średnią czasu palenia</div>
+            <div class="fs-md fw-500">Uwzględnij ten czas w średniej</div>
+            <div id="measure-include-avg-hint" class="muted fs-xs">Zaktualizuje realną średnią czasu palenia</div>
           </div>
           <label class="switch">
             <input id="measure-include-avg" type="checkbox" data-change-action="update-measure-done-buttons" aria-label="Uwzględnij ten czas w średniej" />
@@ -690,7 +688,7 @@
           </label>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="flex flex-col gap-10">
           <button type="button" id="measure-save-smoked-btn" class="btn btn-amber btn-full" data-action="save-measure-result" data-add-smoked="true">
             Dodaj do wypalonych i zapisz do średniej
           </button>
@@ -708,16 +706,16 @@
   <!-- ================= MODAL: BEZPIECZNIK STOPERA (>15 MIN) ================= -->
   <div id="safeguard-modal" class="backdrop center" role="dialog" aria-modal="true" aria-labelledby="safeguard-title">
     <div class="modal-box">
-      <div id="safeguard-title" style="font-weight: 600; font-size: 1.08rem; margin-bottom: 6px;">Stoper działał dłużej niż 15 minut</div>
-      <div id="safeguard-desc" class="muted" style="font-size: 0.92rem; margin-bottom: 14px;">
+      <div class="fw-600 fs-lg mb-6" id="safeguard-title">Stoper działał dłużej niż 15 minut</div>
+      <div id="safeguard-desc" class="muted fs-md mb-14">
         Prawdopodobnie telefon trafił do kieszeni po zgaszeniu. Wybierz, jak zapisać czas tego papierosa:
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="flex flex-col gap-10">
         <button type="button" id="sg-avg-btn" class="btn btn-sage btn-full" data-action="resolve-safeguard" data-choice="avg">
           Zapisz z moją średnią (05:00)
         </button>
-        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
+        <div class="grid grid-3 gap-8">
           <button type="button" class="btn" data-action="resolve-safeguard" data-choice="180">3 min</button>
           <button type="button" class="btn" data-action="resolve-safeguard" data-choice="300">5 min</button>
           <button type="button" class="btn" data-action="resolve-safeguard" data-choice="420">7 min</button>
@@ -738,22 +736,22 @@
   <!-- ================= MODAL: IMPORT / MERGE JSON ================= -->
   <div id="import-modal" class="backdrop center" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" data-backdrop-close="import-modal">
     <div class="modal-box">
-      <div class="row" style="margin-bottom: 10px;">
-        <div id="import-modal-title" style="font-weight: 600; font-size: 1.08rem;">Import kopii JSON</div>
+      <div class="row mb-10">
+        <div class="fw-600 fs-lg" id="import-modal-title">Import kopii JSON</div>
         <button type="button" class="del-btn" aria-label="Zamknij okno importu" data-action="close-import-modal">✕</button>
       </div>
 
-      <div id="import-modal-summary" style="background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; font-size: 0.92rem; line-height: 1.5;">
+      <div class="bg-surface-2 border rounded-sm mb-14 fs-md lh-150" id="import-modal-summary" style="padding:12px;">
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="flex flex-col gap-10">
         <button type="button" id="import-merge-btn" class="btn btn-sage btn-full" data-action="confirm-import-merge">
           Połącz z obecnymi danymi (Merge)
         </button>
-        <div class="muted" style="font-size: 0.82rem; margin: -4px 2px 4px;">
+        <div class="muted fs-xs" style="margin:-4px 2px 4px;">
           Dodaje tylko nowe wpisy, pomiary czasu i własne wyzwalacze. Zachowuje obecne ustawienia tego urządzenia.
         </div>
-        <button type="button" class="btn btn-full" style="color: var(--amber); border-color: var(--amber-border);" data-action="confirm-import-replace">
+        <button type="button" class="btn btn-full c-amber border-amber" data-action="confirm-import-replace">
           Zastąp wszystkie dane z pliku
         </button>
         <button type="button" class="btn btn-full muted" data-action="close-import-modal">

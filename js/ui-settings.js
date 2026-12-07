@@ -164,22 +164,22 @@ export function renderSettings() {
       const autoNote = baseline.autoBaselineCigs !== null
         ? ` <span class="muted">(z Obserwacji: ${formatCigsCount(baseline.autoBaselineCigs)} szt.)</span>`
         : '';
-      baseLabelHtml = `<strong class="mono" style="color:var(--text);">${formatCigsCount(baseline.cigsPerDay)} szt./dzień</strong> (ustawiona ręcznie)${autoNote}`;
+      baseLabelHtml = `<strong class="mono c-text">${formatCigsCount(baseline.cigsPerDay)} szt./dzień</strong> (ustawiona ręcznie)${autoNote}`;
     } else if (baseline.source === 'full') {
       const daysTxt = formatPolishCount(baseline.fullDaysCount, 'pełnego dnia', 'pełnych dni', 'pełnych dni');
-      baseLabelHtml = `<strong class="mono" style="color:var(--text);">${formatCigsCount(baseline.cigsPerDay)} szt./dzień</strong> (mediana z ${daysTxt} Obserwacji)`;
+      baseLabelHtml = `<strong class="mono c-text">${formatCigsCount(baseline.cigsPerDay)} szt./dzień</strong> (mediana z ${daysTxt} Obserwacji)`;
     } else if (baseline.source === 'provisional') {
-      baseLabelHtml = `<strong class="mono" style="color:var(--text);">~${formatCigsCount(baseline.cigsPerDay)} szt./dzień</strong> (szacunek wstępny — trwa 1. doba Obserwacji)`;
+      baseLabelHtml = `<strong class="mono c-text">~${formatCigsCount(baseline.cigsPerDay)} szt./dzień</strong> (szacunek wstępny — trwa 1. doba Obserwacji)`;
     } else {
-      baseLabelHtml = `<strong style="color:var(--amber);">brak bazy</strong> — używaj trybu Obserwacja przez 1–3 dni lub wpisz dzienną liczbę sztuk poniżej`;
+      baseLabelHtml = `<strong class="c-amber">brak bazy</strong> — używaj trybu Obserwacja przez 1–3 dni lub wpisz dzienną liczbę sztuk poniżej`;
     }
     const gapStr = baseline.baselineGapMin ? formatIntervalHuman(baseline.baselineGapMin) : 'brak (min. 2 szt. w dzień)';
     const sleepStr = formatDurationHuman(baseline.sleepHoursPerDay * 3600);
     const winSource = baseline.windowDetected ? 'wykryte z wpisów' : 'domyślne';
     baseSummaryEl.innerHTML = `
       <div>Twoja baza dzienna: ${baseLabelHtml}</div>
-      <div style="margin-top:4px;">Typowy odstęp w dzień (mediana): <strong class="mono" style="color:var(--text);">${gapStr}</strong></div>
-      <div style="margin-top:4px;">Okno dnia (bez snu): <strong class="mono" style="color:var(--text);">${baseline.wakeStartLabel}–${baseline.wakeEndLabel}</strong> (${winSource}, pominięty sen: ~${sleepStr})</div>
+      <div class="mt-4">Typowy odstęp w dzień (mediana): <strong class="mono c-text">${gapStr}</strong></div>
+      <div class="mt-4">Okno dnia (bez snu): <strong class="mono c-text">${baseline.wakeStartLabel}–${baseline.wakeEndLabel}</strong> (${winSource}, pominięty sen: ~${sleepStr})</div>
     `;
   }
 
@@ -216,8 +216,8 @@ export function renderSettings() {
   const calcHint = document.getElementById('settings-calc-hint');
   if (calcHint) {
     calcHint.innerHTML = `
-      <div>Średni koszt 1 papierosa: <strong class="mono" style="color:var(--text);">${formatPLN(avgCost)}</strong></div>
-      <div style="margin-top:4px;">Realna średnia ze stopera: <strong class="mono" style="color:var(--text);">${realAvgSec ? formatMMSS(realAvgSec) : 'brak pomiarów'}</strong>${timedCount > 0 ? ` (${timedCount} pomiarów)` : ''}</div>
+      <div>Średni koszt 1 papierosa: <strong class="mono c-text">${formatPLN(avgCost)}</strong></div>
+      <div class="mt-4">Realna średnia ze stopera: <strong class="mono c-text">${realAvgSec ? formatMMSS(realAvgSec) : 'brak pomiarów'}</strong>${timedCount > 0 ? ` (${timedCount} pomiarów)` : ''}</div>
     `;
   }
 
@@ -229,7 +229,7 @@ export function renderSettings() {
   }
   if (samplesList) {
     if (samples.length === 0) {
-      samplesList.innerHTML = `<div class="muted" style="font-size:0.86rem; padding:4px 0;">Brak zapisanych pomiarów ze stopera.</div>`;
+      samplesList.innerHTML = `<div class="muted fs-sm" style="padding:4px 0;">Brak zapisanych pomiarów ze stopera.</div>`;
     } else {
       samplesList.innerHTML = samples.slice().reverse().map(s => {
         const d = new Date(s.timestamp);
@@ -237,8 +237,8 @@ export function renderSettings() {
         return `
           <div class="list-item">
             <div>
-              <span class="mono" style="font-weight:600; color:var(--amber);">${formatMMSS(s.durationSeconds)}</span>
-              <span class="muted" style="font-size:0.84rem; margin-left:8px;">${dateStr}</span>
+              <span class="mono fw-600 c-amber">${formatMMSS(s.durationSeconds)}</span>
+              <span class="muted fs-sm ml-8">${dateStr}</span>
             </div>
             <button type="button" class="del-btn" aria-label="Usuń pomiar ${formatMMSS(s.durationSeconds)} z ${dateStr}" data-action="delete-duration-sample" data-id="${escapeHtml(s.id)}">✕</button>
           </div>
@@ -263,7 +263,7 @@ export function renderSettings() {
     return `
       <div class="list-item">
         <div>
-          <div style="font-size:0.8rem; color:var(--slate);">${escapeHtml(trig ? trig.label : 'Ogólny')}</div>
+          <div class="fs-xs c-slate">${escapeHtml(trig ? trig.label : 'Ogólny')}</div>
           <div>${escapeHtml(s.label)}</div>
         </div>
         <button type="button" class="del-btn" aria-label="Usuń zamiennik" data-action="delete-substitute" data-id="${escapeHtml(s.id)}">✕</button>
@@ -421,11 +421,11 @@ function openImportModal(fileName, parsed) {
   if (plan.newSamples.length > 0) extras.push(`+${plan.newSamples.length} pomiar czasu`);
 
   document.getElementById('import-modal-summary').innerHTML = `
-    <div style="font-weight:600; margin-bottom:4px; word-break:break-word;">${escapeHtml(fileName)}</div>
-    <div class="muted" style="font-size:0.84rem; margin-bottom:8px;">Format: ${escapeHtml(schemaLabel)}</div>
+    <div class="fw-600 mb-4 break-word">${escapeHtml(fileName)}</div>
+    <div class="muted fs-sm mb-8">Format: ${escapeHtml(schemaLabel)}</div>
     <div>Wpisy w pliku: <strong>${plan.totalEvents}</strong></div>
-    <div>Nowe do dodania: <strong style="color:var(--sage);">${plan.newEvents.length}</strong>${plan.duplicateEvents > 0 ? ` <span class="muted">(pominięte duplikaty: ${plan.duplicateEvents})</span>` : ''}</div>
-    ${extras.length > 0 ? `<div class="muted" style="margin-top:4px; font-size:0.86rem;">Dodatkowo przy scalaniu: ${escapeHtml(extras.join(', '))}</div>` : ''}
+    <div>Nowe do dodania: <strong class="c-sage">${plan.newEvents.length}</strong>${plan.duplicateEvents > 0 ? ` <span class="muted">(pominięte duplikaty: ${plan.duplicateEvents})</span>` : ''}</div>
+    ${extras.length > 0 ? `<div class="muted mt-4 fs-sm">Dodatkowo przy scalaniu: ${escapeHtml(extras.join(', '))}</div>` : ''}
   `;
 
   const mergeBtn = document.getElementById('import-merge-btn');
@@ -626,3 +626,40 @@ export function setupPwaInstallListeners() {
     renderStorageAndInstallUI();
   });
 }
+
+/* ================= AKCJE (delegacja zdarzeń w app.js) ================= */
+export const clickActions = {
+  'toggle-theme': () => toggleTheme(),
+  'open-settings-sub': (el) => openSettingsSub(el.dataset.sub || null),
+  'set-theme': (el) => setTheme(el.dataset.theme),
+  'set-font-size': (el) => setFontSize(el.dataset.size),
+  'set-sound-level': (el) => setSoundLevel(el.dataset.level),
+  'preview-sound': () => previewCurrentSound(),
+  'set-phase': (el) => setPhase(el.dataset.phase),
+  'clear-manual-baseline': () => clearManualBaseline(),
+  'apply-sub-preset': (el) => applySubstitutePreset(el.dataset.preset),
+  'delete-duration-sample': (el) => deleteDurationSample(el.dataset.id),
+  'add-trigger': () => addTrigger(),
+  'delete-trigger': (el) => deleteTrigger(el.dataset.id),
+  'add-substitute': () => addSubstitute(),
+  'delete-substitute': (el) => deleteSubstitute(el.dataset.id),
+  'request-storage-persist': () => requestManualStoragePersist(),
+  'trigger-pwa-install': () => triggerPwaInstall(),
+  'export-json': () => exportJSON(),
+  'export-csv': () => exportCSV(),
+  'close-import-modal': () => closeImportModal(),
+  'confirm-import-merge': () => confirmImportMerge(),
+  'confirm-import-replace': () => confirmImportReplace(),
+  'reset-all-data': () => resetAllData()
+};
+
+export const changeActions = {
+  'set-breath-sound': (el) => setBreathSound(el.checked, true),
+  'save-ux-settings': () => saveUxSettings(),
+  'save-numeric-settings': () => saveNumericSettings(),
+  'import-json': (el) => importJSON(el)
+};
+
+export const backdropActions = {
+  'import-modal': () => closeImportModal()
+};

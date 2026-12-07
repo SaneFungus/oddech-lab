@@ -2,6 +2,7 @@
   "name": "oddech-lab",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Spokojny, lokalny instrument (Zero-Build PWA) do obserwacji nawyków paleniowych. Bez zależności i bez bundlera.",
   "engines": {
     "node": ">=21"

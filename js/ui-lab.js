@@ -170,27 +170,27 @@ function renderSmokedCostOverviewCard(pricePerCig, nowMs) {
 
   return `
     <div class="card">
-      <div class="row" style="margin-bottom:10px; flex-wrap:wrap;">
-        <span style="font-weight:600; font-size:0.96rem;">Koszt wypalonych papierosów</span>
-        <span class="muted mono" style="font-size:0.82rem;">1 szt. = ${formatPLN(pricePerCig)}</span>
+      <div class="row mb-10 flex-wrap">
+        <span class="fw-600 fs-md">Koszt wypalonych papierosów</span>
+        <span class="muted mono fs-xs">1 szt. = ${formatPLN(pricePerCig)}</span>
       </div>
-      <div class="stats-grid-2" style="margin-bottom:0;">
-        <div class="stat-card" style="background:var(--bg);">
+      <div class="stats-grid-2 mb-0">
+        <div class="stat-card bg-base">
           <div class="label">Dziś</div>
-          <div class="val" style="color:var(--amber);">${formatPLN(cToday)}</div>
+          <div class="val c-amber">${formatPLN(cToday)}</div>
           <div class="sub">${todayList.length} szt. dzisiaj</div>
         </div>
-        <div class="stat-card" style="background:var(--bg);">
+        <div class="stat-card bg-base">
           <div class="label">Ostatnie 7 dni</div>
           <div class="val">${formatPLN(c7)}</div>
           <div class="sub">${d7List.length} szt. w 7 dni</div>
         </div>
-        <div class="stat-card" style="background:var(--bg);">
+        <div class="stat-card bg-base">
           <div class="label">Ostatnie 30 dni</div>
           <div class="val">${formatPLN(c30)}</div>
           <div class="sub">${d30List.length} szt. w 30 dni</div>
         </div>
-        <div class="stat-card" style="background:var(--bg);">
+        <div class="stat-card bg-base">
           <div class="label">Od początku</div>
           <div class="val">${formatPLN(cAll)}</div>
           <div class="sub">${allSmoked.length} szt. łącznie</div>
@@ -224,13 +224,13 @@ function renderExpenseCalculatorSection(pricePerCig, now, baseline) {
   const daysWord = windowDays === 1 ? '1 dnia' : `${windowDays} dni`;
 
   const simHtml = tempoPerDay > 0 ? `
-    <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:4px;">
-      <div style="font-weight:600; font-size:0.92rem; margin-bottom:4px;">Symulator: ile zostanie w kieszeni, gdy ograniczysz?</div>
+    <div class="border-top pt-12 mt-4">
+      <div class="fw-600 fs-md mb-4">Symulator: ile zostanie w kieszeni, gdy ograniczysz?</div>
       <div class="calc-stepper">
         <button type="button" class="calc-step-btn" data-action="adjust-calc-reduction" data-delta="-1" aria-label="Zmniejsz redukcję dzienną">−</button>
-        <div style="text-align:center;">
-          <div style="font-weight:600; font-size:0.98rem;">Mniej o <span class="mono">${reduceStr}</span> szt. / dzień</div>
-          <div class="muted" style="font-size:0.8rem; margin-top:2px;">Zostaje ok. ${remStr} szt. / dzień</div>
+        <div class="text-center">
+          <div class="fw-600 fs-base">Mniej o <span class="mono">${reduceStr}</span> szt. / dzień</div>
+          <div class="muted fs-xs mt-2">Zostaje ok. ${remStr} szt. / dzień</div>
         </div>
         <button type="button" class="calc-step-btn" data-action="adjust-calc-reduction" data-delta="1" aria-label="Zwiększ redukcję dzienną">+</button>
       </div>
@@ -240,39 +240,39 @@ function renderExpenseCalculatorSection(pricePerCig, now, baseline) {
         <button type="button" class="btn btn-sm btn-sage" data-action="set-calc-reduction" data-val="all">Do zera</button>
       </div>
       <div class="calc-result-box">
-        <div class="row" style="margin-bottom:6px; flex-wrap:wrap;">
-          <span style="font-size:0.88rem;">Oszczędność w miesiąc (30 dni):</span>
-          <strong class="mono" style="color:var(--sage); font-size:1.05rem;">${formatPLN(savedMonth)}</strong>
+        <div class="row mb-6 flex-wrap">
+          <span class="fs-sm">Oszczędność w miesiąc (30 dni):</span>
+          <strong class="mono c-sage fs-lg">${formatPLN(savedMonth)}</strong>
         </div>
-        <div class="row" style="flex-wrap:wrap;">
-          <span style="font-size:0.88rem;">Oszczędność w rok (365 dni):</span>
-          <strong class="mono" style="color:var(--sage); font-size:1.05rem;">${formatPLN(savedYear)}</strong>
+        <div class="row flex-wrap">
+          <span class="fs-sm">Oszczędność w rok (365 dni):</span>
+          <strong class="mono c-sage fs-lg">${formatPLN(savedYear)}</strong>
         </div>
-        <div class="muted" style="font-size:0.8rem; margin-top:6px;">
-          Nowy wydatek miesięczny po redukcji: <strong class="mono" style="color:var(--text);">${formatPLN(newMonthCost)}</strong>
+        <div class="muted fs-xs mt-6">
+          Nowy wydatek miesięczny po redukcji: <strong class="mono c-text">${formatPLN(newMonthCost)}</strong>
         </div>
       </div>
     </div>
   ` : `
-    <div class="muted" style="font-size:0.86rem;">Gdy pojawią się zapisane papierosy, kalkulator policzy symulację oszczędności przy ograniczaniu.</div>
+    <div class="muted fs-sm">Gdy pojawią się zapisane papierosy, kalkulator policzy symulację oszczędności przy ograniczaniu.</div>
   `;
 
   const bodyHtml = `
-    <div class="muted" style="font-size:0.85rem; margin-bottom:10px;">
-      Wyliczono z Twoich danych z telefonu (średnio <strong class="mono" style="color:var(--text);">${tempoStr} szt./dzień</strong> z ost. ${daysWord}, po ${formatPLN(pricePerCig)}/szt.):
+    <div class="muted fs-sm mb-10">
+      Wyliczono z Twoich danych z telefonu (średnio <strong class="mono c-text">${tempoStr} szt./dzień</strong> z ost. ${daysWord}, po ${formatPLN(pricePerCig)}/szt.):
     </div>
     <div class="stats-grid-3">
-      <div class="stat-card" style="background:var(--bg);">
+      <div class="stat-card bg-base">
         <div class="label">Tydzień</div>
         <div class="val">${formatPLN(weekCost)}</div>
         <div class="sub">7 dni</div>
       </div>
-      <div class="stat-card" style="background:var(--bg);">
+      <div class="stat-card bg-base">
         <div class="label">Miesiąc</div>
-        <div class="val" style="color:var(--amber);">${formatPLN(monthCost)}</div>
+        <div class="val c-amber">${formatPLN(monthCost)}</div>
         <div class="sub">30 dni</div>
       </div>
-      <div class="stat-card" style="background:var(--bg);">
+      <div class="stat-card bg-base">
         <div class="label">Rok</div>
         <div class="val">${formatPLN(yearCost)}</div>
         <div class="sub">365 dni</div>
@@ -307,24 +307,24 @@ function renderWithdrawalGuideSection(now) {
   const showBackToToday = quitDay !== null && quitDay <= 14 && activeDay !== quitDay;
 
   const bodyHtml = `
-    <div class="muted" style="font-size:0.86rem; margin-bottom:8px;">
+    <div class="muted fs-sm mb-8">
       Objawy odstawienia nikotyny (rozkojarzenie, drażliwość, mgła w głowie) często udają przemęczenie lub nasilenie ADHD. Sprawdź, czego możesz się spodziewać dzień po dniu:
     </div>
     <div class="calc-stepper">
-      <button type="button" class="calc-step-btn" data-action="step-guide-day" data-delta="-1" aria-label="Poprzedni dzień przewodnika" ${activeDay <= 1 ? 'disabled style="opacity:0.4; cursor:default;"' : ''}>←</button>
-      <div style="text-align:center;">
-        <div style="font-weight:600; font-size:1rem;">Dzień <span class="mono">${entry.day}</span> z 14</div>
-        <div class="muted" style="font-size:0.8rem; margin-top:2px;">${quitDay === entry.day ? 'Dzisiejszy etap' : 'Przegląd etapów'}</div>
+      <button type="button" class="calc-step-btn" data-action="step-guide-day" data-delta="-1" aria-label="Poprzedni dzień przewodnika" ${activeDay <= 1 ? 'disabled' : ''}>←</button>
+      <div class="text-center">
+        <div class="fw-600 fs-base">Dzień <span class="mono">${entry.day}</span> z 14</div>
+        <div class="muted fs-xs mt-2">${quitDay === entry.day ? 'Dzisiejszy etap' : 'Przegląd etapów'}</div>
       </div>
-      <button type="button" class="calc-step-btn" data-action="step-guide-day" data-delta="1" aria-label="Następny dzień przewodnika" ${activeDay >= 14 ? 'disabled style="opacity:0.4; cursor:default;"' : ''}>→</button>
+      <button type="button" class="calc-step-btn" data-action="step-guide-day" data-delta="1" aria-label="Następny dzień przewodnika" ${activeDay >= 14 ? 'disabled' : ''}>→</button>
     </div>
-    ${showBackToToday ? `<button type="button" class="btn btn-sm btn-full" style="margin-bottom:8px;" data-action="reset-guide-day">Wróć do dzisiejszego dnia (Dzień ${quitDay})</button>` : ''}
+    ${showBackToToday ? `<button type="button" class="btn btn-sm btn-full mb-8" data-action="reset-guide-day">Wróć do dzisiejszego dnia (Dzień ${quitDay})</button>` : ''}
     <div class="guide-card-box">
       <span class="guide-badge ${badgeClass}">${badgeLabel}</span>
-      <div style="font-weight:600; font-size:1rem; margin-bottom:6px;">Dzień ${entry.day}: ${escapeHtml(entry.title)}</div>
-      <div style="font-size:0.92rem; line-height:1.55;">${escapeHtml(entry.body)}</div>
+      <div class="fw-600 fs-base mb-6">Dzień ${entry.day}: ${escapeHtml(entry.title)}</div>
+      <div class="fs-md lh-155">${escapeHtml(entry.body)}</div>
       <div class="guide-tip-box">
-        <strong style="color:var(--sage);">Podpowiedź na dziś:</strong> ${escapeHtml(entry.tip)}
+        <strong class="c-sage">Podpowiedź na dziś:</strong> ${escapeHtml(entry.tip)}
       </div>
     </div>
   `;
@@ -335,7 +335,7 @@ function renderWithdrawalGuideSection(now) {
 function renderPiggyBankFormHtml(goalName, goalAmount, hasGoal) {
   const valStr = goalAmount > 0 ? Number(goalAmount).toFixed(2) : '';
   return `
-    <div class="muted" style="font-size:0.86rem; margin-bottom:10px;">
+    <div class="muted fs-sm mb-10">
       Wybierz szybką propozycję lub wpisz własną nagrodę, na którą odkładasz z niewypalonych papierosów:
     </div>
     <div class="piggy-presets">
@@ -351,9 +351,9 @@ function renderPiggyBankFormHtml(goalName, goalAmount, hasGoal) {
       <label for="piggy-goal-amount">Kwota celu (zł)</label>
       <input id="piggy-goal-amount" type="number" inputmode="decimal" min="1" step="0.01" class="input mono" value="${valStr}" placeholder="np. 150.00" />
     </div>
-    <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+    <div class="flex flex-col gap-8 mt-12">
       <button type="button" class="btn btn-sage btn-full" data-action="save-savings-goal">Zapisz cel w Skarbonce</button>
-      ${hasGoal ? `<button type="button" class="btn btn-full" style="color:var(--amber); border-color:var(--amber-border);" data-action="clear-savings-goal">Usuń cel Skarbonki</button>` : ''}
+      ${hasGoal ? `<button type="button" class="btn btn-full c-amber border-amber" data-action="clear-savings-goal">Usuń cel Skarbonki</button>` : ''}
     </div>
   `;
 }
@@ -379,23 +379,23 @@ function renderPiggyBankSection(savedAllCost, pricePerCig) {
 
   const statusLine = remaining > 0
     ? `Brakuje jeszcze <strong class="mono">${formatPLN(remaining)}</strong> (ok. <strong>${cigsLeft}</strong> niewypalonych szt.)`
-    : `<strong style="color:var(--sage);">✓ Cel osiągnięty!</strong> Nadwyżka ponad cel: <strong class="mono">${formatPLN(savedAllCost - goalAmount)}</strong>`;
+    : `<strong class="c-sage">✓ Cel osiągnięty!</strong> Nadwyżka ponad cel: <strong class="mono">${formatPLN(savedAllCost - goalAmount)}</strong>`;
 
   return `
     <div class="card">
-      <div class="row" style="margin-bottom:4px; flex-wrap:wrap;">
+      <div class="row mb-4 flex-wrap">
         <div>
-          <div class="muted" style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; font-weight:600;">Skarbonka · Twój cel</div>
-          <div style="font-weight:600; font-size:1.02rem; margin-top:2px;">${escapeHtml(goalName)}</div>
+          <div class="muted fs-xs uppercase tracking-wide fw-600">Skarbonka · Twój cel</div>
+          <div class="fw-600 fs-lg mt-2">${escapeHtml(goalName)}</div>
         </div>
-        <span class="mono" style="font-size:1.15rem; font-weight:600; color:var(--sage);">${pctDisplay}%</span>
+        <span class="mono fs-xl fw-600 c-sage">${pctDisplay}%</span>
       </div>
       <progress class="piggy-progress" max="100" value="${clampedPct.toFixed(1)}" aria-label="Postęp celu w Skarbonce: ${pctDisplay}%"></progress>
-      <div class="row" style="font-size:0.88rem; flex-wrap:wrap; margin-bottom:4px;">
-        <span>Zebrano: <strong class="mono" style="color:var(--sage);">${formatPLN(savedAllCost)}</strong></span>
-        <span class="muted">Cel: <strong class="mono" style="color:var(--text);">${formatPLN(goalAmount)}</strong></span>
+      <div class="row fs-sm flex-wrap mb-4">
+        <span>Zebrano: <strong class="mono c-sage">${formatPLN(savedAllCost)}</strong></span>
+        <span class="muted">Cel: <strong class="mono c-text">${formatPLN(goalAmount)}</strong></span>
       </div>
-      <div class="muted" style="font-size:0.85rem;">${statusLine}</div>
+      <div class="muted fs-sm">${statusLine}</div>
 
       <details class="samples-details">
         <summary>
@@ -437,23 +437,23 @@ function renderBaselineMethodologySection(baseline, allSavings) {
       : `Aby oszczędności podczas niepalenia w trybie <strong>Rzucanie</strong> liczyły się automatycznie (nawet bez klikania „Ominąłem”), zbierz 1–3 dni w trybie Obserwacja lub wpisz swoją dzienną liczbę papierosów w Ustawieniach.`);
 
   const bodyHtml = `
-    <div class="stats-grid-2" style="margin-bottom:10px;">
-      <div class="stat-card" style="background:var(--bg);">
+    <div class="stats-grid-2 mb-10">
+      <div class="stat-card bg-base">
         <div class="label">Bazowa liczba dziennie</div>
         <div class="val">${baseline.cigsPerDay ? `${formatCigsCount(baseline.cigsPerDay)} szt.` : '—'}</div>
         <div class="sub">${baseline.source === 'manual' ? 'wpisana ręcznie' : (baseline.source === 'full' ? 'mediana pełnych dni' : (baseline.source === 'provisional' ? 'szacunek wstępny' : 'brak danych'))}</div>
       </div>
-      <div class="stat-card" style="background:var(--bg);">
+      <div class="stat-card bg-base">
         <div class="label">Bazowy odstęp w dzień</div>
         <div class="val">${gapTxt}</div>
         <div class="sub">mediana (bez przerwy na sen)</div>
       </div>
     </div>
-    <div class="calc-hint" style="margin-top:0; margin-bottom:12px;">
-      <div>Okno aktywnego dnia: <strong class="mono" style="color:var(--text);">${baseline.wakeStartLabel}–${baseline.wakeEndLabel}</strong> (${winOrigin})</div>
-      <div style="margin-top:4px;">Pominięty czas snu: <strong class="mono" style="color:var(--text);">~${sleepTxt}</strong> na dobę</div>
+    <div class="calc-hint mt-0 mb-12">
+      <div>Okno aktywnego dnia: <strong class="mono c-text">${baseline.wakeStartLabel}–${baseline.wakeEndLabel}</strong> (${winOrigin})</div>
+      <div class="mt-4">Pominięty czas snu: <strong class="mono c-text">~${sleepTxt}</strong> na dobę</div>
     </div>
-    <div class="muted" style="font-size:0.86rem; line-height:1.5; margin-bottom:12px;">
+    <div class="muted fs-sm lh-150 mb-12">
       ${activeModeInfo}
     </div>
     <button type="button" class="btn btn-slate btn-full" data-action="open-baseline-settings">
@@ -477,7 +477,7 @@ function renderTodayHistorySection(now) {
       'today',
       'Dzisiejsze wpisy (edycja)',
       metaText,
-      `<div class="muted" style="font-size:0.88rem;">Brak dzisiejszych wpisów do edycji.</div>`
+      `<div class="muted fs-sm">Brak dzisiejszych wpisów do edycji.</div>`
     );
   }
 
@@ -487,15 +487,15 @@ function renderTodayHistorySection(now) {
     const trig = store.state.settings.triggers.find(x => x.id === e.triggerId);
     const isSmoked = e.type === 'smoked';
     const typeText = isSmoked ? 'Zapaliłem' : 'Ominąłem';
-    const typeColor = isSmoked ? 'var(--amber)' : 'var(--sage)';
+    const typeColorClass = isSmoked ? 'c-amber' : 'c-sage';
     const durPart = e.durationSeconds ? ` · ${formatMMSS(e.durationSeconds)}` : '';
     const trigPart = trig ? escapeHtml(trig.label) : 'Bez powodu';
 
     return `
       <div class="history-item">
         <div>
-          <div><span class="mono" style="font-weight:600;">${hm}</span> · <span style="color:${typeColor}; font-weight:600;">${typeText}</span><span class="mono muted">${durPart}</span></div>
-          <div class="muted" style="font-size:0.84rem; margin-top:2px;">${trigPart}</div>
+          <div><span class="mono fw-600">${hm}</span> · <span class="${typeColorClass} fw-600">${typeText}</span><span class="mono muted">${durPart}</span></div>
+          <div class="muted fs-sm mt-2">${trigPart}</div>
         </div>
         <div class="history-actions">
           <button type="button" class="btn btn-sm" data-action="edit-event" data-id="${escapeHtml(e.id)}">Edytuj</button>
@@ -538,13 +538,13 @@ function renderDailyAgencySection(events, now) {
     return `
       <rect x="${x}" y="${ySmoked}" width="${barW}" height="${smokedH}" rx="2" fill="var(--amber)" />
       <rect x="${x}" y="${ySkipped}" width="${barW}" height="${skippedH}" rx="2" fill="var(--sage)" />
-      ${showLabel ? `<text x="${x + barW / 2}" y="${h - 6}" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">${d.label}</text>` : ''}
+      ${showLabel ? `<text x="${x + barW / 2}" y="${h - 6}" text-anchor="middle" fill="var(--text-muted)" font-size="11">${d.label}</text>` : ''}
     `;
   }).join('');
 
   const bodyHtml = `
-    <div style="font-size:0.84rem; margin-bottom:10px;" class="muted">
-      Legenda: <span style="color:var(--sage); font-weight:600;">■ Ominięte</span> · <span style="color:var(--amber); font-weight:600;">■ Zapalone</span>
+    <div class="muted fs-sm mb-10">
+      Legenda: <span class="c-sage fw-600">■ Ominięte</span> · <span class="c-amber fw-600">■ Zapalone</span>
     </div>
     <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres ominiętych i zapalonych dzień po dniu">${barsSvg}</svg>
   `;
@@ -580,7 +580,7 @@ function renderIntervalTrendSection(events, currentGap, baselineGap, now) {
       'intervals',
       'Wydłużanie przerw między papierosami',
       metaText,
-      `<div class="muted" style="font-size:0.88rem;">Gdy w ciągu jednego dnia (bez przerwy nocnej na sen) pojawią się co najmniej 2 zapalone papierosy, zobaczysz tutaj dzienną medianę odstępu w porównaniu z bazą z Obserwacji.</div>`
+      `<div class="muted fs-sm">Gdy w ciągu jednego dnia (bez przerwy nocnej na sen) pojawią się co najmniej 2 zapalone papierosy, zobaczysz tutaj dzienną medianę odstępu w porównaniu z bazą z Obserwacji.</div>`
     );
   }
 
@@ -603,14 +603,14 @@ function renderIntervalTrendSection(events, currentGap, baselineGap, now) {
     const by = h - padB - (baselineGap / maxVal) * areaH;
     baseSvg = `
       <line x1="${padL}" y1="${by}" x2="${w - 8}" y2="${by}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.9"/>
-      <text x="${w - 10}" y="${Math.max(14, by - 5)}" text-anchor="end" fill="var(--amber)" font-size="11" font-family="Azeret Mono, monospace">Baza ${Math.round(baselineGap)}m</text>
+      <text x="${w - 10}" y="${Math.max(14, by - 5)}" text-anchor="end" fill="var(--amber)" font-size="11">Baza ${Math.round(baselineGap)}m</text>
     `;
   }
 
   const bodyHtml = `
     <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres mediany odstępu między papierosami w ciągu dnia">
-      <text x="2" y="16" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">${Math.round(maxVal)}m</text>
-      <text x="2" y="${h - padB}" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">0m</text>
+      <text x="2" y="16" fill="var(--text-muted)" font-size="11">${Math.round(maxVal)}m</text>
+      <text x="2" y="${h - padB}" fill="var(--text-muted)" font-size="11">0m</text>
       ${baseSvg}
       <path d="${pathD}" fill="none" stroke="var(--slate)" stroke-width="2.2" />
       ${dotsSvg}
@@ -627,7 +627,7 @@ function renderSubstitutesTableSection(events) {
       'sos_subs',
       'Skuteczność zamienników SOS',
       'Brak użyć modułu SOS w wybranym okresie',
-      `<div class="muted" style="font-size:0.88rem;">Gdy skorzystasz z przycisku „Mam głód / SOS” na ekranie Start, tutaj zobaczysz, które zamienniki najskuteczniej pomagają Ci ominąć papierosa.</div>`
+      `<div class="muted fs-sm">Gdy skorzystasz z przycisku „Mam głód / SOS” na ekranie Start, tutaj zobaczysz, które zamienniki najskuteczniej pomagają Ci ominąć papierosa.</div>`
     );
   }
 
@@ -652,7 +652,7 @@ function renderSubstitutesTableSection(events) {
       <tr>
         <td>${escapeHtml(sub ? sub.label : 'Usunięty zamiennik')}</td>
         <td class="mono">${stats.total}</td>
-        <td class="mono" style="color:var(--sage)">${pct}%</td>
+        <td class="mono c-sage">${pct}%</td>
       </tr>
     `;
   }).join('');
@@ -674,7 +674,7 @@ function renderHourlyChartSection(smoked, peakHour, hours) {
       'hourly',
       'Pory palenia (godziny 00–23)',
       metaText,
-      `<div class="muted" style="font-size:0.88rem;">Brak zapalonych papierosów w wybranym okresie.</div>`
+      `<div class="muted fs-sm">Brak zapalonych papierosów w wybranym okresie.</div>`
     );
   }
 
@@ -690,7 +690,7 @@ function renderHourlyChartSection(smoked, peakHour, hours) {
     const showLbl = hr % 4 === 0;
     return `
       <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="1.5" fill="${cnt === maxH && cnt > 0 ? 'var(--amber)' : 'var(--chart-bar-muted)'}" />
-      ${showLbl ? `<text x="${x + barW / 2}" y="${h - 5}" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">${hr}h</text>` : ''}
+      ${showLbl ? `<text x="${x + barW / 2}" y="${h - 5}" text-anchor="middle" fill="var(--text-muted)" font-size="11">${hr}h</text>` : ''}
     `;
   }).join('');
 
@@ -711,7 +711,7 @@ function renderTriggerMapSection(smoked, topTrigLabel, topTrigPct, sortedTrigs) 
       'triggers',
       'Główne powody (wyzwalacze)',
       metaText,
-      `<div class="muted" style="font-size:0.88rem;">Brak zapalonych papierosów w wybranym okresie.</div>`
+      `<div class="muted fs-sm">Brak zapalonych papierosów w wybranym okresie.</div>`
     );
   }
 
@@ -762,7 +762,7 @@ function renderDurationAndTimerSection(smoked, realAvgSec, effAvgSec, timedCount
         <div class="hbar-row">
           <div class="hbar-head">
             <span>${escapeHtml(i.label)}</span>
-            <span class="mono" style="color:var(--amber)">${formatMMSS(i.avg)} <span class="muted">(${i.count})</span></span>
+            <span class="mono c-amber">${formatMMSS(i.avg)} <span class="muted">(${i.count})</span></span>
           </div>
           <div class="hbar-track"><div class="hbar-fill amber" style="width:${pct}%"></div></div>
         </div>
@@ -770,16 +770,16 @@ function renderDurationAndTimerSection(smoked, realAvgSec, effAvgSec, timedCount
     }).join('');
 
     byTrigHtml = `
-      <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px;">
-        <div style="font-weight:600; font-size:0.9rem; margin-bottom:10px;">Średni czas palenia wg powodu</div>
+      <div class="border-top pt-12 mt-12">
+        <div class="fw-600 fs-md mb-10">Średni czas palenia wg powodu</div>
         ${rows}
       </div>
     `;
   }
 
   const bodyHtml = `
-    <div class="muted" style="font-size:0.86rem; margin-bottom:10px;">
-      Aktualnie używany czas 1 papierosa: <strong class="mono" style="color:var(--text);">${formatMMSS(effAvgSec)}</strong>
+    <div class="muted fs-sm mb-10">
+      Aktualnie używany czas 1 papierosa: <strong class="mono c-text">${formatMMSS(effAvgSec)}</strong>
       (${realAvgSec ? `wyliczony z ${timedCount} pomiarów stopera` : 'ustawiony ręcznie — zmierz stoperem, aby urealnić'}).
     </div>
     <button type="button" class="btn btn-amber btn-full" data-action="open-measure-modal">
@@ -826,9 +826,9 @@ export function renderLab() {
   if (state.events.length === 0 && !(ui.labTab === 'progress' && allSavings.mode === 'baseline')) {
     if (ui.labTab === 'progress') {
       let emptyProgHtml = `
-        <div class="card" style="text-align:center; padding:22px 16px;">
-          <div style="font-weight:600; margin-bottom:6px;">Brak zapisanych zdarzeń</div>
-          <div class="muted" style="font-size:0.9rem; margin-bottom:12px;">Statystyki wypełnią się po pierwszych wpisach na ekranie Start. Jeśli rzucasz palenie od razu bez okresu Obserwacji, ustaw swoją dzienną bazę w Ustawieniach — wtedy oszczędności podczas niepalenia będą liczyć się automatycznie.</div>
+        <div class="card text-center" style="padding:22px 16px;">
+          <div class="fw-600 mb-6">Brak zapisanych zdarzeń</div>
+          <div class="muted fs-md mb-12">Statystyki wypełnią się po pierwszych wpisach na ekranie Start. Jeśli rzucasz palenie od razu bez okresu Obserwacji, ustaw swoją dzienną bazę w Ustawieniach — wtedy oszczędności podczas niepalenia będą liczyć się automatycznie.</div>
           <button type="button" class="btn btn-slate btn-full" data-action="open-baseline-settings">Ustaw dzienną bazę lub tryb pracy</button>
         </div>
       `;
@@ -845,9 +845,9 @@ export function renderLab() {
       return;
     }
     container.innerHTML = `
-      <div class="card" style="text-align:center; padding:28px 16px;">
-        <div style="font-weight:600; margin-bottom:6px;">Brak danych do analizy</div>
-        <div class="muted" style="font-size:0.92rem;">Zarejestruj pierwsze zdarzenia na ekranie Start, aby zobaczyć koszty, typowy odstęp (bez snu), nawyki i wykresy.</div>
+      <div class="card text-center" style="padding:28px 16px;">
+        <div class="fw-600 mb-6">Brak danych do analizy</div>
+        <div class="muted fs-md">Zarejestruj pierwsze zdarzenia na ekranie Start, aby zobaczyć koszty, typowy odstęp (bez snu), nawyki i wykresy.</div>
       </div>`;
     return;
   }
@@ -895,7 +895,7 @@ export function renderLab() {
 
     let html = `
       <div class="summary-card">
-        <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--slate); font-weight:600; margin-bottom:6px;">W skrócie · Moje nawyki (${rangeShort})</div>
+        <div class="fs-xs uppercase tracking-wide c-slate fw-600 mb-6">W skrócie · Moje nawyki (${rangeShort})</div>
         <ul class="summary-list">
           <li>Wypalone: <strong>${smoked.length} szt.</strong> (tempo dzienne: <strong>${avgPerDayStr} szt./dzień</strong>)</li>
           <li>Pora szczytu: <strong>${peakHour !== null ? `ok. ${peakHour}:00` : 'brak'}</strong> · Typowy odstęp (mediana): <strong>${medGapStr || 'brak'}</strong></li>
@@ -907,11 +907,11 @@ export function renderLab() {
     html += renderSmokedCostOverviewCard(pricePerCig, nowMs);
 
     html += `
-      <div class="section-title" style="margin-top:4px;">Rytm i czas palenia (${rangeShort})</div>
+      <div class="section-title mt-4">Rytm i czas palenia (${rangeShort})</div>
       <div class="stats-grid-2">
         <div class="stat-card">
           <div class="label">Wypalone (${rangeShort})</div>
-          <div class="val" style="color:var(--amber);">${smoked.length} szt.</div>
+          <div class="val c-amber">${smoked.length} szt.</div>
           <div class="sub">śr. ${avgPerDayStr} szt. / dzień</div>
         </div>
         <div class="stat-card">
@@ -921,7 +921,7 @@ export function renderLab() {
         </div>
         <div class="stat-card">
           <div class="label">Czas na paleniu · dziś</div>
-          <div class="val" style="color:var(--amber);">${formatDurationHuman(todaySmokedDur)}</div>
+          <div class="val c-amber">${formatDurationHuman(todaySmokedDur)}</div>
           <div class="sub">${todaySmokedList.length} szt. dzisiaj</div>
         </div>
         <div class="stat-card">
@@ -982,7 +982,7 @@ export function renderLab() {
 
     let html = `
       <div class="summary-card">
-        <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--sage); font-weight:600; margin-bottom:6px;">W skrócie · Moje postępy (${rangeShort})</div>
+        <div class="fs-xs uppercase tracking-wide c-sage fw-600 mb-6">W skrócie · Moje postępy (${rangeShort})</div>
         <ul class="summary-list">
           <li>${firstSummaryLine}</li>
           <li>Zaoszczędzone: <strong>${formatPLN(savedRangeCost)}</strong> (${rangeShort}) · <strong>${formatPLN(savedAllCost)}</strong> od początku</li>
@@ -990,16 +990,16 @@ export function renderLab() {
         </ul>
       </div>
 
-      <div class="section-title" style="margin-top:4px;">Bilans sprawczości (bez zerowania)</div>
+      <div class="section-title mt-4">Bilans sprawczości (bez zerowania)</div>
       <div class="stats-grid-2">
         <div class="stat-card">
           <div class="label">${avoidedCardLabel}</div>
-          <div class="val" style="color:var(--sage);">${avoidedRangeCigs} szt.</div>
+          <div class="val c-sage">${avoidedRangeCigs} szt.</div>
           <div class="sub">od początku: ${avoidedAllCigs} szt.</div>
         </div>
         <div class="stat-card">
           <div class="label">Odparte głody (${rangeShort})</div>
-          <div class="val" style="color:var(--sage);">${skipped.length}</div>
+          <div class="val c-sage">${skipped.length}</div>
           <div class="sub">${cravingsSubText}</div>
         </div>
         <div class="stat-card">
@@ -1033,3 +1033,16 @@ export function renderLab() {
     container.innerHTML = html;
   }
 }
+
+/* ================= AKCJE (delegacja zdarzeń w app.js) ================= */
+export const clickActions = {
+  'set-lab-tab': (el) => setLabTab(el.dataset.tab),
+  'set-lab-range': (el) => setLabRange(el.dataset.range),
+  'adjust-calc-reduction': (el) => adjustCalcReduction(Number(el.dataset.delta)),
+  'set-calc-reduction': (el) => setCalcReduction(el.dataset.val),
+  'step-guide-day': (el) => stepWithdrawalGuideDay(Number(el.dataset.delta)),
+  'reset-guide-day': () => resetWithdrawalGuideDay(),
+  'fill-piggy-preset': (el) => fillPiggyPreset(el.dataset.name, Number(el.dataset.amount)),
+  'save-savings-goal': () => saveSavingsGoal(),
+  'clear-savings-goal': () => clearSavingsGoal()
+};

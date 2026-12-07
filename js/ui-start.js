@@ -1023,3 +1023,61 @@ export function cancelDelay() {
   saveState();
   renderStart();
 }
+
+/* ================= AKCJE (delegacja zdarzeń w app.js) ================= */
+// Klucze odpowiadają atrybutom data-action / data-change-action / data-input-action / data-backdrop-close w HTML.
+export const clickActions = {
+  'smoked-tap': () => handleSmokedTap(),
+  'skipped-tap': () => handleSkippedTap(),
+  'open-sos-modal': (el) => openSosModal(el.dataset.tab || 'sos'),
+  'edit-last-event': () => editLastEvent(),
+  'undo-last-event': () => undoLastEvent(),
+  'edit-event': (el) => editEventById(el.dataset.id),
+  'delete-event': (el) => deleteEventById(el.dataset.id),
+
+  // Szuflada kontekstu
+  'close-context-sheet': () => closeContextSheet(),
+  'select-event-trigger': (el) => selectEventTrigger(el.dataset.id),
+  'select-craving-level': (el) => selectCravingLevel(Number(el.dataset.lvl)),
+  'save-edited-duration': () => saveEditedEventDuration(),
+
+  // SOS i odroczenie
+  'close-sos-modal': () => closeSosModal(),
+  'switch-sos-tab': (el) => switchSosTab(el.dataset.tab),
+  'select-sos-trigger': (el) => selectSosTrigger(el.dataset.id),
+  'cycle-substitute': () => cycleSubstitute(),
+  'toggle-sos-timer': () => toggleSosTimer(),
+  'finish-sos': (el) => finishSos(el.dataset.outcome),
+  'start-delay': (el) => startDelay(Number(el.dataset.minutes)),
+  'resolve-delay': (el) => resolveDelay(el.dataset.outcome),
+  'cancel-delay': () => cancelDelay(),
+
+  // Osobny stoper pomiaru i bezpiecznik
+  'open-measure-modal': () => openMeasureModal(),
+  'close-measure-modal': () => closeMeasureModal(),
+  'start-measure': () => startMeasureTimer(),
+  'stop-measure': () => stopMeasureTimer(),
+  'cancel-measure': () => cancelMeasureTimer(),
+  'adjust-pending-measure': (el) => adjustPendingMeasure(Number(el.dataset.delta)),
+  'pending-measure-to-avg': () => setPendingMeasureToAvg(),
+  'save-measure-result': (el) => saveMeasureResult(el.dataset.addSmoked === 'true'),
+  'discard-measure-result': () => discardMeasureResult(),
+  'resolve-safeguard': (el) => {
+    const raw = el.dataset.choice;
+    resolveSafeguard(/^\d+$/.test(raw) ? Number(raw) : raw);
+  }
+};
+
+export const changeActions = {
+  'update-measure-done-buttons': () => updateMeasureDoneButtons()
+};
+
+export const inputActions = {
+  'measure-time-input': () => onMeasureTimeInput()
+};
+
+export const backdropActions = {
+  'context-sheet': () => closeContextSheet(),
+  'sos-modal': () => closeSosModal(),
+  'measure-modal': () => closeMeasureModal()
+};

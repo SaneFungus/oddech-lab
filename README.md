@@ -60,7 +60,8 @@ Aplikacja jest w pełni statycznym **PWA (Progressive Web App)** napisanym w czy
 ```text
 .
 ├── index.html       # Szkielet interfejsu (widoki, szuflada kontekstu, modale)
-├── styles.css       # Style aplikacji i motywy (Grafit / Ciepły papier)
+├── styles.css       # Style aplikacji, motywy (Grafit / Ciepły papier) i klasy pomocnicze (.c-*, .fs-*, .mt-* …)
+├── fonts/           # Atkinson Hyperlegible (WOFF2, licencja SIL OFL — fonts/OFL.txt), bez Google Fonts
 ├── js/              # Natywne moduły ES (Zero-Build, bez bundlera)
 │   ├── constants.js # Stałe domenowe, DEFAULT_STATE, presety i przewodnik 14 dni
 │   ├── utils.js     # Formatowanie, mediana i obliczenia doby nawykowej (04:00)
@@ -72,7 +73,7 @@ Aplikacja jest w pełni statycznym **PWA (Progressive Web App)** napisanym w czy
 │   ├── ui-start.js  # Widok Start, szuflada kontekstu, SOS/opóźniacz i stoper pomiaru
 │   ├── ui-lab.js    # Widok Wykresy (Laboratorium), kalkulator i Skarbonka
 │   ├── ui-settings.js # Widok Ustawienia, kopie danych i instalacja PWA
-│   └── app.js       # Punkt wejścia, nawigacja, timery w tle i delegacja zdarzeń
+│   └── app.js       # Punkt wejścia, nawigacja, timery w tle; łączy mapy akcji z modułów widoków
 ├── tests/           # Testy jednostkowe warstwy domenowej (`npm test`, zero zależności)
 ├── package.json     # Tylko skrypt `npm test` (Node ≥ 21) — brak zależności i bundlera
 ├── manifest.json    # Konfiguracja PWA (tryb pełnoekranowy, ikony)

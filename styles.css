@@ -1,3 +1,22 @@
+/* Atkinson Hyperlegible (Braille Institute, licencja SIL OFL 1.1 — fonts/OFL.txt).
+   Krój projektowany dla osób słabowidzących: wyraźnie różne 0/O, 1/l/I, cyfry z ogonkami.
+   Pliki lokalne (bez Google Fonts): działa offline i nie wysyła zapytań poza urządzenie.
+   Są tylko grubości 400 i 700 — przeglądarka mapuje 500 → 400, a 600 → 700. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('./fonts/AtkinsonHyperlegible-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('./fonts/AtkinsonHyperlegible-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root,
 [data-theme="graphite"] {
   --bg: #121315;
@@ -54,8 +73,9 @@
 :root {
   --radius: 16px;
   --radius-sm: 10px;
-  --font-sans: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Azeret Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Liczby i stopery: ta sama czytelna czcionka, ale z cyframi o stałej szerokości (font-variant-numeric: tabular-nums). */
+  --font-mono: var(--font-sans);
   --nav-height: 74px;
 }
 
@@ -103,6 +123,7 @@ body {
 
 .mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-variant-numeric: tabular-nums;
 }
 .muted { color: var(--text-muted); }
@@ -277,6 +298,7 @@ body {
 }
 .big-btn .btn-count {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 1.65rem;
   font-weight: 600;
   padding-left: 12px;
@@ -593,6 +615,7 @@ body {
 }
 .breath-sec {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 1.15rem;
   font-weight: 600;
   color: var(--text);
@@ -669,7 +692,8 @@ body {
   padding: 13px;
 }
 .stat-card .label { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 4px; }
-.stat-card .val { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 600; }
+.stat-card .val { font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums; font-size: 1.15rem; font-weight: 600; }
 .stat-card .sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
 
 .hbar-row { margin-bottom: 12px; }
@@ -680,6 +704,7 @@ body {
 .hbar-fill.sage { background: var(--sage); }
 
 .chart-svg { width: 100%; height: auto; display: block; }
+.chart-svg text { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 .simple-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .simple-table th, .simple-table td {
@@ -852,6 +877,7 @@ body {
 .measure-banner.visible { display: block; }
 .measure-clock {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 2.6rem;
   font-weight: 600;
   color: var(--amber);
@@ -1041,6 +1067,7 @@ details[open] > summary .disclosure-badge svg { transform: rotate(180deg); }
   background: var(--surface-2);
   color: var(--text);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 1.35rem;
   font-weight: 600;
   cursor: pointer;
@@ -1050,6 +1077,7 @@ details[open] > summary .disclosure-badge svg { transform: rotate(180deg); }
   justify-content: center;
 }
 .calc-step-btn:active { background: var(--surface); }
+.calc-step-btn:disabled { opacity: 0.4; cursor: default; }
 .calc-quick-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1253,3 +1281,70 @@ details[open] > summary .disclosure-badge svg { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) {
   .settings-menu-item { transition: none; }
 }
+
+/* ================= KLASY POMOCNICZE =================
+   Zastępują style wpisane w HTML/JS (style="..."). Jedna klasa = jedna deklaracja.
+   Kolory tylko przez zmienne motywu, więc działają w obu motywach (Grafit / Ciepły papier).
+   Atrybut style="..." zostaje wyłącznie dla display:none przełączanego z JS i wartości liczonych w kodzie. */
+.c-amber { color: var(--amber); }
+.c-sage { color: var(--sage); }
+.c-slate { color: var(--slate); }
+.c-text { color: var(--text); }
+.bg-base { background: var(--bg); }
+.bg-surface-2 { background: var(--surface-2); }
+.fw-500 { font-weight: 500; }
+.fw-600 { font-weight: 600; }
+/* Skala tekstu: 6 stopni w rem (rośnie z przełącznikiem rozmiaru tekstu). */
+.fs-xs { font-size: 0.82rem; }
+.fs-sm { font-size: 0.88rem; }
+.fs-md { font-size: 0.96rem; }
+.fs-base { font-size: 1rem; }
+.fs-lg { font-size: 1.08rem; }
+.fs-xl { font-size: 1.15rem; }
+.text-center { text-align: center; }
+.uppercase { text-transform: uppercase; }
+.tracking-tight { letter-spacing: -0.01em; }
+.tracking-wide { letter-spacing: 0.05em; }
+.break-word { word-break: break-word; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.grid { display: grid; }
+.grid-2 { grid-template-columns: 1fr 1fr; }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.block { display: block; }
+.items-center { align-items: center; }
+.shrink-0 { flex-shrink: 0; }
+.gap-10 { gap: 10px; }
+.gap-8 { gap: 8px; }
+.mb-0 { margin-bottom: 0; }
+.mb-10 { margin-bottom: 10px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-14 { margin-bottom: 14px; }
+.mb-4 { margin-bottom: 4px; }
+.mb-6 { margin-bottom: 6px; }
+.mb-8 { margin-bottom: 8px; }
+.ml-3 { margin-left: 3px; }
+.ml-4 { margin-left: 4px; }
+.ml-8 { margin-left: 8px; }
+.mt-0 { margin-top: 0; }
+.mt-10 { margin-top: 10px; }
+.mt-12 { margin-top: 12px; }
+.mt-14 { margin-top: 14px; }
+.mt-2 { margin-top: 2px; }
+.mt-4 { margin-top: 4px; }
+.mt-6 { margin-top: 6px; }
+.mt-8 { margin-top: 8px; }
+.pb-2 { padding-bottom: 2px; }
+.pl-8 { padding-left: 8px; }
+.pt-10 { padding-top: 10px; }
+.pt-12 { padding-top: 12px; }
+.border { border: 1px solid var(--border); }
+.border-amber { border-color: var(--amber-border); }
+.border-top { border-top: 1px solid var(--border); }
+.rounded-sm { border-radius: var(--radius-sm); }
+.cursor-pointer { cursor: pointer; }
+.lh-140 { line-height: 1.4; }
+.lh-145 { line-height: 1.45; }
+.lh-150 { line-height: 1.5; }
+.lh-155 { line-height: 1.55; }

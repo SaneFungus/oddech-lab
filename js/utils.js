@@ -134,3 +134,15 @@ export function doesHabitDayOverlapQuitting(hdDate, periods, nowMs = Date.now())
     return pStart < end && pEnd > start;
   });
 }
+
+/** Łączy mapy akcji { 'nazwa-akcji': handler } z modułów widoków; zdublowana nazwa to błąd programisty. */
+export function mergeActionMaps(...maps) {
+  const merged = {};
+  for (const map of maps) {
+    for (const [name, handler] of Object.entries(map || {})) {
+      if (name in merged) throw new Error(`Zdublowana akcja: ${name}`);
+      merged[name] = handler;
+    }
+  }
+  return merged;
+}
