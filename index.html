@@ -1552,25 +1552,36 @@
         <div class="card">
           <div class="section-title" style="margin-top:0;">Aktywny tryb pracy</div>
           <div class="tabs" style="margin-bottom: 8px;">
-            <button id="phase-btn-obs" class="tab-btn" onclick="setPhase('observation')">Obserwacja</button>
-            <button id="phase-btn-quit" class="tab-btn" onclick="setPhase('quitting')">Rzucanie</button>
+            <button id="phase-btn-obs" type="button" class="tab-btn" onclick="setPhase('observation')">Obserwacja</button>
+            <button id="phase-btn-quit" type="button" class="tab-btn" onclick="setPhase('quitting')">Rzucanie</button>
           </div>
           <div id="phase-desc" class="muted" style="font-size: 0.86rem;"></div>
+          <div id="settings-baseline-summary" class="calc-hint" style="margin-top: 12px;"></div>
         </div>
 
         <div class="card">
           <div class="section-title" style="margin-top:0;">Parametry bazowe</div>
           <div class="field">
             <label for="set-price">Cena paczki (zł)</label>
-            <input id="set-price" type="number" inputmode="decimal" step="0.1" min="1" class="input mono" onchange="saveNumericSettings()" />
+            <input id="set-price" name="packPrice" type="number" inputmode="decimal" step="0.1" min="1" enterkeyhint="done" class="input mono" onchange="saveNumericSettings()" />
           </div>
           <div class="field">
             <label for="set-per-pack">Sztuk w paczce</label>
-            <input id="set-per-pack" type="number" inputmode="numeric" step="1" min="1" class="input mono" onchange="saveNumericSettings()" />
+            <input id="set-per-pack" name="cigsPerPack" type="number" inputmode="numeric" step="1" min="1" enterkeyhint="done" class="input mono" onchange="saveNumericSettings()" />
           </div>
           <div class="field">
             <label for="set-default-min">Domyślny czas palenia (min)</label>
-            <input id="set-default-min" type="number" inputmode="decimal" step="0.5" min="1" class="input mono" onchange="saveNumericSettings()" />
+            <input id="set-default-min" name="minutesPerCig" type="number" inputmode="decimal" step="0.5" min="1" enterkeyhint="done" class="input mono" onchange="saveNumericSettings()" />
+          </div>
+          <div class="field">
+            <label for="set-baseline-cigs">Dzienna baza przed rzucaniem (szt./dzień — opcjonalnie)</label>
+            <input id="set-baseline-cigs" name="manualBaselineCigsPerDay" type="number" inputmode="decimal" step="0.5" min="0.5" max="120" enterkeyhint="done" placeholder="Auto z okresu Obserwacji" aria-describedby="set-baseline-hint" class="input mono" onchange="saveNumericSettings()" />
+            <div id="set-baseline-hint" class="muted" style="font-size: 0.82rem; margin-top: 6px; line-height: 1.45;">
+              Zostaw puste, aby wyliczać bazę automatycznie z pełnych dni Obserwacji (z pominięciem snu). Wpisz liczbę tylko wtedy, gdy pomijasz Obserwację lub chcesz skorygować bazę ręcznie.
+            </div>
+            <button id="reset-manual-baseline-btn" type="button" class="btn btn-sm btn-full" style="display:none; margin-top: 8px;" onclick="clearManualBaseline()">
+              Przywróć automatyczną bazę z Obserwacji
+            </button>
           </div>
           <div id="settings-calc-hint" class="calc-hint"></div>
           <button class="btn btn-amber btn-full" style="margin-top: 12px;" onclick="openMeasureModal()">
@@ -1991,6 +2002,12 @@
     const AUTO_CLOSE_DELAY_MS = 750;
     const SMOKE_DEBOUNCE_MS = 1500;
     const TOAST_DURATION_MS = 4000;
+    const HABIT_DAY_ROLLOVER_HOUR = 4; // 04:00 AM rollover keeps late-night cigs in the same waking day
+    const DEFAULT_WAKE_START_HADJ = 7.0; // 07:00
+    const DEFAULT_WAKE_END_HADJ = 23.0; // 23:00 (16h waking window, 8h sleep)
+    const OBS_INTRADAY_MAX_GAP_MIN = 360; // 6h max intra-day gap in Observation
+    const QUIT_INTRADAY_MAX_GAP_MIN = 720; // 12h max intra-day gap in Quitting
+    const PHASE_ACCIDENTAL_TOGGLE_MS = 15 * 60 * 1000; // 15 min grace window for accidental mode switch
 
     const SUBSTITUTE_PRESETS = {
       audhd: [
@@ -2034,6 +2051,8 @@
         packPrice: 22.0,
         cigsPerPack: 20,
         minutesPerCig: 5.0,
+        manualBaselineCigsPerDay: null,
+        quittingPeriods: [],
         savingsGoalName: '',
         savingsGoalAmount: 0,
         triggers: [
@@ -2196,12 +2215,86 @@
     let pendingMeasureEdited = false;
     let pendingMeasureWarning = '';
 
+    function normalizeQuittingPeriods(st) {
+      if (!st || !st.settings) return st;
+      const rawManual = st.settings.manualBaselineCigsPerDay;
+      const numManual = (rawManual === null || rawManual === '' || rawManual === undefined)
+        ? null
+        : Number(String(rawManual).replace(',', '.'));
+      st.settings.manualBaselineCigsPerDay = (Number.isFinite(numManual) && numManual > 0)
+        ? Math.round(numManual * 10) / 10
+        : null;
+
+      let periods = Array.isArray(st.settings.quittingPeriods)
+        ? st.settings.quittingPeriods
+            .filter(p => p && typeof p.startedAt === 'string' && !Number.isNaN(new Date(p.startedAt).getTime()))
+            .map(p => ({
+              startedAt: p.startedAt,
+              endedAt: (p.endedAt && !Number.isNaN(new Date(p.endedAt).getTime())) ? p.endedAt : null
+            }))
+        : [];
+
+      if (periods.length === 0) {
+        const sortedEvts = Array.isArray(st.events)
+          ? st.events.toSorted((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
+          : [];
+        let openRunStart = null;
+        sortedEvts.forEach(e => {
+          const ph = e.phase || 'observation';
+          if (ph === 'quitting' && openRunStart === null) {
+            openRunStart = e.timestamp;
+          } else if (ph === 'observation' && openRunStart !== null) {
+            periods.push({ startedAt: openRunStart, endedAt: e.timestamp });
+            openRunStart = null;
+          }
+        });
+        if (st.settings.phase === 'quitting') {
+          const changedMs = st.settings.phaseChangedAt ? new Date(st.settings.phaseChangedAt).getTime() : NaN;
+          const runMs = openRunStart ? new Date(openRunStart).getTime() : NaN;
+          let startIso;
+          if (Number.isFinite(changedMs) && Number.isFinite(runMs)) {
+            startIso = new Date(Math.min(changedMs, runMs)).toISOString();
+          } else if (Number.isFinite(changedMs)) {
+            startIso = new Date(changedMs).toISOString();
+          } else if (Number.isFinite(runMs)) {
+            startIso = new Date(runMs).toISOString();
+          } else {
+            startIso = new Date().toISOString();
+          }
+          periods.push({ startedAt: startIso, endedAt: null });
+        } else if (openRunStart !== null) {
+          const endIso = (st.settings.phaseChangedAt && !Number.isNaN(new Date(st.settings.phaseChangedAt).getTime()) &&
+                          new Date(st.settings.phaseChangedAt).getTime() >= new Date(openRunStart).getTime())
+            ? st.settings.phaseChangedAt
+            : sortedEvts.at(-1).timestamp;
+          periods.push({ startedAt: openRunStart, endedAt: endIso });
+        }
+      }
+
+      if (st.settings.phase === 'quitting') {
+        if (!periods.some(p => p.endedAt === null)) {
+          const startIso = (st.settings.phaseChangedAt && !Number.isNaN(new Date(st.settings.phaseChangedAt).getTime()))
+            ? st.settings.phaseChangedAt
+            : new Date().toISOString();
+          periods.push({ startedAt: startIso, endedAt: null });
+        }
+      } else {
+        const closeIso = (st.settings.phaseChangedAt && !Number.isNaN(new Date(st.settings.phaseChangedAt).getTime()))
+          ? st.settings.phaseChangedAt
+          : new Date().toISOString();
+        periods = periods.map(p => p.endedAt === null ? { ...p, endedAt: closeIso } : p);
+      }
+
+      st.settings.quittingPeriods = periods.toSorted((a, b) => new Date(a.startedAt) - new Date(b.startedAt));
+      return st;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
+        if (!raw) return normalizeQuittingPeriods(structuredClone(DEFAULT_STATE));
         const parsed = JSON.parse(raw);
-        return {
+        return normalizeQuittingPeriods({
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
           schema: SCHEMA_NAME,
@@ -2212,9 +2305,9 @@
             ...structuredClone(DEFAULT_STATE.settings),
             ...(parsed.settings || {})
           }
-        };
+        });
       } catch (e) {
-        return structuredClone(DEFAULT_STATE);
+        return normalizeQuittingPeriods(structuredClone(DEFAULT_STATE));
       }
     }
 
@@ -3394,57 +3487,488 @@
       return list.reduce((acc, e) => acc + calcEventCost(e, fallbackPrice), 0);
     }
 
-    function calcAverageIntervalMinutes(smokedList) {
-      if (smokedList.length < 2) return null;
-      const sorted = [...smokedList].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+    function calcMedian(values) {
+      if (!Array.isArray(values) || values.length === 0) return null;
+      const sorted = values.toSorted((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 === 1
+        ? sorted[mid]
+        : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    function getHabitDayDate(tsOrDate) {
+      const d = tsOrDate instanceof Date ? tsOrDate : new Date(tsOrDate);
+      const shifted = new Date(
+        d.getFullYear(), d.getMonth(), d.getDate(),
+        d.getHours() - HABIT_DAY_ROLLOVER_HOUR, d.getMinutes(), d.getSeconds(), d.getMilliseconds()
+      );
+      return new Date(shifted.getFullYear(), shifted.getMonth(), shifted.getDate());
+    }
+
+    function getHabitDayKey(tsOrDate) {
+      const hd = getHabitDayDate(tsOrDate);
+      const y = hd.getFullYear();
+      const m = String(hd.getMonth() + 1).padStart(2, '0');
+      const day = String(hd.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getHabitDayBoundsMs(hdDate) {
+      const start = new Date(hdDate.getFullYear(), hdDate.getMonth(), hdDate.getDate(), HABIT_DAY_ROLLOVER_HOUR, 0, 0, 0).getTime();
+      const end = new Date(hdDate.getFullYear(), hdDate.getMonth(), hdDate.getDate() + 1, HABIT_DAY_ROLLOVER_HOUR, 0, 0, 0).getTime();
+      return { start, end };
+    }
+
+    function diffHabitDays(hdStart, hdEnd) {
+      const utcA = Date.UTC(hdStart.getFullYear(), hdStart.getMonth(), hdStart.getDate());
+      const utcB = Date.UTC(hdEnd.getFullYear(), hdEnd.getMonth(), hdEnd.getDate());
+      return Math.round((utcB - utcA) / 86400000);
+    }
+
+    function addHabitDays(hdDate, offsetDays) {
+      return new Date(hdDate.getFullYear(), hdDate.getMonth(), hdDate.getDate() + offsetDays);
+    }
+
+    function getHabitHourAdj(tsOrDate) {
+      const d = tsOrDate instanceof Date ? tsOrDate : new Date(tsOrDate);
+      const h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+      return h < HABIT_DAY_ROLLOVER_HOUR ? h + 24 : h;
+    }
+
+    function formatHabitHourAdj(hAdj) {
+      const totalMin = Math.round((((hAdj % 24) + 24) % 24) * 60) % (24 * 60);
+      const hh = Math.floor(totalMin / 60);
+      const mm = totalMin % 60;
+      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    }
+
+    function formatIntervalHuman(minVal) {
+      if (minVal === null || !Number.isFinite(minVal) || minVal <= 0) return null;
+      const rounded = Math.round(minVal);
+      if (rounded < 90) return `${rounded} min`;
+      const h = Math.floor(rounded / 60);
+      const m = rounded % 60;
+      return m === 0 ? `${h} godz.` : `${h} godz. ${m} min`;
+    }
+
+    function formatCigsCount(val) {
+      const rounded = Math.round(val * 10) / 10;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace('.', ',');
+    }
+
+    function getActiveDayFraction(tsOrDate, wakeStartHAdj, wakeEndHAdj) {
+      const span = Math.max(1, wakeEndHAdj - wakeStartHAdj);
+      const hAdj = getHabitHourAdj(tsOrDate);
+      if (hAdj <= wakeStartHAdj) return 0;
+      if (hAdj >= wakeEndHAdj) return 1;
+      return (hAdj - wakeStartHAdj) / span;
+    }
+
+    function doesHabitDayOverlapQuitting(hdDate, periods) {
+      const { start, end } = getHabitDayBoundsMs(hdDate);
+      const nowMs = Date.now();
+      return periods.some(p => {
+        const pStart = new Date(p.startedAt).getTime();
+        const pEnd = p.endedAt ? new Date(p.endedAt).getTime() : nowMs;
+        return pStart < end && pEnd > start;
+      });
+    }
+
+    function calcIntraDayGapsMinutes(smokedList, maxGapMin = QUIT_INTRADAY_MAX_GAP_MIN) {
+      if (!Array.isArray(smokedList) || smokedList.length < 2) return [];
+      const sorted = smokedList.toSorted((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
       const gaps = [];
       for (let i = 1; i < sorted.length; i++) {
-        const diffMin = (new Date(sorted[i].timestamp) - new Date(sorted[i - 1].timestamp)) / 60000;
-        if (diffMin > 0 && diffMin <= 480) gaps.push(diffMin);
+        const prev = sorted[i - 1];
+        const curr = sorted[i];
+        // Overnight gap across different waking days (04:00 AM rollover) -> exclude sleep
+        if (getHabitDayKey(prev.timestamp) !== getHabitDayKey(curr.timestamp)) continue;
+        const diffMin = (new Date(curr.timestamp) - new Date(prev.timestamp)) / 60000;
+        const prevObs = (prev.phase || 'observation') === 'observation';
+        const currObs = (curr.phase || 'observation') === 'observation';
+        const cap = (prevObs && currObs) ? Math.min(maxGapMin, OBS_INTRADAY_MAX_GAP_MIN) : maxGapMin;
+        if (diffMin > 0 && diffMin <= cap) {
+          gaps.push(diffMin);
+        }
       }
-      if (gaps.length === 0) return null;
-      return gaps.reduce((a, b) => a + b, 0) / gaps.length;
+      return gaps;
     }
 
-    function getCalendarDaySpan(eventsList) {
-      if (eventsList.length === 0) return 1;
-      const now = new Date();
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      let minTs = Infinity;
-      eventsList.forEach(e => {
-        const t = new Date(e.timestamp).getTime();
-        if (t < minTs) minTs = t;
+    function calcMedianIntervalMinutes(smokedList, maxGapMin = QUIT_INTRADAY_MAX_GAP_MIN) {
+      return calcMedian(calcIntraDayGapsMinutes(smokedList, maxGapMin));
+    }
+
+    function getObservationBaselineInfo(now = new Date()) {
+      normalizeQuittingPeriods(state);
+      const periods = state.settings.quittingPeriods || [];
+      const todayKey = getHabitDayKey(now);
+
+      const obsSmoked = state.events
+        .filter(e => e.type === 'smoked' && (e.phase || 'observation') === 'observation')
+        .toSorted((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+      const baselineGapMin = calcMedianIntervalMinutes(obsSmoked, OBS_INTRADAY_MAX_GAP_MIN);
+
+      const dayMap = new Map();
+      obsSmoked.forEach(e => {
+        const hd = getHabitDayDate(e.timestamp);
+        const key = getHabitDayKey(e.timestamp);
+        const hAdj = getHabitHourAdj(e.timestamp);
+        let rec = dayMap.get(key);
+        if (!rec) {
+          rec = { key, hd, count: 0, firstHAdj: hAdj, lastHAdj: hAdj };
+          dayMap.set(key, rec);
+        }
+        rec.count++;
+        if (hAdj < rec.firstHAdj) rec.firstHAdj = hAdj;
+        if (hAdj > rec.lastHAdj) rec.lastHAdj = hAdj;
       });
-      if (!Number.isFinite(minTs)) return 1;
-      const first = new Date(minTs);
-      const firstStart = new Date(first.getFullYear(), first.getMonth(), first.getDate()).getTime();
-      const span = Math.max(1, Math.round((todayStart - firstStart) / 86400000) + 1);
-      return labRange === 'all' ? span : Math.min(Number(labRange), span);
+
+      const allObsDays = [...dayMap.values()].toSorted((a, b) => a.key.localeCompare(b.key));
+      let completedPureDays = allObsDays.filter(
+        d => d.key < todayKey && !doesHabitDayOverlapQuitting(d.hd, periods)
+      );
+
+      let droppedPartialFirstDay = false;
+      if (completedPureDays.length >= 2 && completedPureDays[0].firstHAdj >= 12.0) {
+        completedPureDays = completedPureDays.slice(1);
+        droppedPartialFirstDay = true;
+      } else if (completedPureDays.length === 1 && completedPureDays[0].firstHAdj >= 13.0) {
+        droppedPartialFirstDay = true;
+      }
+
+      const fullActiveDays = (completedPureDays.length === 1 && droppedPartialFirstDay)
+        ? []
+        : completedPureDays;
+
+      const fullSpanCounts = [];
+      if (fullActiveDays.length > 0) {
+        const firstHd = fullActiveDays[0].hd;
+        const lastHd = fullActiveDays.at(-1).hd;
+        const spanLen = diffHabitDays(firstHd, lastHd);
+        for (let offset = 0; offset <= spanLen; offset++) {
+          const curHd = addHabitDays(firstHd, offset);
+          if (doesHabitDayOverlapQuitting(curHd, periods)) continue;
+          const curKey = getHabitDayKey(new Date(curHd.getFullYear(), curHd.getMonth(), curHd.getDate(), 12, 0, 0));
+          const rec = dayMap.get(curKey);
+          fullSpanCounts.push(rec ? rec.count : 0);
+        }
+      }
+
+      // Personal active waking window (automatically excludes night sleep)
+      let wakeStartHAdj = DEFAULT_WAKE_START_HADJ;
+      let wakeEndHAdj = DEFAULT_WAKE_END_HADJ;
+      let windowDetected = false;
+
+      const windowSourceDays = (fullActiveDays.length > 0 ? fullActiveDays : allObsDays)
+        .filter(d => d.count >= 2 && (d.lastHAdj - d.firstHAdj) >= 4.0);
+      if (windowSourceDays.length > 0) {
+        const medFirst = calcMedian(windowSourceDays.map(d => d.firstHAdj));
+        const medLast = calcMedian(windowSourceDays.map(d => d.lastHAdj));
+        const padH = Math.min(1.0, Math.max(0.25, (baselineGapMin || 45) / 120));
+        const candStart = Math.max(4.0, medFirst - padH);
+        const candEnd = Math.min(28.0, medLast + padH);
+        if ((candEnd - candStart) >= 10.0 && (candEnd - candStart) <= 20.5) {
+          wakeStartHAdj = Math.round(candStart * 4) / 4;
+          wakeEndHAdj = Math.round(candEnd * 4) / 4;
+          windowDetected = true;
+        }
+      }
+
+      const activeHoursPerDay = Math.max(8, wakeEndHAdj - wakeStartHAdj);
+      const sleepHoursPerDay = Math.max(0, 24 - activeHoursPerDay);
+
+      let autoBaselineCigs = null;
+      let autoQuality = 'none'; // 'full' | 'provisional' | 'none'
+
+      if (fullSpanCounts.length > 0) {
+        const medSpan = calcMedian(fullSpanCounts);
+        if (medSpan > 0) {
+          autoBaselineCigs = Math.round(medSpan * 10) / 10;
+        } else {
+          const avgSpan = fullSpanCounts.reduce((a, b) => a + b, 0) / fullSpanCounts.length;
+          autoBaselineCigs = avgSpan > 0 ? Math.round(avgSpan * 10) / 10 : null;
+        }
+        if (autoBaselineCigs !== null) autoQuality = 'full';
+      } else if (allObsDays.length > 0) {
+        const sampleDay = completedPureDays.length === 1 ? completedPureDays[0] : allObsDays.at(-1);
+        if (sampleDay && sampleDay.count >= 2) {
+          const isToday = sampleDay.key === todayKey;
+          const endRefHAdj = isToday
+            ? Math.min(wakeEndHAdj, Math.max(sampleDay.lastHAdj + 0.25, getHabitHourAdj(now)))
+            : Math.max(wakeEndHAdj, sampleDay.lastHAdj + 0.25);
+          const startRefHAdj = sampleDay.firstHAdj >= 12.0
+            ? sampleDay.firstHAdj - 0.25
+            : wakeStartHAdj;
+          const observedActiveH = Math.max(0.25 * activeHoursPerDay, endRefHAdj - startRefHAdj);
+          const frac = Math.min(1, Math.max(0.25, observedActiveH / activeHoursPerDay));
+          autoBaselineCigs = Math.round((sampleDay.count / frac) * 10) / 10;
+          autoQuality = 'provisional';
+        } else if (sampleDay && sampleDay.count === 1 && sampleDay.key < todayKey) {
+          autoBaselineCigs = 1;
+          autoQuality = 'provisional';
+        }
+      }
+
+      const manualVal = state.settings.manualBaselineCigsPerDay;
+      const hasManual = typeof manualVal === 'number' && manualVal > 0;
+      const effectiveCigsPerDay = hasManual ? manualVal : autoBaselineCigs;
+      const source = hasManual ? 'manual' : autoQuality;
+
+      return {
+        cigsPerDay: effectiveCigsPerDay,
+        autoBaselineCigs,
+        manualBaselineCigs: hasManual ? manualVal : null,
+        source,
+        fullDaysCount: fullSpanCounts.length,
+        obsEventsCount: obsSmoked.length,
+        baselineGapMin,
+        wakeStartHAdj,
+        wakeEndHAdj,
+        wakeStartLabel: formatHabitHourAdj(wakeStartHAdj),
+        wakeEndLabel: formatHabitHourAdj(wakeEndHAdj),
+        activeHoursPerDay,
+        sleepHoursPerDay,
+        windowDetected
+      };
     }
 
-    function getDailyTempoInfo() {
-      if (state.events.length === 0) {
-        return { tempoPerDay: 0, windowDays: 1, recentSmokedCount: 0 };
-      }
-      const now = new Date();
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    function calcEffectiveWakingDaysInRange(now = new Date()) {
+      const baseline = getObservationBaselineInfo(now);
+      if (state.events.length === 0) return 1;
+      const nowMs = now.getTime();
       let minTs = Infinity;
       state.events.forEach(e => {
         const t = new Date(e.timestamp).getTime();
         if (t < minTs) minTs = t;
       });
-      const first = new Date(minTs);
-      const firstStart = new Date(first.getFullYear(), first.getMonth(), first.getDate()).getTime();
-      const totalDays = Math.max(1, Math.round((todayStart - firstStart) / 86400000) + 1);
-      const windowDays = Math.min(14, totalDays);
-      const cutoffStart = todayStart - (windowDays - 1) * 86400000;
-      const recentSmokedCount = state.events.filter(
-        e => e.type === 'smoked' && new Date(e.timestamp).getTime() >= cutoffStart
-      ).length;
+      if (!Number.isFinite(minTs)) return 1;
+
+      const rangeCutoffMs = labRange === 'all' ? minTs : Math.max(minTs, nowMs - Number(labRange) * 86400000);
+      const startHd = getHabitDayDate(new Date(rangeCutoffMs));
+      const endHd = getHabitDayDate(now);
+      const spanDays = diffHabitDays(startHd, endHd);
+      if (spanDays <= 0) {
+        const fStart = rangeCutoffMs <= getHabitDayBoundsMs(endHd).start
+          ? 0
+          : getActiveDayFraction(new Date(rangeCutoffMs), baseline.wakeStartHAdj, baseline.wakeEndHAdj);
+        const fNow = getActiveDayFraction(now, baseline.wakeStartHAdj, baseline.wakeEndHAdj);
+        return Math.max(0.5, fNow - fStart);
+      }
+
+      let effDays = 0;
+      for (let d = 0; d <= spanDays; d++) {
+        const curHd = addHabitDays(startHd, d);
+        const bounds = getHabitDayBoundsMs(curHd);
+        const segStart = Math.max(rangeCutoffMs, bounds.start);
+        const segEnd = Math.min(nowMs, bounds.end);
+        if (segEnd <= segStart) continue;
+        const fStart = segStart <= bounds.start
+          ? 0
+          : getActiveDayFraction(new Date(segStart), baseline.wakeStartHAdj, baseline.wakeEndHAdj);
+        const fEnd = segEnd >= bounds.end
+          ? 1
+          : getActiveDayFraction(new Date(segEnd), baseline.wakeStartHAdj, baseline.wakeEndHAdj);
+        effDays += Math.max(0, fEnd - fStart);
+      }
+      return Math.max(0.5, effDays);
+    }
+
+    function getDailyTempoInfo(now = new Date()) {
+      const baseline = getObservationBaselineInfo(now);
+      if (state.events.length === 0) {
+        const manualTempo = baseline.manualBaselineCigs || 0;
+        return { tempoPerDay: manualTempo, windowDays: 1, recentSmokedCount: 0 };
+      }
+
+      // When in Observation with established baseline, use the outlier-resistant median/manual baseline directly
+      if (state.settings.phase === 'observation' && baseline.cigsPerDay && (baseline.source === 'full' || baseline.source === 'manual')) {
+        return {
+          tempoPerDay: baseline.cigsPerDay,
+          windowDays: Math.max(1, baseline.fullDaysCount || 1),
+          recentSmokedCount: baseline.obsEventsCount
+        };
+      }
+
+      const todayHd = getHabitDayDate(now);
+      const sortedEvts = state.events.toSorted((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      const firstEvt = sortedEvts[0];
+      const firstHd = getHabitDayDate(firstEvt.timestamp);
+      const firstHAdj = getHabitHourAdj(firstEvt.timestamp);
+
+      // Completed past habit days up to 14 days back (excluding partial install afternoon if >=2 completed days exist)
+      const completedSpan = diffHabitDays(firstHd, todayHd);
+      if (completedSpan >= 1) {
+        const effectiveFirstHd = (completedSpan >= 2 && firstHAdj >= 12.0)
+          ? addHabitDays(firstHd, 1)
+          : firstHd;
+        const availCompletedDays = Math.max(1, diffHabitDays(effectiveFirstHd, todayHd));
+        const windowDays = Math.min(14, availCompletedDays);
+        const winStartHd = addHabitDays(todayHd, -windowDays);
+        const cutoffStartMs = getHabitDayBoundsMs(winStartHd).start;
+        const cutoffEndMs = getHabitDayBoundsMs(todayHd).start;
+        const recentSmokedCount = state.events.filter(e => {
+          if (e.type !== 'smoked') return false;
+          const t = new Date(e.timestamp).getTime();
+          return t >= cutoffStartMs && t < cutoffEndMs;
+        }).length;
+        return {
+          tempoPerDay: recentSmokedCount / windowDays,
+          windowDays,
+          recentSmokedCount
+        };
+      }
+
+      // Day 1 fallback: use baseline estimate or today's count
+      const todaySmokedCount = state.events.filter(e => e.type === 'smoked' && getHabitDayKey(e.timestamp) === getHabitDayKey(now)).length;
       return {
-        tempoPerDay: recentSmokedCount / windowDays,
-        windowDays,
-        recentSmokedCount
+        tempoPerDay: baseline.cigsPerDay || todaySmokedCount,
+        windowDays: 1,
+        recentSmokedCount: todaySmokedCount
+      };
+    }
+
+    function calcProgressSavings(rangeStartMs = null, now = new Date()) {
+      const baseline = getObservationBaselineInfo(now);
+      const fallbackPrice = getAvgCostPerCig();
+      const effAvgSec = getEffectiveAvgSmokeSeconds();
+      const nowMs = now.getTime();
+      const winStartMs = (typeof rangeStartMs === 'number' && Number.isFinite(rangeStartMs)) ? rangeStartMs : -Infinity;
+
+      const periods = state.settings.quittingPeriods || [];
+      const hasBaseline = typeof baseline.cigsPerDay === 'number' && baseline.cigsPerDay > 0;
+
+      const eventsInWin = state.events
+        .filter(e => {
+          const t = new Date(e.timestamp).getTime();
+          return t >= winStartMs && t <= nowMs + 60000;
+        })
+        .toSorted((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+      const skippedInWin = eventsInWin.filter(e => e.type === 'skipped');
+
+      const activePeriods = periods
+        .map(p => ({
+          startMs: Math.max(winStartMs, new Date(p.startedAt).getTime()),
+          endMs: Math.min(nowMs, p.endedAt ? new Date(p.endedAt).getTime() : nowMs)
+        }))
+        .filter(p => Number.isFinite(p.startMs) && Number.isFinite(p.endMs) && p.endMs > p.startMs);
+
+      if (!hasBaseline || activePeriods.length === 0) {
+        const avoidedCount = skippedInWin.length;
+        const savedCost = Math.round(sumEventsCost(skippedInWin, fallbackPrice) * 100) / 100;
+        return {
+          mode: hasBaseline ? 'no-quit-period' : 'clicks-only',
+          baseline,
+          avoidedCigs: avoidedCount,
+          expectedCigs: 0,
+          quitSmokedCigs: 0,
+          savedCost,
+          savedTimeSec: avoidedCount * effAvgSec
+        };
+      }
+
+      const isInActiveQuitPeriod = (tsMs) => activePeriods.some(p => tsMs >= p.startMs && tsMs <= p.endMs + 1000);
+      const obsSkippedInWin = skippedInWin.filter(e => !isInActiveQuitPeriod(new Date(e.timestamp).getTime()));
+
+      let totalAvoidedCigs = obsSkippedInWin.length;
+      let totalSavedCost = sumEventsCost(obsSkippedInWin, fallbackPrice);
+
+      const allChrono = state.events.toSorted((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      let evtCursor = 0;
+      let runningUnitCost = fallbackPrice;
+
+      let cumulativeQuitRawAvoided = 0;
+      let cumulativeQuitWholeCigs = 0;
+      let totalExpectedRaw = 0;
+      let totalQuitSmoked = 0;
+
+      const daySegmentsMap = new Map();
+      activePeriods.forEach(p => {
+        const firstHd = getHabitDayDate(new Date(p.startMs));
+        const lastHd = getHabitDayDate(new Date(Math.max(p.startMs, p.endMs - 1)));
+        const daysSpan = diffHabitDays(firstHd, lastHd);
+        for (let d = 0; d <= daysSpan; d++) {
+          const curHd = addHabitDays(firstHd, d);
+          const bounds = getHabitDayBoundsMs(curHd);
+          const segStart = Math.max(p.startMs, bounds.start);
+          const segEnd = Math.min(p.endMs, bounds.end);
+          if (segEnd <= segStart) continue;
+          const key = getHabitDayKey(new Date(curHd.getFullYear(), curHd.getMonth(), curHd.getDate(), 12, 0, 0));
+          let entry = daySegmentsMap.get(key);
+          if (!entry) {
+            entry = { key, hd: curHd, bounds, segments: [] };
+            daySegmentsMap.set(key, entry);
+          }
+          entry.segments.push({ segStart, segEnd });
+        }
+      });
+
+      const orderedHabitDays = [...daySegmentsMap.values()].toSorted((a, b) => a.key.localeCompare(b.key));
+
+      orderedHabitDays.forEach(dayEntry => {
+        const { bounds, segments } = dayEntry;
+        while (evtCursor < allChrono.length && new Date(allChrono[evtCursor].timestamp).getTime() <= bounds.end) {
+          const snap = allChrono[evtCursor].unitCostSnapshot;
+          if (typeof snap === 'number' && snap > 0) runningUnitCost = snap;
+          evtCursor++;
+        }
+
+        let dayExpected = 0;
+        let dayCapacity = 0;
+        let daySmoked = 0;
+        let daySkipped = 0;
+
+        segments.forEach(({ segStart, segEnd }) => {
+          const fStart = segStart <= bounds.start
+            ? 0
+            : getActiveDayFraction(new Date(segStart), baseline.wakeStartHAdj, baseline.wakeEndHAdj);
+          const fEnd = segEnd >= bounds.end
+            ? 1
+            : getActiveDayFraction(new Date(segEnd), baseline.wakeStartHAdj, baseline.wakeEndHAdj);
+          const isStillActiveToday = (state.settings.phase === 'quitting' && Math.abs(segEnd - nowMs) < 2000 && nowMs < bounds.end);
+          const fCapEnd = isStillActiveToday ? 1 : fEnd;
+
+          dayExpected += Math.max(0, fEnd - fStart) * baseline.cigsPerDay;
+          dayCapacity += Math.max(0, fCapEnd - fStart) * baseline.cigsPerDay;
+        });
+
+        eventsInWin.forEach(e => {
+          const t = new Date(e.timestamp).getTime();
+          if (t < bounds.start || t >= bounds.end) return;
+          if (!segments.some(s => t >= s.segStart && t <= s.segEnd + 1000)) return;
+          if (e.type === 'smoked') daySmoked++;
+          else if (e.type === 'skipped') daySkipped++;
+        });
+
+        totalExpectedRaw += dayExpected;
+        totalQuitSmoked += daySmoked;
+
+        const dayAllowance = Math.max(0, dayCapacity - daySmoked);
+        const dayAvoidedRaw = Math.max(
+          0,
+          dayExpected - daySmoked,
+          Math.min(dayAllowance, daySkipped)
+        );
+
+        cumulativeQuitRawAvoided += dayAvoidedRaw;
+        const newWhole = Math.floor(cumulativeQuitRawAvoided + 1e-9);
+        const deltaWhole = Math.max(0, newWhole - cumulativeQuitWholeCigs);
+        if (deltaWhole > 0) {
+          cumulativeQuitWholeCigs = newWhole;
+          totalAvoidedCigs += deltaWhole;
+          totalSavedCost += deltaWhole * runningUnitCost;
+        }
+      });
+
+      return {
+        mode: 'baseline',
+        baseline,
+        avoidedCigs: totalAvoidedCigs,
+        expectedCigs: Math.round(totalExpectedRaw * 10) / 10,
+        quitSmokedCigs: totalQuitSmoked,
+        savedCost: Math.round(totalSavedCost * 100) / 100,
+        savedTimeSec: totalAvoidedCigs * effAvgSec
       };
     }
 
@@ -3730,7 +4254,7 @@
       const valStr = goalAmount > 0 ? Number(goalAmount).toFixed(2) : '';
       return `
         <div class="muted" style="font-size:0.86rem; margin-bottom:10px;">
-          Wybierz szybką propozycję lub wpisz własną nagrodę, na którą odkładasz z ominiętych papierosów:
+          Wybierz szybką propozycję lub wpisz własną nagrodę, na którą odkładasz z niewypalonych papierosów:
         </div>
         <div class="piggy-presets">
           <button type="button" class="btn btn-sm" onclick="fillPiggyPreset('Książka lub drobiazg', 60)">Książka · 60,00 zł</button>
@@ -3772,7 +4296,7 @@
       const cigsLeft = pricePerCig > 0 ? Math.ceil(remaining / pricePerCig) : 0;
 
       const statusLine = remaining > 0
-        ? `Brakuje jeszcze <strong class="mono">${formatPLN(remaining)}</strong> (ok. <strong>${cigsLeft}</strong> ominiętych szt.)`
+        ? `Brakuje jeszcze <strong class="mono">${formatPLN(remaining)}</strong> (ok. <strong>${cigsLeft}</strong> niewypalonych szt.)`
         : `<strong style="color:var(--sage);">✓ Cel osiągnięty!</strong> Nadwyżka ponad cel: <strong class="mono">${formatPLN(savedAllCost - goalAmount)}</strong>`;
 
       return `
@@ -3808,6 +4332,61 @@
       `;
     }
 
+    function openBaselineSettingsFromLab() {
+      switchView('settings');
+      openSettingsSub('params');
+    }
+
+    function renderBaselineMethodologySection(baseline, allSavings) {
+      let sourceLabel;
+      if (baseline.source === 'manual') {
+        sourceLabel = `${formatCigsCount(baseline.cigsPerDay)} szt./dzień (ustawiona ręcznie)`;
+      } else if (baseline.source === 'full') {
+        const dTxt = formatPolishCount(baseline.fullDaysCount, 'pełnego dnia', 'pełnych dni', 'pełnych dni');
+        sourceLabel = `${formatCigsCount(baseline.cigsPerDay)} szt./dzień (mediana z ${dTxt} Obserwacji)`;
+      } else if (baseline.source === 'provisional') {
+        sourceLabel = `~${formatCigsCount(baseline.cigsPerDay)} szt./dzień (szacunek wstępny)`;
+      } else {
+        sourceLabel = 'Brak ustalonej bazy — kliknij, aby ustawić';
+      }
+
+      const gapTxt = baseline.baselineGapMin ? formatIntervalHuman(baseline.baselineGapMin) : 'brak (potrzeba min. 2 szt. w dzień)';
+      const sleepTxt = formatDurationHuman(baseline.sleepHoursPerDay * 3600);
+      const winOrigin = baseline.windowDetected ? 'wykryte automatycznie z Twoich wpisów' : 'domyślne (do czasu zebrania pełnego dnia)';
+      const activeModeInfo = allSavings.mode === 'baseline'
+        ? `W trybie <strong>Rzucanie</strong> oszczędności naliczają się z różnicy między Twoją bazą dzienną a faktycznie wypalonymi papierosami — wyłącznie w godzinach aktywności (<span class="mono">${baseline.wakeStartLabel}–${baseline.wakeEndLabel}</span>). Przez noc licznik stoi w miejscu, a gorszy dzień nigdy nie cofa już zebranych oszczędności.`
+        : (state.settings.phase === 'observation'
+          ? `Jesteś obecnie w trybie <strong>Obserwacja</strong>. Zbierasz prawdziwy obraz swoich nawyków — po przełączeniu na <strong>Rzucanie</strong> wyznaczona baza posłuży do automatycznego liczenia zaoszczędzonych pieniędzy i czasu podczas niepalenia.`
+          : `Aby oszczędności podczas niepalenia w trybie <strong>Rzucanie</strong> liczyły się automatycznie (nawet bez klikania „Ominąłem”), zbierz 1–3 dni w trybie Obserwacja lub wpisz swoją dzienną liczbę papierosów w Ustawieniach.`);
+
+      const bodyHtml = `
+        <div class="stats-grid-2" style="margin-bottom:10px;">
+          <div class="stat-card" style="background:var(--bg);">
+            <div class="label">Bazowa liczba dziennie</div>
+            <div class="val">${baseline.cigsPerDay ? `${formatCigsCount(baseline.cigsPerDay)} szt.` : '—'}</div>
+            <div class="sub">${baseline.source === 'manual' ? 'wpisana ręcznie' : (baseline.source === 'full' ? 'mediana pełnych dni' : (baseline.source === 'provisional' ? 'szacunek wstępny' : 'brak danych'))}</div>
+          </div>
+          <div class="stat-card" style="background:var(--bg);">
+            <div class="label">Bazowy odstęp w dzień</div>
+            <div class="val">${gapTxt}</div>
+            <div class="sub">mediana (bez przerwy na sen)</div>
+          </div>
+        </div>
+        <div class="calc-hint" style="margin-top:0; margin-bottom:12px;">
+          <div>Okno aktywnego dnia: <strong class="mono" style="color:var(--text);">${baseline.wakeStartLabel}–${baseline.wakeEndLabel}</strong> (${winOrigin})</div>
+          <div style="margin-top:4px;">Pominięty czas snu: <strong class="mono" style="color:var(--text);">~${sleepTxt}</strong> na dobę</div>
+        </div>
+        <div class="muted" style="font-size:0.86rem; line-height:1.5; margin-bottom:12px;">
+          ${activeModeInfo}
+        </div>
+        <button type="button" class="btn btn-slate btn-full" onclick="openBaselineSettingsFromLab()">
+          Zmień tryb lub skoryguj bazę w Ustawieniach
+        </button>
+      `;
+
+      return renderLabDetails('baseline_info', 'Twoja baza z Obserwacji i czas snu', sourceLabel, bodyHtml);
+    }
+
     function renderLab() {
       const isObs = state.settings.phase === 'observation';
       const pill = document.getElementById('lab-phase-pill');
@@ -3826,25 +4405,30 @@
         tabProgBtn.setAttribute('aria-selected', !isHabits ? 'true' : 'false');
       }
 
+      const now = new Date();
+      const rangeCutoffMs = labRange === 'all' ? null : (now.getTime() - Number(labRange) * 86400000);
       const events = getFilteredEvents();
       const smoked = events.filter(e => e.type === 'smoked');
       const skipped = events.filter(e => e.type === 'skipped');
       const container = document.getElementById('lab-content');
 
       const pricePerCig = getAvgCostPerCig();
+      const allSavings = calcProgressSavings(null, now);
 
-      if (state.events.length === 0) {
+      if (state.events.length === 0 && !(labTab === 'progress' && allSavings.mode === 'baseline')) {
         if (labTab === 'progress') {
           let emptyProgHtml = `
             <div class="card" style="text-align:center; padding:22px 16px;">
               <div style="font-weight:600; margin-bottom:6px;">Brak zapisanych zdarzeń</div>
-              <div class="muted" style="font-size:0.9rem;">Statystyki i wykresy wypełnią się po pierwszych wpisach na ekranie Start. Już teraz możesz skorzystać z przewodnika na pierwsze 14 dni oraz ustawić Skarbonkę poniżej.</div>
+              <div class="muted" style="font-size:0.9rem; margin-bottom:12px;">Statystyki wypełnią się po pierwszych wpisach na ekranie Start. Jeśli rzucasz palenie od razu bez okresu Obserwacji, ustaw swoją dzienną bazę w Ustawieniach — wtedy oszczędności podczas niepalenia będą liczyć się automatycznie.</div>
+              <button type="button" class="btn btn-slate btn-full" onclick="openBaselineSettingsFromLab()">Ustaw dzienną bazę lub tryb pracy</button>
             </div>
           `;
           if (Number(state.settings.savingsGoalAmount) > 0) {
             emptyProgHtml += renderPiggyBankSection(0, pricePerCig);
           }
           emptyProgHtml += `<div class="section-title">Wsparcie i cele (dotknij, aby rozwinąć)</div>`;
+          emptyProgHtml += renderBaselineMethodologySection(allSavings.baseline, allSavings);
           emptyProgHtml += renderWithdrawalGuideSection();
           if (!(Number(state.settings.savingsGoalAmount) > 0)) {
             emptyProgHtml += renderPiggyBankSection(0, pricePerCig);
@@ -3855,7 +4439,7 @@
         container.innerHTML = `
           <div class="card" style="text-align:center; padding:28px 16px;">
             <div style="font-weight:600; margin-bottom:6px;">Brak danych do analizy</div>
-            <div class="muted" style="font-size:0.92rem;">Zarejestruj pierwsze zdarzenia na ekranie Start, aby zobaczyć koszty, nawyki, postępy i wykresy.</div>
+            <div class="muted" style="font-size:0.92rem;">Zarejestruj pierwsze zdarzenia na ekranie Start, aby zobaczyć koszty, typowy odstęp (bez snu), nawyki i wykresy.</div>
           </div>`;
         return;
       }
@@ -3867,9 +4451,11 @@
 
       if (labTab !== 'progress') {
         // ==================== KARTA 1: MOJE NAWYKI ====================
-        const spanDays = getCalendarDaySpan(events);
-        const avgPerDayStr = (smoked.length / spanDays).toFixed(1).replace('.', ',');
-        const avgGap = calcAverageIntervalMinutes(smoked);
+        const baseline = allSavings.baseline;
+        const effDays = calcEffectiveWakingDaysInRange(now);
+        const avgPerDayStr = (smoked.length / effDays).toFixed(1).replace('.', ',');
+        const medGap = calcMedianIntervalMinutes(smoked);
+        const medGapStr = formatIntervalHuman(medGap);
 
         const hours = new Array(24).fill(0);
         const trigCounts = {};
@@ -3901,8 +4487,8 @@
           <div class="summary-card">
             <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--slate); font-weight:600; margin-bottom:6px;">W skrócie · Moje nawyki (${rangeShort})</div>
             <ul class="summary-list">
-              <li>Wypalone: <strong>${smoked.length} szt.</strong> (średnio <strong>${avgPerDayStr} szt./dzień</strong>)</li>
-              <li>Pora szczytu: <strong>${peakHour !== null ? `ok. ${peakHour}:00` : 'brak'}</strong> · Odstęp: <strong>${avgGap ? `${Math.round(avgGap)} min` : 'brak'}</strong></li>
+              <li>Wypalone: <strong>${smoked.length} szt.</strong> (tempo dzienne: <strong>${avgPerDayStr} szt./dzień</strong>)</li>
+              <li>Pora szczytu: <strong>${peakHour !== null ? `ok. ${peakHour}:00` : 'brak'}</strong> · Typowy odstęp (mediana): <strong>${medGapStr || 'brak'}</strong></li>
               <li>Główny powód: <strong>${escapeHtml(topTrigLabel)}</strong>${smoked.length > 0 ? ` (${topTrigPct}%)` : ''}</li>
             </ul>
           </div>
@@ -3919,9 +4505,9 @@
               <div class="sub">śr. ${avgPerDayStr} szt. / dzień</div>
             </div>
             <div class="stat-card">
-              <div class="label">Średni odstęp (${rangeShort})</div>
-              <div class="val">${avgGap ? `${Math.round(avgGap)} min` : '—'}</div>
-              <div class="sub">między papierosami w dzień</div>
+              <div class="label">Typowy odstęp (${rangeShort})</div>
+              <div class="val">${medGapStr || '—'}</div>
+              <div class="sub">mediana w dzień (bez ~${Math.round(baseline.sleepHoursPerDay)}h snu)</div>
             </div>
             <div class="stat-card">
               <div class="label">Czas na paleniu · dziś</div>
@@ -3937,6 +4523,7 @@
         `;
 
         html += `<div class="section-title">Szczegóły i narzędzia (dotknij, aby rozwinąć)</div>`;
+        html += renderBaselineMethodologySection(baseline, allSavings);
         html += renderExpenseCalculatorSection(pricePerCig);
         html += renderHourlyChartSection(smoked, peakHour);
         html += renderTriggerMapSection(smoked, topTrigLabel, topTrigPct);
@@ -3946,29 +4533,49 @@
         container.innerHTML = html;
       } else {
         // ==================== KARTA 2: MOJE POSTĘPY ====================
+        const rangeSavings = labRange === 'all' ? allSavings : calcProgressSavings(rangeCutoffMs, now);
+        const baseline = allSavings.baseline;
         const allSkippedList = state.events.filter(e => e.type === 'skipped');
         const totalDecisions = smoked.length + skipped.length;
         const winRate = totalDecisions > 0 ? Math.round((skipped.length / totalDecisions) * 100) : 0;
 
-        const savedRangeCost = sumEventsCost(skipped, pricePerCig);
-        const savedAllCost = sumEventsCost(allSkippedList, pricePerCig);
-        const timeSavedRangeSec = skipped.length * effAvgSec;
-        const timeSavedAllSec = allSkippedList.length * effAvgSec;
+        const savedRangeCost = rangeSavings.savedCost;
+        const savedAllCost = allSavings.savedCost;
+        const timeSavedRangeSec = rangeSavings.savedTimeSec;
+        const timeSavedAllSec = allSavings.savedTimeSec;
+        const avoidedRangeCigs = rangeSavings.avoidedCigs;
+        const avoidedAllCigs = allSavings.avoidedCigs;
 
-        const currentGap = calcAverageIntervalMinutes(smoked);
-        const obsSmoked = state.events.filter(e => e.type === 'smoked' && e.phase === 'observation');
-        const baselineGap = calcAverageIntervalMinutes(obsSmoked);
+        const currentGap = calcMedianIntervalMinutes(smoked, QUIT_INTRADAY_MAX_GAP_MIN);
+        const baselineGap = baseline.baselineGapMin;
 
-        let gapSummaryLine = `Średni odstęp (${rangeShort}): <strong>${currentGap ? `${Math.round(currentGap)} min` : 'za mało danych'}</strong>`;
-        if (baselineGap) {
-          gapSummaryLine += ` (baza z Obserwacji: <strong>${Math.round(baselineGap)} min</strong>)`;
+        let firstSummaryLine;
+        if (rangeSavings.mode === 'baseline') {
+          firstSummaryLine = `Niewypalone: <strong>${avoidedRangeCigs} szt.</strong> względem bazy (<strong>${formatCigsCount(baseline.cigsPerDay)} szt./dzień</strong> w godz. ${baseline.wakeStartLabel}–${baseline.wakeEndLabel})`;
+        } else if (baseline.cigsPerDay) {
+          firstSummaryLine = `Odparte pokusy: <strong>${skipped.length} szt.</strong> (włącz tryb <strong>Rzucanie</strong>, aby liczyć oszczędności z bazy ${formatCigsCount(baseline.cigsPerDay)} szt./dzień)`;
+        } else {
+          firstSummaryLine = `Odparte pokusy: <strong>${skipped.length} szt.</strong> wobec <strong>${smoked.length} zapalonych</strong>`;
         }
+
+        const currentGapText = currentGap
+          ? formatIntervalHuman(currentGap)
+          : (smoked.length === 0 && rangeSavings.mode === 'baseline' ? '0 zapalonych w tym okresie' : 'za mało danych');
+        let gapSummaryLine = `Typowy odstęp w dzień (mediana): <strong>${currentGapText}</strong>`;
+        if (baselineGap) {
+          gapSummaryLine += ` (baza z Obserwacji: <strong>${formatIntervalHuman(baselineGap)}</strong>)`;
+        }
+
+        const avoidedCardLabel = allSavings.mode === 'baseline' ? `Niewypalone (${rangeShort})` : `Ominięte (${rangeShort})`;
+        const cravingsSubText = totalDecisions > 0
+          ? `skuteczność: ${winRate}% (${skipped.length} z ${totalDecisions})`
+          : `od początku: ${allSkippedList.length} kliknięć „Ominąłem”`;
 
         let html = `
           <div class="summary-card">
             <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--sage); font-weight:600; margin-bottom:6px;">W skrócie · Moje postępy (${rangeShort})</div>
             <ul class="summary-list">
-              <li>Ominięte: <strong>${skipped.length} szt.</strong> wobec <strong>${smoked.length} zapalonych</strong> (skuteczność: <strong>${winRate}%</strong>)</li>
+              <li>${firstSummaryLine}</li>
               <li>Zaoszczędzone: <strong>${formatPLN(savedRangeCost)}</strong> (${rangeShort}) · <strong>${formatPLN(savedAllCost)}</strong> od początku</li>
               <li>${gapSummaryLine}</li>
             </ul>
@@ -3977,14 +4584,14 @@
           <div class="section-title" style="margin-top:4px;">Bilans sprawczości (bez zerowania)</div>
           <div class="stats-grid-2">
             <div class="stat-card">
-              <div class="label">Ominięte (${rangeShort})</div>
-              <div class="val" style="color:var(--sage);">${skipped.length} szt.</div>
-              <div class="sub">od początku: ${allSkippedList.length} szt.</div>
+              <div class="label">${avoidedCardLabel}</div>
+              <div class="val" style="color:var(--sage);">${avoidedRangeCigs} szt.</div>
+              <div class="sub">od początku: ${avoidedAllCigs} szt.</div>
             </div>
             <div class="stat-card">
-              <div class="label">Skuteczność odmowy (${rangeShort})</div>
-              <div class="val" style="color:var(--sage);">${winRate}%</div>
-              <div class="sub">${skipped.length} ominiętych z ${totalDecisions} sytuacji</div>
+              <div class="label">Odparte głody (${rangeShort})</div>
+              <div class="val" style="color:var(--sage);">${skipped.length}</div>
+              <div class="sub">${cravingsSubText}</div>
             </div>
             <div class="stat-card">
               <div class="label">Zaoszczędzone (${rangeShort})</div>
@@ -4005,6 +4612,7 @@
         }
 
         html += `<div class="section-title">Przewodnik, cele i wykresy (dotknij, aby rozwinąć)</div>`;
+        html += renderBaselineMethodologySection(baseline, allSavings);
         html += renderWithdrawalGuideSection();
         if (!hasActivePiggy) {
           html += renderPiggyBankSection(savedAllCost, pricePerCig);
@@ -4111,16 +4719,17 @@
     function renderIntervalTrendSection(events, currentGap, baselineGap) {
       const daysCount = labRange === 'all' ? 14 : Math.min(labRange, 14);
       const pts = [];
-      const now = new Date();
+      const todayHd = getHabitDayDate(new Date());
       for (let i = daysCount - 1; i >= 0; i--) {
-        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-        const daySmoked = events.filter(e => e.type === 'smoked' && isSameLocalDay(e.timestamp, d));
-        pts.push({ label: `${d.getDate()}.${d.getMonth() + 1}`, val: calcAverageIntervalMinutes(daySmoked) });
+        const hd = addHabitDays(todayHd, -i);
+        const hdKey = getHabitDayKey(new Date(hd.getFullYear(), hd.getMonth(), hd.getDate(), 12, 0, 0));
+        const daySmoked = events.filter(e => e.type === 'smoked' && getHabitDayKey(e.timestamp) === hdKey);
+        pts.push({ label: `${hd.getDate()}.${hd.getMonth() + 1}`, val: calcMedianIntervalMinutes(daySmoked) });
       }
 
       const metaParts = [];
-      metaParts.push(currentGap ? `Średnio ${Math.round(currentGap)} min` : 'Potrzeba min. 2 szt. w dzień');
-      if (baselineGap) metaParts.push(`baza: ${Math.round(baselineGap)} min`);
+      metaParts.push(currentGap ? `Mediana ${formatIntervalHuman(currentGap)}` : 'Potrzeba min. 2 szt. w dzień');
+      if (baselineGap) metaParts.push(`baza: ${formatIntervalHuman(baselineGap)}`);
       const metaText = metaParts.join(' · ');
 
       const validVals = pts.map(p => p.val).filter(v => v !== null);
@@ -4129,7 +4738,7 @@
           'intervals',
           'Wydłużanie przerw między papierosami',
           metaText,
-          `<div class="muted" style="font-size:0.88rem;">Potrzeba co najmniej 2 zapalonych papierosów w ciągu jednego dnia, aby wyliczyć dzienny odstęp.</div>`
+          `<div class="muted" style="font-size:0.88rem;">Gdy w ciągu jednego dnia (bez przerwy nocnej na sen) pojawią się co najmniej 2 zapalone papierosy, zobaczysz tutaj dzienną medianę odstępu w porównaniu z bazą z Obserwacji.</div>`
         );
       }
 
@@ -4157,7 +4766,7 @@
       }
 
       const bodyHtml = `
-        <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres średniego odstępu między papierosami">
+        <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Wykres mediany odstępu między papierosami w ciągu dnia">
           <text x="2" y="16" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">${Math.round(maxVal)}m</text>
           <text x="2" y="${h - padB}" fill="var(--text-muted)" font-size="11" font-family="Azeret Mono, monospace">0m</text>
           ${baseSvg}
@@ -4373,8 +4982,8 @@
       document.getElementById('phase-btn-obs').classList.toggle('active', isObs);
       document.getElementById('phase-btn-quit').classList.toggle('active', !isObs);
       document.getElementById('phase-desc').textContent = isObs
-        ? 'Zbierasz bazę bez presji (określa Twój bazowy odstęp między papierosami i otwiera domyślnie kartę „Moje nawyki”).'
-        : 'Ograniczasz lub rzucasz palenie (porównuje Twoje przerwy z bazą z Obserwacji i otwiera domyślnie kartę „Moje postępy”).';
+        ? 'Zbierasz bazę bez presji — aplikacja wyznacza z pełnych dni Twoją dzienną liczbę papierosów, typowy odstęp (medianę) oraz godziny snu.'
+        : 'Ograniczasz lub rzucasz palenie — oszczędności i odzyskany czas liczą się względem Twojej bazy wyłącznie w godzinach aktywności (bez snu).';
 
       document.getElementById('set-autoclose').checked = !!state.settings.autoCloseSheet;
       document.getElementById('set-show-craving').checked = !!state.settings.showCravingLevel;
@@ -4382,6 +4991,45 @@
       document.getElementById('set-price').value = state.settings.packPrice;
       document.getElementById('set-per-pack').value = state.settings.cigsPerPack;
       document.getElementById('set-default-min').value = state.settings.minutesPerCig;
+
+      const baseline = getObservationBaselineInfo();
+      const manualInput = document.getElementById('set-baseline-cigs');
+      const resetManualBtn = document.getElementById('reset-manual-baseline-btn');
+      if (manualInput) {
+        manualInput.value = baseline.manualBaselineCigs !== null ? baseline.manualBaselineCigs : '';
+        manualInput.placeholder = baseline.autoBaselineCigs !== null
+          ? `Auto z Obserwacji: ${formatCigsCount(baseline.autoBaselineCigs)} szt./dzień`
+          : 'Auto z okresu Obserwacji';
+      }
+      if (resetManualBtn) {
+        resetManualBtn.style.display = baseline.manualBaselineCigs !== null ? 'inline-flex' : 'none';
+      }
+
+      const baseSummaryEl = document.getElementById('settings-baseline-summary');
+      if (baseSummaryEl) {
+        let baseLabelHtml;
+        if (baseline.source === 'manual') {
+          const autoNote = baseline.autoBaselineCigs !== null
+            ? ` <span class="muted">(z Obserwacji: ${formatCigsCount(baseline.autoBaselineCigs)} szt.)</span>`
+            : '';
+          baseLabelHtml = `<strong class="mono" style="color:var(--text);">${formatCigsCount(baseline.cigsPerDay)} szt./dzień</strong> (ustawiona ręcznie)${autoNote}`;
+        } else if (baseline.source === 'full') {
+          const daysTxt = formatPolishCount(baseline.fullDaysCount, 'pełnego dnia', 'pełnych dni', 'pełnych dni');
+          baseLabelHtml = `<strong class="mono" style="color:var(--text);">${formatCigsCount(baseline.cigsPerDay)} szt./dzień</strong> (mediana z ${daysTxt} Obserwacji)`;
+        } else if (baseline.source === 'provisional') {
+          baseLabelHtml = `<strong class="mono" style="color:var(--text);">~${formatCigsCount(baseline.cigsPerDay)} szt./dzień</strong> (szacunek wstępny — trwa 1. doba Obserwacji)`;
+        } else {
+          baseLabelHtml = `<strong style="color:var(--amber);">brak bazy</strong> — używaj trybu Obserwacja przez 1–3 dni lub wpisz dzienną liczbę sztuk poniżej`;
+        }
+        const gapStr = baseline.baselineGapMin ? formatIntervalHuman(baseline.baselineGapMin) : 'brak (min. 2 szt. w dzień)';
+        const sleepStr = formatDurationHuman(baseline.sleepHoursPerDay * 3600);
+        const winSource = baseline.windowDetected ? 'wykryte z wpisów' : 'domyślne';
+        baseSummaryEl.innerHTML = `
+          <div>Twoja baza dzienna: ${baseLabelHtml}</div>
+          <div style="margin-top:4px;">Typowy odstęp w dzień (mediana): <strong class="mono" style="color:var(--text);">${gapStr}</strong></div>
+          <div style="margin-top:4px;">Okno dnia (bez snu): <strong class="mono" style="color:var(--text);">${baseline.wakeStartLabel}–${baseline.wakeEndLabel}</strong> (${winSource}, pominięty sen: ~${sleepStr})</div>
+        `;
+      }
 
       const avgCost = getAvgCostPerCig();
       const realAvgSec = getRealAvgSmokeSeconds();
@@ -4395,8 +5043,8 @@
       }
       const subParams = document.getElementById('settings-sub-params');
       if (subParams) {
-        const timeText = realAvgSec ? formatMMSS(realAvgSec) : `${state.settings.minutesPerCig} min`;
-        subParams.textContent = `${isObs ? 'Obserwacja' : 'Rzucanie'} · ${formatPLN(avgCost)}/szt. · ${timeText}`;
+        const basePart = baseline.cigsPerDay ? ` · baza ${formatCigsCount(baseline.cigsPerDay)}/dzień` : '';
+        subParams.textContent = `${isObs ? 'Obserwacja' : 'Rzucanie'} · ${formatPLN(avgCost)}/szt.${basePart}`;
       }
       const subTrig = document.getElementById('settings-sub-triggers');
       if (subTrig) {
@@ -4473,13 +5121,40 @@
     }
 
     function setPhase(phase) {
+      if (state.settings.phase === phase) return;
+      const nowMs = Date.now();
+      const nowIso = new Date(nowMs).toISOString();
+      if (!Array.isArray(state.settings.quittingPeriods)) {
+        state.settings.quittingPeriods = [];
+      }
+
+      if (phase === 'quitting') {
+        const lastP = state.settings.quittingPeriods.at(-1);
+        const endedMs = lastP && lastP.endedAt ? new Date(lastP.endedAt).getTime() : NaN;
+        const hasObsSinceClose = Number.isFinite(endedMs) && state.events.some(
+          e => (e.phase || 'observation') === 'observation' && new Date(e.timestamp).getTime() >= endedMs
+        );
+        if (lastP && Number.isFinite(endedMs) && (nowMs - endedMs) <= PHASE_ACCIDENTAL_TOGGLE_MS && !hasObsSinceClose) {
+          lastP.endedAt = null;
+          state.settings.phaseChangedAt = lastP.startedAt;
+        } else {
+          state.settings.quittingPeriods.push({ startedAt: nowIso, endedAt: null });
+          state.settings.phaseChangedAt = nowIso;
+        }
+      } else {
+        state.settings.quittingPeriods.forEach(p => {
+          if (p.endedAt === null) p.endedAt = nowIso;
+        });
+        state.settings.phaseChangedAt = nowIso;
+      }
+
       state.settings.phase = phase;
-      state.settings.phaseChangedAt = new Date().toISOString();
       guideSelectedDay = null;
       labTab = phase === 'quitting' ? 'progress' : 'habits';
       saveState();
       renderSettings();
       renderStart();
+      if (document.getElementById('view-lab').classList.contains('active')) renderLab();
     }
 
     function saveUxSettings() {
@@ -4491,15 +5166,41 @@
     }
 
     function saveNumericSettings() {
-      const price = parseFloat(document.getElementById('set-price').value);
+      const price = parseFloat(String(document.getElementById('set-price').value).replace(',', '.'));
       const perPack = parseInt(document.getElementById('set-per-pack').value, 10);
-      const defMin = parseFloat(document.getElementById('set-default-min').value);
+      const defMin = parseFloat(String(document.getElementById('set-default-min').value).replace(',', '.'));
+      const manualEl = document.getElementById('set-baseline-cigs');
       if (price > 0) state.settings.packPrice = price;
       if (perPack > 0) state.settings.cigsPerPack = perPack;
       if (defMin > 0) state.settings.minutesPerCig = defMin;
+      if (manualEl) {
+        const rawManual = manualEl.value.trim();
+        if (rawManual === '') {
+          state.settings.manualBaselineCigsPerDay = null;
+        } else {
+          const parsedManual = parseFloat(rawManual.replace(',', '.'));
+          if (Number.isFinite(parsedManual) && parsedManual > 0) {
+            state.settings.manualBaselineCigsPerDay = Math.min(120, Math.round(parsedManual * 10) / 10);
+          }
+        }
+      }
       saveState();
       renderSettings();
-      showToast(`Zapisano · koszt 1 szt.: ${formatPLN(getAvgCostPerCig())}`);
+      if (document.getElementById('view-lab').classList.contains('active')) renderLab();
+      const baseInfo = getObservationBaselineInfo();
+      const baseToast = baseInfo.cigsPerDay ? ` · baza: ${formatCigsCount(baseInfo.cigsPerDay)} szt./dzień` : '';
+      showToast(`Zapisano · koszt 1 szt.: ${formatPLN(getAvgCostPerCig())}${baseToast}`);
+    }
+
+    function clearManualBaseline() {
+      state.settings.manualBaselineCigsPerDay = null;
+      saveState();
+      renderSettings();
+      if (document.getElementById('view-lab').classList.contains('active')) renderLab();
+      const baseInfo = getObservationBaselineInfo();
+      showToast(baseInfo.autoBaselineCigs
+        ? `Przywrócono bazę z Obserwacji: ${formatCigsCount(baseInfo.autoBaselineCigs)} szt./dzień`
+        : 'Przywrócono automatyczne wyliczanie bazy z Obserwacji');
     }
 
     function applySubstitutePreset(presetKey) {
@@ -4770,6 +5471,11 @@
         state.settings.savingsGoalAmount = Math.round(Number(incomingSettings.savingsGoalAmount) * 100) / 100;
       }
 
+      if (state.settings.manualBaselineCigsPerDay === null && incomingSettings && Number(incomingSettings.manualBaselineCigsPerDay) > 0) {
+        state.settings.manualBaselineCigsPerDay = Math.round(Number(incomingSettings.manualBaselineCigsPerDay) * 10) / 10;
+      }
+
+      normalizeQuittingPeriods(state);
       saveState();
       renderStart();
       renderSettings();
@@ -4797,7 +5503,7 @@
         .map(e => normalizeImportedEvent(e, plan.fallbackCost))
         .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
-      state = {
+      state = normalizeQuittingPeriods({
         ...structuredClone(DEFAULT_STATE),
         ...parsed,
         events: normalizedEvents,
@@ -4806,7 +5512,7 @@
         app: { ...DEFAULT_STATE.app },
         smokeDurationSamples: Array.isArray(parsed.smokeDurationSamples) ? parsed.smokeDurationSamples : [],
         settings: { ...structuredClone(DEFAULT_STATE.settings), ...(parsed.settings || {}) }
-      };
+      });
 
       saveState();
       applyTheme();
