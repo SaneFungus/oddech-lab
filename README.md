@@ -59,7 +59,21 @@ Aplikacja jest w pełni statycznym **PWA (Progressive Web App)** napisanym w czy
 
 ```text
 .
-├── index.html       # Kompletna aplikacja (interfejs, logika, wykresy SVG)
+├── index.html       # Szkielet interfejsu (widoki, szuflada kontekstu, modale)
+├── styles.css       # Style aplikacji i motywy (Grafit / Ciepły papier)
+├── js/              # Natywne moduły ES (Zero-Build, bez bundlera)
+│   ├── constants.js # Stałe domenowe, DEFAULT_STATE, presety i przewodnik 14 dni
+│   ├── utils.js     # Formatowanie, mediana i obliczenia doby nawykowej (04:00)
+│   ├── state.js     # Stan aplikacji/UI, localStorage i przełączanie faz
+│   ├── analytics.js # Analityka: baseline Fazy 0, okno czuwania i oszczędności
+│   ├── backup.js    # Eksport i import JSON (v1/v2, scalanie) oraz CSV (UTF-8 BOM)
+│   ├── audio.js     # Web Audio API, wibracje i Screen Wake Lock API
+│   ├── ui-toast.js  # Powiadomienia toast, przełączanie motywu i skali tekstu
+│   ├── ui-start.js  # Widok Start, szuflada kontekstu, SOS/opóźniacz i stoper pomiaru
+│   ├── ui-lab.js    # Widok Wykresy (Laboratorium), kalkulator i Skarbonka
+│   ├── ui-settings.js # Widok Ustawienia, kopie danych i instalacja PWA
+│   └── app.js       # Punkt wejścia, nawigacja, timery w tle i delegacja zdarzeń
+├── tests/           # Testy jednostkowe warstwy domenowej (`node --test`, zero zależności)
 ├── manifest.json    # Konfiguracja PWA (tryb pełnoekranowy, ikony)
 ├── sw.js            # Service Worker (tryb offline i aktualizacje w tle)
 ├── icon-192.png     # Ikona aplikacji (192x192)

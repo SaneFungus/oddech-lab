@@ -56,8 +56,9 @@ Każda funkcja i element interfejsu muszą jednocześnie wspierać osoby neuroat
 
 ## 3. Zasady techniczne i kompatybilność danych
 
-* **Architektura Zero-Build PWA:** cała aplikacja mieści się w [index.html](file:///c:/Users/Admin/Documents/GitHub/Inne_projekty/oddech-lab/index.html) (czysty HTML, CSS, JS bez bundlera i zewnętrznych frameworków). Dane przechowywane są w 100% lokalnie (`localStorage`).
-* **Aktualizacja Service Workera:** po każdej zmianie w `index.html` lub zasobach PWA należy podbić `CACHE_NAME` w [sw.js](file:///c:/Users/Admin/Documents/GitHub/Inne_projekty/oddech-lab/sw.js).
+* **Architektura Zero-Build PWA:** aplikacja składa się ze szkieletu [index.html](file:///c:/Users/Admin/Documents/GitHub/Inne_projekty/oddech-lab/index.html), arkusza [styles.css](file:///c:/Users/Admin/Documents/GitHub/Inne_projekty/oddech-lab/styles.css) oraz natywnych modułów ES w katalogu `js/*.js` (ładowanych przez `<script type="module" src="./js/app.js">`) — bez bundlera, transpilacji i zewnętrznych frameworków. Dane przechowywane są w 100% lokalnie (`localStorage`).
+* **Czysta warstwa domenowa i testy:** logikę obliczeniową (`js/analytics.js`, `js/utils.js`) oraz eksport/import (`js/backup.js`, `js/state.js`) utrzymywać bez zależności od DOM, a przy zmianach weryfikować testami wbudowanym runnerem `node --test` (`tests/*.test.mjs`).
+* **Aktualizacja Service Workera:** po każdej zmianie w `index.html`, `styles.css`, `js/*.js` lub zasobach PWA należy zaktualizować listę `ASSETS` (jeśli doszedł plik) i podbić `CACHE_NAME` w [sw.js](file:///c:/Users/Admin/Documents/GitHub/Inne_projekty/oddech-lab/sw.js).
 * **Koszty do 2 miejsc po przecinku:** średni koszt 1 papierosa (`getAvgCostPerCig()`) oraz kwoty oszczędności zawsze liczyć i wyświetlać z dokładnością do dwóch miejsc po przecinku (`formatPLN()`).
 * **Kompatybilność z aplikacją wielosubstancyjną (schemat `v2`):**
   * Zachowywać metadane w JSON: `schema: "oddech-lab"`, `schemaVersion: 2`, `exportedAt`, `app`, `smokeDurationSamples`.

@@ -1,7 +1,19 @@
-const CACHE_NAME = 'oddech-lab-cache-v11';
+const CACHE_NAME = 'oddech-lab-cache-v12';
 const ASSETS = [
   './',
   './index.html',
+  './styles.css',
+  './js/constants.js',
+  './js/utils.js',
+  './js/state.js',
+  './js/analytics.js',
+  './js/backup.js',
+  './js/audio.js',
+  './js/ui-toast.js',
+  './js/ui-start.js',
+  './js/ui-lab.js',
+  './js/ui-settings.js',
+  './js/app.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
