@@ -629,6 +629,57 @@
       font-weight: 600;
       color: var(--text);
     }
+    .sos-sub-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .sos-sub-meta strong {
+      color: var(--sage);
+      font-weight: 600;
+    }
+    .sos-wave-box {
+      background: var(--slate-bg);
+      border: 1px solid var(--slate-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin: 12px 0 10px;
+    }
+    .sos-wave-stage {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      color: var(--slate);
+      margin-bottom: 4px;
+    }
+    .sos-wave-msg {
+      font-size: 0.92rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .sos-helpline-details {
+      margin-top: 14px;
+      padding-top: 12px;
+    }
+    .sos-helpline-body {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .helpline-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .helpline-links a.btn {
+      text-decoration: none;
+    }
 
     /* Charts & Stats */
     .stats-grid-2 {
@@ -1043,6 +1094,71 @@
       border-radius: var(--radius-sm);
       padding: 12px 14px;
     }
+    .guide-card-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .guide-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .guide-badge.peak {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+    }
+    .guide-badge.habit {
+      background: var(--slate-bg);
+      border: 1px solid var(--slate-border);
+      color: var(--slate);
+    }
+    .guide-tip-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--sage-bg);
+      border: 1px solid var(--sage-border);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .piggy-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .piggy-progress {
+      width: 100%;
+      height: 14px;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      background: var(--bg);
+      display: block;
+      margin: 10px 0;
+    }
+    .piggy-progress::-webkit-progress-bar {
+      background: var(--bg);
+    }
+    .piggy-progress::-webkit-progress-value {
+      background: var(--sage);
+      border-radius: 99px;
+    }
+    .piggy-progress::-moz-progress-bar {
+      background: var(--sage);
+      border-radius: 99px;
+    }
     @media (prefers-reduced-motion: reduce) {
       .disclosure-badge svg { transition: none; }
     }
@@ -1124,6 +1240,47 @@
       font-weight: 600;
       font-size: 1.15rem;
       margin-bottom: 14px;
+    }
+    .install-card {
+      margin-top: 14px;
+    }
+    .install-platform-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+    .install-platform-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .install-steps {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .install-steps li + li {
+      margin-top: 4px;
+    }
+    .install-steps strong {
+      color: var(--text);
+    }
+    .persist-status-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .persist-status-box.ok {
+      background: var(--sage-bg);
+      border-color: var(--sage-border);
     }
     @media (prefers-reduced-motion: reduce) {
       .settings-menu-item { transition: none; }
@@ -1289,11 +1446,48 @@
 
           <button type="button" class="settings-menu-item" role="listitem" onclick="openSettingsSub('data')">
             <div class="settings-menu-copy">
-              <div class="settings-menu-title">Kopia zapasowa i dane</div>
-              <div id="settings-sub-data" class="settings-menu-sub">JSON / CSV · import i czyszczenie</div>
+              <div class="settings-menu-title">Kopia zapasowa i ochrona pamięci</div>
+              <div id="settings-sub-data" class="settings-menu-sub">JSON / CSV · ochrona pamięci</div>
             </div>
             <span class="settings-menu-chevron" aria-hidden="true">›</span>
           </button>
+        </div>
+
+        <!-- Prosta karta instalacji na ekranie głównym telefonu -->
+        <div id="settings-install-card" class="card install-card">
+          <div class="section-title" style="margin-top:0;">Instalacja na ekranie głównym</div>
+          <div id="pwa-installed-badge" class="persist-status-box ok" style="display:none;">
+            <strong style="color:var(--sage);">✓ Aplikacja działa z ekranu głównego</strong>
+            <div class="muted" style="margin-top:4px; font-size:0.84rem;">
+              Otwiera się jednym dotknięciem, działa bez internetu i lepiej chroni lokalne zapisy.
+            </div>
+          </div>
+
+          <div id="pwa-install-instructions">
+            <div class="muted" style="font-size: 0.88rem; line-height: 1.5;">
+              Dodaj <strong>Oddech Lab</strong> do ekranu telefonu — uruchomisz ją jednym dotknięciem bez internetu, a telefon nie wyczyści automatycznie Twojej historii (ważne m.in. na iPhonie po 7 dniach).
+            </div>
+
+            <button type="button" id="pwa-install-btn" class="btn btn-sage btn-full" style="display:none; margin-top: 12px;" onclick="triggerPwaInstall()">
+              Zainstaluj na ekranie głównym
+            </button>
+
+            <div class="install-platform-box">
+              <div class="install-platform-title">Android (Chrome)</div>
+              <ol class="install-steps">
+                <li>Dotknij menu <strong>⋮</strong> (trzy kropki w prawym górnym rogu).</li>
+                <li>Wybierz <strong>Dodaj do ekranu głównego</strong> lub <strong>Zainstaluj aplikację</strong>.</li>
+              </ol>
+            </div>
+
+            <div class="install-platform-box">
+              <div class="install-platform-title">iPhone / iPad (Safari)</div>
+              <ol class="install-steps">
+                <li>Dotknij przycisku <strong>Udostępnij</strong> (kwadrat ze strzałką w górę na dole ekranu).</li>
+                <li>Przewiń w dół i wybierz <strong>Dodaj do ekranu początkowego</strong>.</li>
+              </ol>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1439,13 +1633,26 @@
         </div>
       </div>
 
-      <!-- Podwidok 5: Kopia zapasowa i dane -->
+      <!-- Podwidok 5: Kopia zapasowa i ochrona pamięci -->
       <div id="settings-pane-data" class="settings-pane">
         <button type="button" class="settings-back-btn" onclick="openSettingsSub(null)" aria-label="Wróć do menu Ustawienia i Dane">
           <span aria-hidden="true">←</span>
           <span>Ustawienia</span>
         </button>
-        <div class="settings-sub-title">Kopia zapasowa i dane</div>
+        <div class="settings-sub-title">Kopia zapasowa i ochrona pamięci</div>
+
+        <div class="card">
+          <div class="section-title" style="margin-top:0;">Trwałość danych na urządzeniu</div>
+          <div id="persist-status-box" class="persist-status-box">
+            <div id="persist-status-title" style="font-weight:600;">Sprawdzanie ochrony pamięci…</div>
+            <div id="persist-status-desc" class="muted" style="font-size:0.84rem; margin-top:4px;">
+              Dane są zapisywane wyłącznie lokalnie w Twoim telefonie.
+            </div>
+          </div>
+          <button type="button" id="persist-request-btn" class="btn btn-sage btn-full" style="display:none; margin-top:10px;" onclick="requestManualStoragePersist()">
+            Włącz trwałą ochronę pamięci
+          </button>
+        </div>
 
         <div class="card">
           <div class="section-title" style="margin-top:0;">Eksport i import</div>
@@ -1565,9 +1772,10 @@
         <div class="substitute-box">
           <div class="row" style="margin-bottom: 8px;">
             <span class="muted" style="font-size: 0.8rem; text-transform: uppercase; font-weight: 600;">Propozycja zastępcza</span>
-            <button class="btn btn-sm" onclick="cycleSubstitute()">Inna</button>
+            <button type="button" class="btn btn-sm" onclick="cycleSubstitute()">Inna</button>
           </div>
           <div id="sos-sub-text" style="font-size: 1rem; font-weight: 500; line-height: 1.45;"></div>
+          <div id="sos-sub-meta" class="sos-sub-meta"></div>
 
           <!-- Calm static breathing phase counter (4s inhale / 6s exhale, no flashing) -->
           <div class="breath-guide" aria-live="off">
@@ -1579,6 +1787,12 @@
           </div>
         </div>
 
+        <!-- Calm minute-by-minute ACT wave message (updated only on stage change) -->
+        <div class="sos-wave-box">
+          <div id="sos-wave-stage" class="sos-wave-stage">Fala głodu · Minuta 1 z 3</div>
+          <div id="sos-wave-msg" class="sos-wave-msg" aria-live="polite">Zauważ ten impuls bez walki. Głód nikotynowy to tylko przejściowa fala w ciele — nie musisz za nią iść.</div>
+        </div>
+
         <div class="row" style="margin-top: 10px;">
           <span class="muted" style="font-size: 0.86rem;">Szczyt głodu mija po 3 minutach</span>
           <span id="sos-timer-display" class="mono" style="font-size: 1.1rem; font-weight: 600;">03:00</span>
@@ -1588,8 +1802,8 @@
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top: 14px;">
-          <button class="btn btn-sage" onclick="finishSos('skipped')">Udało się ominąć</button>
-          <button class="btn btn-amber" onclick="finishSos('smoked')">Jednak zapaliłem</button>
+          <button type="button" class="btn btn-sage" onclick="finishSos('skipped')">Udało się ominąć</button>
+          <button type="button" class="btn btn-amber" onclick="finishSos('smoked')">Jednak zapaliłem</button>
         </div>
       </div>
 
@@ -1598,11 +1812,34 @@
           Nie musisz sobie zakazywać. Odrocz decyzję o kilka minut — gdy czas minie, zdecydujesz bez presji.
         </div>
         <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom: 12px;">
-          <button class="btn btn-slate" onclick="startDelay(10)">10 min</button>
-          <button class="btn btn-slate" onclick="startDelay(15)">15 min</button>
-          <button class="btn btn-slate" onclick="startDelay(30)">30 min</button>
+          <button type="button" class="btn btn-slate" onclick="startDelay(10)">10 min</button>
+          <button type="button" class="btn btn-slate" onclick="startDelay(15)">15 min</button>
+          <button type="button" class="btn btn-slate" onclick="startDelay(30)">30 min</button>
         </div>
       </div>
+
+      <!-- Collapsible Helpline Contact (Progressive Disclosure) -->
+      <details id="sos-helpline-details" class="samples-details sos-helpline-details">
+        <summary>
+          <span>Potrzebujesz rozmowy? Poradnia</span>
+          <span class="disclosure-badge" aria-hidden="true">
+            <span class="disclosure-closed-lbl">Pokaż</span>
+            <span class="disclosure-open-lbl">Ukryj</span>
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </span>
+        </summary>
+        <div class="sos-helpline-body">
+          <div style="font-weight: 600; margin-bottom: 4px;">Telefoniczna Poradnia Pomocy Palącym</div>
+          <div class="muted">Bezpłatne wsparcie specjalistów Narodowego Instytutu Onkologii (pon.–pt. 11:00–19:00, sob. 11:00–15:00):</div>
+          <div class="helpline-links">
+            <a class="btn btn-slate btn-full" href="tel:801108108">Zadzwoń: 801 108 108 (infolinia)</a>
+            <a class="btn btn-full" href="tel:222118015">Zadzwoń: 22 211 80 15 (komórki i stacjonarne)</a>
+          </div>
+          <div class="muted" style="font-size: 0.82rem;">
+            Warto też skonsultować z lekarzem lub farmaceutą wsparcie łagodzące fizyczny głód (np. cytyzynę lub nikotynową terapię zastępczą).
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -1797,6 +2034,8 @@
         packPrice: 22.0,
         cigsPerPack: 20,
         minutesPerCig: 5.0,
+        savingsGoalName: '',
+        savingsGoalAmount: 0,
         triggers: [
           { id: 'transition', label: 'Przejście między zadaniami' },
           { id: 'overstim', label: 'Przebodźcowanie' },
@@ -1814,19 +2053,141 @@
       events: []
     };
 
+    const WITHDRAWAL_GUIDE_DAYS = [
+      {
+        day: 1,
+        peak: true,
+        title: 'Pierwsze godziny zmiany rytmu',
+        body: 'Tlenek węgla zaczyna opuszczać krew, ale mózg przyzwyczajony do stałych dawek wysyła pierwsze sygnały alarmowe. Rozkojarzenie i odruch sięgania ręką po paczkę to reakcja receptorów nikotynowych — to nikotyna, nie brak silnej woli.',
+        tip: 'Trzymaj pod ręką szklankę wody i korzystaj z opcji „Opóźnij decyzję”, zamiast toczyć ze sobą walkę.'
+      },
+      {
+        day: 2,
+        peak: true,
+        title: 'Szczyt sygnałów z ciała',
+        body: 'Nikotyna niemal całkowicie opuszcza organizm, dlatego receptory najgłośniej domagają się kolejnej dawki. Drażliwość, napięcie czy trudność z zebraniem myśli to przejściowy objaw odstawienia — nie pogorszenie Twojej uwagi ani cech charakteru.',
+        tip: 'Każda pojedyncza fala głodu trwa zwykle ok. 3 minut. Włącz spokojny rytm oddechu 4 s / 6 s w SOS.'
+      },
+      {
+        day: 3,
+        peak: true,
+        title: 'Mgła poznawcza i spadek dopaminy',
+        body: 'Dni 2–3 to zazwyczaj szczyt fizycznego odstawienia, który przy ADHD lub zmęczeniu łatwo pomylić z „niemożnością skupienia się bez papierosa”. To układ nerwowy na nowo uczy się regulować energię bez sztucznego stymulantu.',
+        tip: 'Obniż dziś wymagania wobec siebie i rób krótkie, ciche przerwy na odpoczynek bez papierosa.'
+      },
+      {
+        day: 4,
+        peak: true,
+        title: 'Przesilenie fizycznej fali',
+        body: 'Najostrzejszy głód fizyczny zaczyna powoli tracić siłę, choć fale zniecierpliwienia mogą wracać o stałych porach dnia. Niepokój w dłoniach to pamięć mięśniowa powtarzanego latami ruchu, a nie realna potrzeba zapalenia.',
+        tip: 'Zajmij dłonie kubkiem ciepłej herbaty, miętówką albo drobnym przedmiotem.'
+      },
+      {
+        day: 5,
+        peak: true,
+        title: 'Koniec najtrudniejszej piątki',
+        body: 'Pierwsze 5 dni to etap, w którym odstawienie najmocniej udaje przemęczenie, złość i chaos w głowie. Po tym progu fizyczne impulsy stają się stopniowo krótsze i łatwiejsze do przeczekania.',
+        tip: 'Spójrz na swoje ominięte papierosy — każdy z nich to realny zysk dla oddechu, niezależnie od ewentualnych potknięć.'
+      },
+      {
+        day: 6,
+        peak: false,
+        title: 'Puste miejsca między zajęciami',
+        body: 'Gdy ciało zaczyna się wyciszać, wyraźniej widać sytuacje nawykowe: po posiłku, do kawy czy przy przejściu między zadaniami. Mózg szuka znanego „przecinka” w planie dnia, który wcześniej wyznaczał papieros.',
+        tip: 'Zastąp dawny sygnał krótką zmianą miejsca — otwórz okno albo przejdź się spokojnie po mieszkaniu.'
+      },
+      {
+        day: 7,
+        peak: false,
+        title: 'Tydzień nowego doświadczenia',
+        body: 'Krążenie i oddech pracują już swobodniej, a zmysły węchu oraz smaku stają się wyraźniejsze. Pojawiające się myśli o paleniu są teraz głównie echem przyzwyczajenia, a nie głodem fizycznym.',
+        tip: 'Gdy pojawi się myśl „zapalę tylko jednego na próbę”, odrocz decyzję o 15 minut w module SOS.'
+      },
+      {
+        day: 8,
+        peak: false,
+        title: 'Nuda i szukanie szybkiego bodźca',
+        body: 'W drugim tygodniu wyzwalaczem częściej niż stres bywa zwykła nuda albo dłuższe czekanie. Układ nagrody pamięta, że papieros dawał natychmiastowy, przewidywalny bodziec sensoryczny.',
+        tip: 'Miej pod ręką łagodny zamiennik: zimną wodę, ziołowy cukierek, książkę, krzyżówkę lub krótką rozmowę.'
+      },
+      {
+        day: 9,
+        peak: false,
+        title: 'Oczyszczanie dróg oddechowych',
+        body: 'Możesz zauważyć poranne odkrztuszanie lub chwilową suchość w gardle — to dobry sygnał, że rzęski w oskrzelach odrastają i oczyszczają płuca. To proces regeneracji, a nie pogorszenie zdrowia.',
+        tip: 'Pij w ciągu dnia więcej wody lub ciepłych naparów małymi łykami.'
+      },
+      {
+        day: 10,
+        peak: false,
+        title: 'Odpoczynek od przebodźcowania bez dymu',
+        body: 'W napięciu łatwo zatęsknić za „wyjściem na papierosa”. Pamiętaj, że prawdziwą ulgę dawało wyjście w ciche miejsce i głębokie wydechy — sama nikotyna w rzeczywistości podnosi tętno.',
+        tip: 'Zrób sobie legalną 3-minutową przerwę w ciszy, dokładnie tak jak dawniej, tylko bez papierosa.'
+      },
+      {
+        day: 11,
+        peak: false,
+        title: 'Stabilizacja uwagi i energii',
+        body: 'Wahania nastroju i rozproszenie z pierwszego tygodnia wyraźnie słabną, ponieważ receptory w mózgu wracają do naturalnej równowagi. Układ nerwowy nie musi już co godzinę gasić głodu odstawiennego.',
+        tip: 'Zauważ spokojniejsze, dłuższe fragmenty dnia, w których temat palenia w ogóle się nie pojawia.'
+      },
+      {
+        day: 12,
+        peak: false,
+        title: 'Zaskakujące skojarzenia sytuacyjne',
+        body: 'Impuls pojawia się już znacznie rzadziej, ale potrafi zaskoczyć w towarzystwie, przy telefonie lub w znanym miejscu. Nagła myśl o papierosie to tylko stary ślad pamięciowy — nie powrót uzależnienia.',
+        tip: 'Nazwij ten moment spokojnie w myślach: „to tylko dawne skojarzenie” i pozwól mu minąć w 2–3 minuty.'
+      },
+      {
+        day: 13,
+        peak: false,
+        title: 'Spokojniejszy rytm dnia',
+        body: 'Twój dzień przestaje być pocięty przymusowymi przerwami na dym, a oddech przy spacerze czy wchodzeniu po schodach staje się lżejszy. Nawet przy stopniowej redukcji każdy dłuższy odstęp odciąża organizm.',
+        tip: 'Sprawdź powyżej odzyskany czas i Skarbonkę — to namacalny ślad Twoich spokojnych decyzji.'
+      },
+      {
+        day: 14,
+        peak: false,
+        title: 'Dwa tygodnie przebudowy nawyku',
+        body: 'Dwa tygodnie to przełomowy punkt: fizyczny głód nikotynowy jest już minimalny, a większość codziennych sytuacji znasz już bez papierosa. Pamiętaj, że pojedyncze potknięcie nigdy nie kasuje wypracowanej zmiany.',
+        tip: 'Idź dalej we własnym tempie — w trudniejszej chwili masz pod ręką SOS oraz swoje najskuteczniejsze zamienniki.'
+      }
+    ];
+
     let state = loadState();
     let currentEditingEventId = null;
     let currentEditingIsEdit = false;
     let labRange = 7;
     let labTab = state.settings.phase === 'quitting' ? 'progress' : 'habits';
     let calcReduceBy = null;
+    let guideSelectedDay = null;
     const labOpenSections = new Set();
+
+    const SOS_WAVE_STAGES = [
+      {
+        stage: 'Fala głodu · Minuta 1 z 3',
+        msg: 'Zauważ ten impuls bez walki. Głód nikotynowy to tylko przejściowa fala w ciele — nie musisz za nią iść.'
+      },
+      {
+        stage: 'Fala głodu · Minuta 2 z 3',
+        msg: 'Fala właśnie osiąga swój szczyt. Pozwól jej płynąć i skup się na wolnym, długim wydechu.'
+      },
+      {
+        stage: 'Fala głodu · Minuta 3 z 3',
+        msg: 'Największe napięcie zaczyna opadać. Każda spokojna sekunda teraz działa na Twoją korzyść.'
+      },
+      {
+        stage: 'Fala głodu · Szczyt minął',
+        msg: 'Minęły 3 minuty — fizyczny szczyt fali opadł. Możesz teraz spokojnie podjąć własną decyzję.'
+      }
+    ];
 
     let sosStartedAt = null;
     let sosSelectedTrigger = 'overstim';
     let sosSubIndex = 0;
     let sosTimerInterval = null;
     let sosCompletedNotified = false;
+    let sosLastWaveStageIdx = -1;
     let sosWakeLock = null;
     let autoCloseTimeout = null;
 
@@ -2625,6 +2986,8 @@
 
     function closeSosModal() {
       document.getElementById('sos-modal').classList.remove('open');
+      const helplineDetails = document.getElementById('sos-helpline-details');
+      if (helplineDetails) helplineDetails.open = false;
       clearInterval(sosTimerInterval);
       sosTimerInterval = null;
       releaseSosWakeLock();
@@ -2664,19 +3027,72 @@
       renderSosTriggers();
     }
 
+    function getSubstituteStatsMap() {
+      const statsMap = {};
+      state.events.forEach(e => {
+        if (!e.sosUsed || !e.substituteId) return;
+        if (!statsMap[e.substituteId]) {
+          statsMap[e.substituteId] = { total: 0, skipped: 0, trigTotal: 0, trigSkipped: 0 };
+        }
+        const entry = statsMap[e.substituteId];
+        entry.total++;
+        if (e.type === 'skipped') entry.skipped++;
+        if (e.triggerId === sosSelectedTrigger) {
+          entry.trigTotal++;
+          if (e.type === 'skipped') entry.trigSkipped++;
+        }
+      });
+      return statsMap;
+    }
+
     function getMatchingSubstitutes() {
       const matched = state.settings.substitutes.filter(s => s.triggerId === sosSelectedTrigger);
-      return matched.length > 0 ? matched : state.settings.substitutes;
+      const baseList = matched.length > 0 ? matched : state.settings.substitutes;
+      const statsMap = getSubstituteStatsMap();
+
+      // Sort by smoothed efficacy (Laplace smoothing: untested = 0.50, proven winners > 0.50, failed < 0.50)
+      return baseList
+        .map((sub, idx) => {
+          const st = statsMap[sub.id] || { total: 0, skipped: 0, trigTotal: 0, trigSkipped: 0 };
+          const useTrig = st.trigTotal > 0;
+          const relSkipped = useTrig ? st.trigSkipped : st.skipped;
+          const relTotal = useTrig ? st.trigTotal : st.total;
+          const score = (relSkipped + 1) / (relTotal + 2);
+          return { sub, idx, st, score, relSkipped, relTotal };
+        })
+        .sort((a, b) => {
+          if (Math.abs(b.score - a.score) > 1e-6) return b.score - a.score;
+          if (b.relSkipped !== a.relSkipped) return b.relSkipped - a.relSkipped;
+          return a.idx - b.idx;
+        })
+        .map(item => item.sub);
     }
 
     function renderCurrentSubstitute() {
       const list = getMatchingSubstitutes();
       const box = document.getElementById('sos-sub-text');
+      const metaEl = document.getElementById('sos-sub-meta');
       if (list.length === 0) {
         box.textContent = 'Weź 5 spokojnych oddechów i napij się wody.';
+        if (metaEl) metaEl.textContent = '';
         return;
       }
-      box.textContent = list[sosSubIndex % list.length].label;
+      const pos = sosSubIndex % list.length;
+      const current = list[pos];
+      box.textContent = current.label;
+
+      if (metaEl) {
+        const statsMap = getSubstituteStatsMap();
+        const st = statsMap[current.id];
+        const posLabel = list.length > 1 ? `Propozycja ${pos + 1} z ${list.length}` : 'Propozycja dopasowana';
+        if (st && st.total > 0) {
+          const pct = Math.round((st.skipped / st.total) * 100);
+          const bestTag = (pos === 0 && st.skipped > 0) ? 'Najwyższa skuteczność u Ciebie · ' : 'Skuteczność u Ciebie: ';
+          metaEl.innerHTML = `${bestTag}<strong>${pct}%</strong> (${st.skipped} z ${st.total} ominiętych) · ${posLabel}`;
+        } else {
+          metaEl.textContent = list.length > 1 ? `${posLabel} · dotknij „Inna”, aby zmienić` : '';
+        }
+      }
     }
 
     function cycleSubstitute() {
@@ -2687,6 +3103,7 @@
     function startSosTimer() {
       sosStartedAt = Date.now();
       sosCompletedNotified = false;
+      sosLastWaveStageIdx = -1;
       renderSosTriggers();
       requestSosWakeLock();
       updateSosProgress();
@@ -2701,6 +3118,17 @@
       const pct = Math.min(100, (elapsed / SOS_DURATION_SEC) * 100);
       document.getElementById('sos-timer-display').textContent = formatMMSS(remaining);
       document.getElementById('sos-progress-fill').style.width = `${pct}%`;
+
+      // Minute-by-minute calm wave stage (updated only when stage index changes)
+      const waveIdx = remaining <= 0 ? 3 : Math.min(2, Math.floor(elapsed / 60));
+      if (waveIdx !== sosLastWaveStageIdx) {
+        sosLastWaveStageIdx = waveIdx;
+        const stageObj = SOS_WAVE_STAGES[waveIdx];
+        const stageEl = document.getElementById('sos-wave-stage');
+        const msgEl = document.getElementById('sos-wave-msg');
+        if (stageEl && stageObj) stageEl.textContent = stageObj.stage;
+        if (msgEl && stageObj) msgEl.textContent = stageObj.msg;
+      }
 
       // Calm static breathing guide: 4s inhale / 6s exhale (10s cycle)
       const phaseEl = document.getElementById('sos-breath-phase');
@@ -3190,6 +3618,196 @@
       return renderLabDetails('calc', 'Prognoza wydatków (kalkulator)', metaText, bodyHtml);
     }
 
+    function getQuittingDayNumber() {
+      if (state.settings.phase !== 'quitting' || !state.settings.phaseChangedAt) return null;
+      const start = new Date(state.settings.phaseChangedAt);
+      if (Number.isNaN(start.getTime())) return 1;
+      const now = new Date();
+      const startMid = new Date(start.getFullYear(), start.getMonth(), start.getDate()).getTime();
+      const nowMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      return Math.max(1, Math.round((nowMid - startMid) / 86400000) + 1);
+    }
+
+    function stepWithdrawalGuideDay(delta) {
+      const quitDay = getQuittingDayNumber();
+      const defaultDay = quitDay ? Math.min(14, Math.max(1, quitDay)) : 1;
+      const cur = guideSelectedDay !== null ? guideSelectedDay : defaultDay;
+      guideSelectedDay = Math.min(14, Math.max(1, cur + delta));
+      labOpenSections.add('guide14');
+      renderLab();
+    }
+
+    function resetWithdrawalGuideDay() {
+      guideSelectedDay = null;
+      labOpenSections.add('guide14');
+      renderLab();
+    }
+
+    function renderWithdrawalGuideSection() {
+      const quitDay = getQuittingDayNumber();
+      const todayClamped = quitDay ? Math.min(14, Math.max(1, quitDay)) : 1;
+      const activeDay = guideSelectedDay !== null ? guideSelectedDay : todayClamped;
+      const entry = WITHDRAWAL_GUIDE_DAYS[activeDay - 1] || WITHDRAWAL_GUIDE_DAYS[0];
+
+      let metaText;
+      if (quitDay === null) {
+        metaText = `Podgląd (Dzień ${activeDay} z 14) · włączy odliczanie w trybie Rzucanie`;
+      } else if (quitDay <= 14) {
+        metaText = `Twój dzień trybu Rzucanie: ${quitDay} z 14 · ${entry.title}`;
+      } else {
+        metaText = `Dzień ${quitDay} trybu Rzucanie · fizyczny szczyt odstawienia za Tobą`;
+      }
+
+      const badgeClass = entry.peak ? 'peak' : 'habit';
+      const badgeLabel = entry.peak
+        ? 'Dni 1–5 · Szczyt fizycznego odstawienia'
+        : 'Dni 6–14 · Wygaszanie nawyku i regeneracja';
+
+      const showBackToToday = quitDay !== null && quitDay <= 14 && activeDay !== quitDay;
+
+      const bodyHtml = `
+        <div class="muted" style="font-size:0.86rem; margin-bottom:8px;">
+          Objawy odstawienia nikotyny (rozkojarzenie, drażliwość, mgła w głowie) często udają przemęczenie lub nasilenie ADHD. Sprawdź, czego możesz się spodziewać dzień po dniu:
+        </div>
+        <div class="calc-stepper">
+          <button type="button" class="calc-step-btn" onclick="stepWithdrawalGuideDay(-1)" aria-label="Poprzedni dzień przewodnika" ${activeDay <= 1 ? 'disabled style="opacity:0.4; cursor:default;"' : ''}>←</button>
+          <div style="text-align:center;">
+            <div style="font-weight:600; font-size:1rem;">Dzień <span class="mono">${entry.day}</span> z 14</div>
+            <div class="muted" style="font-size:0.8rem; margin-top:2px;">${quitDay === entry.day ? 'Dzisiejszy etap' : 'Przegląd etapów'}</div>
+          </div>
+          <button type="button" class="calc-step-btn" onclick="stepWithdrawalGuideDay(1)" aria-label="Następny dzień przewodnika" ${activeDay >= 14 ? 'disabled style="opacity:0.4; cursor:default;"' : ''}>→</button>
+        </div>
+        ${showBackToToday ? `<button type="button" class="btn btn-sm btn-full" style="margin-bottom:8px;" onclick="resetWithdrawalGuideDay()">Wróć do dzisiejszego dnia (Dzień ${quitDay})</button>` : ''}
+        <div class="guide-card-box">
+          <span class="guide-badge ${badgeClass}">${badgeLabel}</span>
+          <div style="font-weight:600; font-size:1rem; margin-bottom:6px;">Dzień ${entry.day}: ${escapeHtml(entry.title)}</div>
+          <div style="font-size:0.92rem; line-height:1.55;">${escapeHtml(entry.body)}</div>
+          <div class="guide-tip-box">
+            <strong style="color:var(--sage);">Podpowiedź na dziś:</strong> ${escapeHtml(entry.tip)}
+          </div>
+        </div>
+      `;
+
+      return renderLabDetails('guide14', 'Przewodnik dni 1–14: „To nikotyna, nie Ty”', metaText, bodyHtml);
+    }
+
+    function fillPiggyPreset(name, amount) {
+      const nameInput = document.getElementById('piggy-goal-name');
+      const amountInput = document.getElementById('piggy-goal-amount');
+      if (nameInput) nameInput.value = name;
+      if (amountInput) amountInput.value = Number(amount).toFixed(2);
+    }
+
+    function saveSavingsGoal() {
+      const nameInput = document.getElementById('piggy-goal-name');
+      const amountInput = document.getElementById('piggy-goal-amount');
+      if (!nameInput || !amountInput) return;
+      const rawName = nameInput.value.trim() || 'Mój cel';
+      const rawAmount = parseFloat(String(amountInput.value).replace(',', '.'));
+      if (!(rawAmount > 0)) {
+        showToast('Podaj kwotę celu większą od 0,00 zł');
+        amountInput.focus();
+        return;
+      }
+      state.settings.savingsGoalName = rawName;
+      state.settings.savingsGoalAmount = Math.round(rawAmount * 100) / 100;
+      saveState();
+      renderLab();
+      showToast(`Zapisano cel Skarbonki: ${formatPLN(state.settings.savingsGoalAmount)}`);
+    }
+
+    function clearSavingsGoal() {
+      if (!confirm('Usunąć bieżący cel ze Skarbonki? Zaoszczędzone pieniądze pozostaną w statystykach.')) return;
+      state.settings.savingsGoalName = '';
+      state.settings.savingsGoalAmount = 0;
+      labOpenSections.delete('piggybank');
+      saveState();
+      renderLab();
+      showToast('Usunięto cel Skarbonki');
+    }
+
+    function renderPiggyBankFormHtml(goalName, goalAmount, hasGoal) {
+      const valStr = goalAmount > 0 ? Number(goalAmount).toFixed(2) : '';
+      return `
+        <div class="muted" style="font-size:0.86rem; margin-bottom:10px;">
+          Wybierz szybką propozycję lub wpisz własną nagrodę, na którą odkładasz z ominiętych papierosów:
+        </div>
+        <div class="piggy-presets">
+          <button type="button" class="btn btn-sm" onclick="fillPiggyPreset('Książka lub drobiazg', 60)">Książka · 60,00 zł</button>
+          <button type="button" class="btn btn-sm" onclick="fillPiggyPreset('Dobra kolacja', 150)">Kolacja · 150,00 zł</button>
+          <button type="button" class="btn btn-sm" onclick="fillPiggyPreset('Wyjazd lub sprzęt', 300)">Wyjazd · 300,00 zł</button>
+        </div>
+        <div class="field">
+          <label for="piggy-goal-name">Na co odkładasz?</label>
+          <input id="piggy-goal-name" type="text" class="input" maxlength="60" value="${escapeHtml(goalName)}" placeholder="np. Nowe słuchawki, prezent, wyjście" />
+        </div>
+        <div class="field">
+          <label for="piggy-goal-amount">Kwota celu (zł)</label>
+          <input id="piggy-goal-amount" type="number" inputmode="decimal" min="1" step="0.01" class="input mono" value="${valStr}" placeholder="np. 150.00" />
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+          <button type="button" class="btn btn-sage btn-full" onclick="saveSavingsGoal()">Zapisz cel w Skarbonce</button>
+          ${hasGoal ? `<button type="button" class="btn btn-full" style="color:var(--amber); border-color:var(--amber-border);" onclick="clearSavingsGoal()">Usuń cel Skarbonki</button>` : ''}
+        </div>
+      `;
+    }
+
+    function renderPiggyBankSection(savedAllCost, pricePerCig) {
+      const goalAmount = Number(state.settings.savingsGoalAmount) || 0;
+      const goalName = (state.settings.savingsGoalName || '').trim() || 'Mój cel';
+
+      if (!(goalAmount > 0)) {
+        return renderLabDetails(
+          'piggybank',
+          'Skarbonka (opcjonalny cel oszczędnościowy)',
+          `Brak ustawionego celu · zebrano dotąd ${formatPLN(savedAllCost)}`,
+          renderPiggyBankFormHtml('', 0, false)
+        );
+      }
+
+      const rawPct = (savedAllCost / goalAmount) * 100;
+      const clampedPct = Math.min(100, Math.max(0, rawPct));
+      const pctDisplay = Math.min(999, Math.floor(rawPct));
+      const remaining = Math.max(0, Math.round((goalAmount - savedAllCost) * 100) / 100);
+      const cigsLeft = pricePerCig > 0 ? Math.ceil(remaining / pricePerCig) : 0;
+
+      const statusLine = remaining > 0
+        ? `Brakuje jeszcze <strong class="mono">${formatPLN(remaining)}</strong> (ok. <strong>${cigsLeft}</strong> ominiętych szt.)`
+        : `<strong style="color:var(--sage);">✓ Cel osiągnięty!</strong> Nadwyżka ponad cel: <strong class="mono">${formatPLN(savedAllCost - goalAmount)}</strong>`;
+
+      return `
+        <div class="card">
+          <div class="row" style="margin-bottom:4px; flex-wrap:wrap;">
+            <div>
+              <div class="muted" style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; font-weight:600;">Skarbonka · Twój cel</div>
+              <div style="font-weight:600; font-size:1.02rem; margin-top:2px;">${escapeHtml(goalName)}</div>
+            </div>
+            <span class="mono" style="font-size:1.15rem; font-weight:600; color:var(--sage);">${pctDisplay}%</span>
+          </div>
+          <progress class="piggy-progress" max="100" value="${clampedPct.toFixed(1)}" aria-label="Postęp celu w Skarbonce: ${pctDisplay}%"></progress>
+          <div class="row" style="font-size:0.88rem; flex-wrap:wrap; margin-bottom:4px;">
+            <span>Zebrano: <strong class="mono" style="color:var(--sage);">${formatPLN(savedAllCost)}</strong></span>
+            <span class="muted">Cel: <strong class="mono" style="color:var(--text);">${formatPLN(goalAmount)}</strong></span>
+          </div>
+          <div class="muted" style="font-size:0.85rem;">${statusLine}</div>
+
+          <details class="samples-details">
+            <summary>
+              <span>Zmień lub usuń cel Skarbonki</span>
+              <span class="disclosure-badge" aria-hidden="true">
+                <span class="disclosure-closed-lbl">Pokaż</span>
+                <span class="disclosure-open-lbl">Ukryj</span>
+                <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </span>
+            </summary>
+            <div>
+              ${renderPiggyBankFormHtml(goalName, goalAmount, true)}
+            </div>
+          </details>
+        </div>
+      `;
+    }
+
     function renderLab() {
       const isObs = state.settings.phase === 'observation';
       const pill = document.getElementById('lab-phase-pill');
@@ -3213,7 +3831,27 @@
       const skipped = events.filter(e => e.type === 'skipped');
       const container = document.getElementById('lab-content');
 
+      const pricePerCig = getAvgCostPerCig();
+
       if (state.events.length === 0) {
+        if (labTab === 'progress') {
+          let emptyProgHtml = `
+            <div class="card" style="text-align:center; padding:22px 16px;">
+              <div style="font-weight:600; margin-bottom:6px;">Brak zapisanych zdarzeń</div>
+              <div class="muted" style="font-size:0.9rem;">Statystyki i wykresy wypełnią się po pierwszych wpisach na ekranie Start. Już teraz możesz skorzystać z przewodnika na pierwsze 14 dni oraz ustawić Skarbonkę poniżej.</div>
+            </div>
+          `;
+          if (Number(state.settings.savingsGoalAmount) > 0) {
+            emptyProgHtml += renderPiggyBankSection(0, pricePerCig);
+          }
+          emptyProgHtml += `<div class="section-title">Wsparcie i cele (dotknij, aby rozwinąć)</div>`;
+          emptyProgHtml += renderWithdrawalGuideSection();
+          if (!(Number(state.settings.savingsGoalAmount) > 0)) {
+            emptyProgHtml += renderPiggyBankSection(0, pricePerCig);
+          }
+          container.innerHTML = emptyProgHtml;
+          return;
+        }
         container.innerHTML = `
           <div class="card" style="text-align:center; padding:28px 16px;">
             <div style="font-weight:600; margin-bottom:6px;">Brak danych do analizy</div>
@@ -3226,7 +3864,6 @@
       const realAvgSec = getRealAvgSmokeSeconds();
       const effAvgSec = getEffectiveAvgSmokeSeconds();
       const timedCount = getTimedMeasurements().length;
-      const pricePerCig = getAvgCostPerCig();
 
       if (labTab !== 'progress') {
         // ==================== KARTA 1: MOJE NAWYKI ====================
@@ -3362,7 +3999,16 @@
           </div>
         `;
 
-        html += `<div class="section-title">Wykresy postępów (dotknij, aby rozwinąć)</div>`;
+        const hasActivePiggy = Number(state.settings.savingsGoalAmount) > 0;
+        if (hasActivePiggy) {
+          html += renderPiggyBankSection(savedAllCost, pricePerCig);
+        }
+
+        html += `<div class="section-title">Przewodnik, cele i wykresy (dotknij, aby rozwinąć)</div>`;
+        html += renderWithdrawalGuideSection();
+        if (!hasActivePiggy) {
+          html += renderPiggyBankSection(savedAllCost, pricePerCig);
+        }
         html += renderDailyAgencySection(events);
         html += renderIntervalTrendSection(events, currentGap, baselineGap);
         html += renderSubstitutesTableSection(events);
@@ -3762,8 +4408,10 @@
       }
       const subData = document.getElementById('settings-sub-data');
       if (subData) {
-        subData.textContent = `${formatPolishCount(state.events.length, 'wpis', 'wpisy', 'wpisów')} · JSON / CSV`;
+        const persistLabel = storagePersistState === 'persisted' ? ' · Pamięć chroniona' : '';
+        subData.textContent = `${formatPolishCount(state.events.length, 'wpis', 'wpisy', 'wpisów')} · JSON / CSV${persistLabel}`;
       }
+      renderStorageAndInstallUI();
 
       const calcHint = document.getElementById('settings-calc-hint');
       if (calcHint) {
@@ -3827,6 +4475,7 @@
     function setPhase(phase) {
       state.settings.phase = phase;
       state.settings.phaseChangedAt = new Date().toISOString();
+      guideSelectedDay = null;
       labTab = phase === 'quitting' ? 'progress' : 'habits';
       saveState();
       renderSettings();
@@ -4115,6 +4764,12 @@
         state.settings.substitutes = [...state.settings.substitutes, ...plan.newSubs];
       }
 
+      const incomingSettings = pendingImportData.parsed && pendingImportData.parsed.settings;
+      if (!(Number(state.settings.savingsGoalAmount) > 0) && incomingSettings && Number(incomingSettings.savingsGoalAmount) > 0) {
+        state.settings.savingsGoalName = String(incomingSettings.savingsGoalName || 'Mój cel');
+        state.settings.savingsGoalAmount = Math.round(Number(incomingSettings.savingsGoalAmount) * 100) / 100;
+      }
+
       saveState();
       renderStart();
       renderSettings();
@@ -4198,6 +4853,119 @@
       })[m]);
     }
 
+    /* ================= STORAGE PERSISTENCE & PWA INSTALL ================= */
+    let storagePersistState = 'unknown'; // 'unknown' | 'persisted' | 'not-persisted' | 'unsupported'
+    let deferredInstallPrompt = null;
+
+    function isRunningStandalone() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+             window.navigator.standalone === true;
+    }
+
+    async function initStoragePersistence() {
+      if (!navigator.storage || typeof navigator.storage.persisted !== 'function') {
+        storagePersistState = 'unsupported';
+        renderStorageAndInstallUI();
+        return;
+      }
+      try {
+        let isPersisted = await navigator.storage.persisted();
+        if (!isPersisted && typeof navigator.storage.persist === 'function') {
+          isPersisted = await navigator.storage.persist();
+        }
+        storagePersistState = isPersisted ? 'persisted' : 'not-persisted';
+      } catch (_) {
+        storagePersistState = 'unsupported';
+      }
+      renderStorageAndInstallUI();
+    }
+
+    async function requestManualStoragePersist() {
+      if (!navigator.storage || typeof navigator.storage.persist !== 'function') {
+        showToast('Ta przeglądarka nie obsługuje ręcznej blokady pamięci');
+        return;
+      }
+      try {
+        const granted = await navigator.storage.persist();
+        storagePersistState = granted ? 'persisted' : 'not-persisted';
+        renderSettings();
+        if (granted) {
+          showToast('Włączono trwałą ochronę pamięci przeglądarki');
+        } else {
+          showToast('Pełna ochrona włączy się po dodaniu aplikacji na ekran główny');
+        }
+      } catch (_) {
+        showToast('Nie udało się zmienić ustawienia pamięci');
+      }
+    }
+
+    function renderStorageAndInstallUI() {
+      const box = document.getElementById('persist-status-box');
+      const titleEl = document.getElementById('persist-status-title');
+      const descEl = document.getElementById('persist-status-desc');
+      const reqBtn = document.getElementById('persist-request-btn');
+
+      if (box && titleEl && descEl && reqBtn) {
+        if (storagePersistState === 'persisted') {
+          box.classList.add('ok');
+          titleEl.style.color = 'var(--sage)';
+          titleEl.textContent = '✓ Aktywna ochrona pamięci przeglądarki';
+          descEl.textContent = 'System oznaczył dane Oddech Lab jako trwałe i nie wyczyści ich automatycznie przy braku miejsca. Mimo to warto co jakiś czas pobrać kopię JSON poniżej.';
+          reqBtn.style.display = 'none';
+        } else if (storagePersistState === 'not-persisted') {
+          box.classList.remove('ok');
+          titleEl.style.color = 'var(--text)';
+          titleEl.textContent = 'Standardowa pamięć przeglądarki';
+          descEl.textContent = 'Dane są zapisane lokalnie. Aby zabezpieczyć je przed automatycznym czyszczeniem przez telefon, dodaj aplikację na ekran główny lub włącz trwałą ochronę.';
+          reqBtn.style.display = (navigator.storage && typeof navigator.storage.persist === 'function') ? 'inline-flex' : 'none';
+        } else if (storagePersistState === 'unsupported') {
+          box.classList.remove('ok');
+          titleEl.style.color = 'var(--text)';
+          titleEl.textContent = 'Pamięć lokalna przeglądarki';
+          descEl.textContent = 'Twoja przeglądarka przechowuje dane lokalnie, ale nie udostępnia funkcji blokady czyszczenia. Dodaj aplikację na ekran główny i wykonuj okresowo Eksport JSON.';
+          reqBtn.style.display = 'none';
+        }
+      }
+
+      const standalone = isRunningStandalone();
+      const installedBadge = document.getElementById('pwa-installed-badge');
+      const installInstr = document.getElementById('pwa-install-instructions');
+      const installBtn = document.getElementById('pwa-install-btn');
+
+      if (installedBadge && installInstr) {
+        installedBadge.style.display = standalone ? 'block' : 'none';
+        installInstr.style.display = standalone ? 'none' : 'block';
+      }
+      if (installBtn) {
+        installBtn.style.display = (!standalone && deferredInstallPrompt) ? 'inline-flex' : 'none';
+      }
+    }
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          showToast('Dodano aplikację do ekranu głównego');
+        }
+      } catch (_) {}
+      renderStorageAndInstallUI();
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      renderStorageAndInstallUI();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      initStoragePersistence();
+      renderStorageAndInstallUI();
+    });
+
     /* ================= PWA SERVICE WORKER ================= */
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
@@ -4209,6 +4977,7 @@
     applyTheme();
     applyFontSize();
     renderStart();
+    initStoragePersistence();
     setInterval(() => {
       if (document.getElementById('view-start').classList.contains('active')) {
         renderStart();
