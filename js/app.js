@@ -17,6 +17,7 @@ import {
 import * as startUi from './ui-start.js';
 import * as labUi from './ui-lab.js';
 import * as settingsUi from './ui-settings.js';
+import { initReviewerMode } from './dev-notes.js';
 
 const { renderStart, updateMeasureClockDisplay } = startUi;
 const { renderLab, handleLabSectionToggle } = labUi;
@@ -176,4 +177,5 @@ syncBreathSoundControls();
 renderStart();
 setupStorageNotices();
 initStoragePersistence();
+initReviewerMode();
 setInterval(checkBackgroundTimers, 1000);

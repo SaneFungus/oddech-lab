@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oddech-lab-cache-v16';
+const CACHE_NAME = 'oddech-lab-cache-v17';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './js/ui-start.js',
   './js/ui-lab.js',
   './js/ui-settings.js',
+  './js/dev-notes.js',
   './js/app.js',
   './manifest.json',
   './icon-192.png',

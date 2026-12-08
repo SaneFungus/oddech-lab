@@ -1,3 +1,4 @@
+export const APP_VERSION = '1.17';
 export const STORAGE_KEY = 'oddech_lab_v1';
 export const SCHEMA_NAME = 'oddech-lab';
 export const SCHEMA_VERSION = 2;
