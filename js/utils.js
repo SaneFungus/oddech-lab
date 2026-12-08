@@ -135,6 +135,19 @@ export function doesHabitDayOverlapQuitting(hdDate, periods, nowMs = Date.now())
   });
 }
 
+/** Zwraca znacznik końca palenia (ms); dla starszych wpisów bez endedAt > timestamp dolicza durationSeconds. */
+export function getSmokedEndMs(evt) {
+  if (!evt) return 0;
+  const startMs = new Date(evt.timestamp).getTime();
+  if (!Number.isFinite(startMs)) return 0;
+  const endMs = evt.endedAt ? new Date(evt.endedAt).getTime() : NaN;
+  if (Number.isFinite(endMs) && endMs > startMs) return endMs;
+  if (typeof evt.durationSeconds === 'number' && evt.durationSeconds > 0) {
+    return startMs + evt.durationSeconds * 1000;
+  }
+  return startMs;
+}
+
 /** Łączy mapy akcji { 'nazwa-akcji': handler } z modułów widoków; zdublowana nazwa to błąd programisty. */
 export function mergeActionMaps(...maps) {
   const merged = {};

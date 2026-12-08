@@ -7,7 +7,8 @@ import {
   formatPolishCount,
   calcMedian,
   getHabitDayKey,
-  getHabitHourAdj
+  getHabitHourAdj,
+  getSmokedEndMs
 } from '../js/utils.js';
 import {
   normalizeQuittingPeriods,
@@ -183,4 +184,28 @@ test('pomiary czasu palenia nie liczą podwójnie powiązanych próbek i wydarze
   );
   const ranked = getMatchingSubstitutes('overstim', st);
   assert.equal(ranked[0].id, 'sub_2');
+});
+
+test('getSmokedEndMs liczy czas od końca palenia, także gdy starszy wpis ma endedAt === timestamp', () => {
+  const startIso = '2026-05-10T10:00:00.000Z';
+  const startMs = new Date(startIso).getTime();
+
+  // Starszy wpis: endedAt równe timestamp, ale ma durationSeconds = 300 (5 min)
+  assert.equal(
+    getSmokedEndMs({ timestamp: startIso, endedAt: startIso, durationSeconds: 300 }),
+    startMs + 300 * 1000
+  );
+
+  // Nowy wpis: endedAt już przesunięte o czas palenia
+  const endIso = '2026-05-10T10:06:00.000Z';
+  assert.equal(
+    getSmokedEndMs({ timestamp: startIso, endedAt: endIso, durationSeconds: 300 }),
+    new Date(endIso).getTime()
+  );
+
+  // Wpis bez czasu trwania: zwraca timestamp
+  assert.equal(
+    getSmokedEndMs({ timestamp: startIso, endedAt: null, durationSeconds: null }),
+    startMs
+  );
 });

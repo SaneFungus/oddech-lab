@@ -12,7 +12,8 @@ import {
   escapeHtml,
   isSameHabitDay,
   formatMMSS,
-  formatDurationHuman
+  formatDurationHuman,
+  getSmokedEndMs
 } from './utils.js';
 import {
   store,
@@ -75,7 +76,7 @@ export function renderStart() {
   let sinceHtml = '<span class="since-unit">brak zapisów</span>';
   if (smokedEvents.length > 0) {
     const last = smokedEvents[smokedEvents.length - 1];
-    const refTime = new Date(last.endedAt || last.timestamp).getTime();
+    const refTime = getSmokedEndMs(last);
     const diffSec = Math.max(0, Math.floor((Date.now() - refTime) / 1000));
     const h = Math.floor(diffSec / 3600);
     const m = Math.floor((diffSec % 3600) / 60);
@@ -110,7 +111,7 @@ export function renderStart() {
   const lastBar = document.getElementById('last-event-bar');
   if (state.events.length > 0) {
     const last = state.events[state.events.length - 1];
-    const refTs = new Date(last.endedAt || last.timestamp).getTime();
+    const refTs = last.type === 'smoked' ? getSmokedEndMs(last) : new Date(last.endedAt || last.timestamp).getTime();
     const ageMs = Date.now() - refTs;
     if (ageMs <= LAST_EVENT_VISIBILITY_MS) {
       const t = new Date(last.timestamp);
@@ -129,16 +130,22 @@ export function renderStart() {
   }
 }
 
+function computeEndedAtIso(startMs, durationSeconds) {
+  const sec = typeof durationSeconds === 'number' && durationSeconds > 0 ? durationSeconds : 0;
+  return new Date(startMs + sec * 1000).toISOString();
+}
+
 /* ================= START ACTIONS ================= */
 export function handleSmokedTap() {
   haptic(25);
   playSound('smoked');
-  const nowIso = new Date().toISOString();
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
   const avgSec = Math.round(getEffectiveAvgSmokeSeconds());
   const evt = createEvent({
     type: 'smoked',
     timestamp: nowIso,
-    endedAt: nowIso,
+    endedAt: computeEndedAtIso(nowMs, avgSec),
     durationSeconds: avgSec,
     durationSource: 'estimated'
   });
@@ -562,10 +569,11 @@ export function resolveSafeguard(choice) {
     toastMsg = `Zapisano papierosa (${formatMMSS(choice)}, bez zmiany średniej)`;
   }
 
+  const startMs = new Date(startedAt).getTime();
   const evt = createEvent({
     type: 'smoked',
     timestamp: startedAt,
-    endedAt: nowIso,
+    endedAt: durationSeconds > 0 && Number.isFinite(startMs) ? computeEndedAtIso(startMs, durationSeconds) : nowIso,
     durationSeconds,
     durationSource
   });
@@ -647,6 +655,10 @@ export function saveEditedEventDuration() {
 
   evt.durationSeconds = newSec > 0 ? newSec : null;
   evt.durationSource = includeInAvg ? 'timer' : (newSec > 0 ? 'manual' : 'none');
+  const evtStartMs = new Date(evt.timestamp).getTime();
+  if (Number.isFinite(evtStartMs)) {
+    evt.endedAt = computeEndedAtIso(evtStartMs, newSec);
+  }
 
   if (!Array.isArray(state.smokeDurationSamples)) state.smokeDurationSamples = [];
   const existingIdx = state.smokeDurationSamples.findIndex(s => s.linkedEventId === evt.id);
@@ -957,12 +969,13 @@ export function finishSos(outcome) {
   } else {
     haptic(25);
     playSound('smoked');
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     const avgSec = Math.round(getEffectiveAvgSmokeSeconds());
     const evt = createEvent({
       type: 'smoked',
       timestamp: nowIso,
-      endedAt: nowIso,
+      endedAt: computeEndedAtIso(nowMs, avgSec),
       durationSeconds: avgSec,
       durationSource: 'estimated',
       triggerId: selectedTrigger,
@@ -1004,12 +1017,13 @@ export function resolveDelay(outcome) {
   } else {
     haptic(25);
     playSound('smoked');
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     const avgSec = Math.round(getEffectiveAvgSmokeSeconds());
     const evt = createEvent({
       type: 'smoked',
       timestamp: nowIso,
-      endedAt: nowIso,
+      endedAt: computeEndedAtIso(nowMs, avgSec),
       durationSeconds: avgSec,
       durationSource: 'estimated',
       delayMinutes: elapsedMin
